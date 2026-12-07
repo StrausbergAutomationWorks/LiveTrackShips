@@ -16,7 +16,7 @@ piviusumik takutinneqarput. Live Track Ships Home Assistant-imut
 ilassutaavoq: umiarsuit AIS-ikkut nassiussaat takutippai, sumiinnerat,
 aqqi, sukkassusaat, sammivii, suussusaat angissusaallu.
 
-**Killiffik: 0.1.4, saqqummiussaq.**
+**Killiffik: 0.1.5, saqqummiussaq.**
 
 > **I vækst, og åben for idéer.** Vi tilføjer flere datakilder og lande.
 > Mangler dit? [Foreslå det](#forslag-og-hjælp--suggestions-and-help), eller
@@ -38,11 +38,11 @@ ungasissusia annikillisiguk.
 
 | Aallaavik | Sumi | Pisariaqartitat |
 |---|---|---|
-| aisstream.io | nunarsuaq tamaat | API-mut kode akeqanngitsoq |
+| Open Waters AIS | nunarsuaq tamaat | pisariaqartoqanngilaq |
 | Fintraffic Digitraffic | Suomi Østersølu | pisariaqartoqanngilaq |
 | BarentsWatch AIS Live | Norgep imartai | client ID secretilu akeqanngitsut |
 
-Kalaallit Nunaata eqqaani aisstream.io-p tigooraavii ikittuinnaapput,
+Kalaallit Nunaata eqqaani Open Waters AIS-ip tigooraavii ikittuinnaapput,
 taamaattumik umiarsuit ilaat takuneqarsinnaanngitsorsinnaapput.
 
 ## Ikkussineq
