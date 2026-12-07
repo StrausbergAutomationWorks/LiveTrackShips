@@ -7,12 +7,25 @@ Every vessel entity, and each area's `ships_in_range` sensor, carries an
 it in the entity's details. If you show this data to others, for example on a
 public dashboard, keep that credit with it and read the source's own terms.
 
-## aisstream.io
+## Open Waters AIS
 
-Streamed from [aisstream.io](https://aisstream.io) with the user's own account
-and API key. aisstream.io publishes no terms of use. Credit line:
+Streamed from [Open Waters AIS](https://openwaters.io/ais/) with a free personal
+token made once for each Home Assistant (no account, no email), or the user's
+own token. Open Waters combines AISHub, volunteer receivers and national feeds
+such as BarentsWatch and Fintraffic Digitraffic. Each record carries the credit
+line Open Waters asks to be shown beside the map, and each vessel shows its
+own, for example:
 
-> Data: aisstream.io (https://aisstream.io)
+> Open Waters AIS (https://openwaters.io/ais/). AISHub (https://www.aishub.net)
+
+Personal use is free. Each data source keeps its own licence and attribution
+(<https://openwaters.io/ais/#license>). An entry's own line, for anything
+without a record's line:
+
+> Open Waters AIS (https://openwaters.io/ais/)
+
+Until version 0.1.4 the worldwide source was aisstream.io, which published no
+terms of use and stops on 31 December 2026.
 
 ## Fintraffic Digitraffic (CC BY 4.0)
 

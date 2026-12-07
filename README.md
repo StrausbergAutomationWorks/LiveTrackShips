@@ -20,11 +20,11 @@ tells your automations when a ship comes into your area or leaves it.
 > missing? [Suggest it](#help-it-grow), or add it yourself: we will help you do
 > it.
 
-**Status: 0.1.4, released.** In the Marketplace's catalog ([install it
+**Status: 0.1.5, released.** In the Marketplace's catalog ([install it
 below](#install-it-step-by-step)).
 
 Original work by StrausbergAutomationWorks. Not affiliated with, or endorsed
-by, aisstream.io, Fintraffic (Finland), BarentsWatch (Norway), Wikidata,
+by, Open Waters AIS, AISHub, Fintraffic (Finland), BarentsWatch (Norway), Wikidata,
 Wikimedia Commons, VesselFinder, MarineTraffic, any vessel operator, or any
 maritime authority.
 
@@ -61,9 +61,9 @@ maritime authority.
 ### On the map, with nothing to set up
 
 You add an **area**: a centre and a radius on the map, and one data source.
-Everything below then appears in that area. Fintraffic Digitraffic (Finland)
-and your own receiver need no key; aisstream.io and BarentsWatch (Norway) need
-a free one ([below](#switched-on-by-your-own-free-key-or-account)).
+Everything below then appears in that area. Open Waters AIS (the whole world),
+Fintraffic Digitraffic (Finland) and your own receiver need no key or account;
+BarentsWatch (Norway) needs a free one ([below](#switched-on-by-your-own-free-key-or-account)).
 
 | What | Where | From |
 |---|---|---|
@@ -73,15 +73,15 @@ a free one ([below](#switched-on-by-your-own-free-key-or-account)).
 | **Tracks**: where a vessel has been in the last 24 hours, drawn when you ask | every vessel | kept by your own Home Assistant |
 | **Coast Guard vessels in immigration work**, drawn in the Coast Guard's colours | wherever they are heard | the public EnforcementVessels list |
 | **Arrivals and departures**: an event for your automations when a vessel comes into an area or leaves it | in each area | worked out by your own Home Assistant |
+| **Watched vessels**: chosen ships followed wherever they are, with an event when one arrives, departs, goes silent or changes its destination | anywhere in the world | Open Waters AIS |
 
 ### Switched on by your own free key or account
 
 | Free key or account | What it adds |
 |---|---|
-| **aisstream.io** key | vessels anywhere in the world where volunteers run receivers; and **watched vessels**: chosen ships followed wherever they are, with an event when one arrives, departs, goes silent or changes its destination |
 | **BarentsWatch** account (Norway) | vessels in Norwegian waters, Svalbard included, with names and vessel types on every position |
 
-Each takes a few minutes to get: [step by step below](#free-keys-that-switch-on-more-step-by-step).
+It takes a few minutes to get: [step by step below](#free-keys-that-switch-on-more-step-by-step).
 
 ---
 
@@ -89,7 +89,7 @@ Each takes a few minutes to get: [step by step below](#free-keys-that-switch-on-
 
 | Region | What you get | From | Needs |
 |---|---|---|---|
-| **The whole world** | vessels where volunteers run receivers: good near busy coasts and ports, thin or absent elsewhere | aisstream.io | a free key |
+| **The whole world** | vessels where volunteers and networks run receivers: good near busy coasts and ports, thin or absent elsewhere; often a minute or two behind | Open Waters AIS | nothing (a free token is made for you) |
 | **Europe**: Finland and the Baltic Sea | vessels in Finnish and Baltic waters, new positions every minute | Fintraffic Digitraffic (Finland) | nothing |
 | **Europe**: Norway | vessels in Norwegian waters, Svalbard included, with names and types on every position | BarentsWatch (Norway) | a free account |
 | **Your own receiver**: anywhere | everything your antenna hears, with no internet | your own AIS receiver | a receiver that sends NMEA over UDP |
@@ -100,7 +100,8 @@ source.
 
 ⚠ **Coverage is good where receivers are, and absent where they are not.** No
 setting can create coverage that does not exist. Measured on 2026-09-02 on
-aisstream.io around Chicago (United States): 100 vessels in 120 seconds across
+aisstream.io (the worldwide source until December 2026) around Chicago (United
+States): 100 vessels in 120 seconds across
 the Great Lakes, but zero vessels in one hour on the canals south of the city,
 where tows do run: commercial services see them by satellite, which free
 sources do not carry. **No vessels in your area may mean no receivers, not no
@@ -160,8 +161,8 @@ Everything is free and open source. Nothing is held back for sponsors.
   the easy way. Without it you can copy the files by hand.
 * **Internet access** for Home Assistant, for the online sources and the
   photos. Your own receiver works without it.
-* **A data source.** Digitraffic (Finland) and your own receiver need no
-  account. aisstream.io and BarentsWatch (Norway) need a free key
+* **A data source.** Open Waters AIS (the whole world), Digitraffic (Finland)
+  and your own receiver need no account. BarentsWatch (Norway) needs a free one
   ([step by step](#free-keys-that-switch-on-more-step-by-step)).
 * **Optional: your own AIS receiver.** The receiver, or the program that
   decodes it, sends NMEA sentences (`!AIVDM`) over UDP to your Home
@@ -169,8 +170,7 @@ Everything is free and open source. Nothing is held back for sponsors.
   `-u <address> <port>`; in rtl-ais, `-h <address> -P <port>`; OpenCPN and
   Signal K add it as a UDP output connection. A receiver that plugs in by USB,
   such as a dAISy, needs one of those programs to pass its sentences on.
-* Nothing to pay. No account is needed for Digitraffic or your own receiver;
-  the free keys are needed only for aisstream.io and BarentsWatch.
+* Nothing to pay. Only BarentsWatch needs a free account.
 
 ---
 
@@ -211,9 +211,11 @@ The Marketplace then offers each new release as an update.
    [Watched vessels](#watched-vessels-chosen-ships-anywhere).)
 4. **Data source**: choose one. If unsure: in Finland choose Fintraffic
    Digitraffic, which needs no key; in Norway, BarentsWatch; anywhere else,
-   aisstream.io.
-5. **API key** (aisstream.io), or **Client ID** and **Client secret**
-   (BarentsWatch): paste them
+   Open Waters AIS, which needs nothing.
+5. **Open Waters token (optional)**: leave it empty. A free personal token is
+   made for this Home Assistant the first time it connects
+   ([more](#open-waters-ais-vessels-and-watched-vessels-the-whole-world)).
+   **Client ID** and **Client secret** (BarentsWatch only): paste them
    ([how to get them](#free-keys-that-switch-on-more-step-by-step)). An area
    you already set up fills them in for you.
 6. **UDP port (your own receiver)**: only for your own receiver. Enter the port
@@ -231,6 +233,9 @@ entry, titled *Ships near <latitude>, <longitude>*. Add more areas the same
 way.
 
 * The same source cannot watch the same centre twice.
+* Your Open Waters areas together may ask for at most 400 square degrees (a
+  500 km circle near the 45th parallel takes about 140). The dialog says so
+  when a circle would pass that.
 * When at least 5% of a BarentsWatch circle lies outside the waters
   BarentsWatch publishes, the dialog says how much before the area is created.
   Choose **Submit** to keep that circle anyway.
@@ -247,6 +252,7 @@ on the area you want to change. Every option, in plain words:
 | **Maximum vessels to track** | a safety limit for this area, 1 to 5,000; when there are more, the nearest are kept | 1,000 |
 | **Maximum vessels on the map, all Live Track Ships entries together** | the ceiling for all your areas together, 100 to 2,500; lower it on a small machine; the lowest setting on any area applies | 2,500 |
 | **UDP port (your own receiver)** | the port your receiver sends to; changing it reloads the area | 10110 |
+| **Open Waters token (optional)** | Open Waters areas only: your own token, if you have one; empty uses the one made for you | empty |
 
 How many vessels a circle holds depends far more on which water than on how
 large it is. In testing, a 50 km (31 miles) circle held about 4 vessels over
@@ -258,23 +264,29 @@ radius, about 80 times the traffic. When a limit cuts the list, the area's
 
 ## Free keys that switch on more, step by step
 
-All of these are free and personal: each person who installs Live Track Ships
-gets their own. Paste each into the setup dialog when you add an area (step 5
-of [Set it up](#set-it-up-step-by-step)).
+Only BarentsWatch needs one now. It is free and personal: each person who
+installs Live Track Ships gets their own, and pastes it into the setup dialog
+when adding an area (step 5 of [Set it up](#set-it-up-step-by-step)).
 
-### aisstream.io (vessels and watched vessels, the whole world)
+### Open Waters AIS (vessels and watched vessels, the whole world)
 
-1. Open <https://aisstream.io/account> and sign in. (The **API keys** link at
-   the top of aisstream.io opens the same page.)
-2. Create a new API key there.
-3. Copy the key at once: aisstream.io shows it only once.
-4. Paste it into **API key**.
+Nothing to get. The first time an Open Waters area or your watched vessels
+connect, Live Track Ships asks Open Waters for a free personal token for your
+Home Assistant and keeps it in the entry. It needs no account and no email, and
+it does not expire. If you have a token of your own (from
+<https://openwaters.io/ais/token/>, for example a feeder's, with higher limits),
+paste it into **Open Waters token (optional)**.
 
-⚠ aisstream.io allows three connections for each account and three for each
-public internet address. Live Track Ships uses at most two: one for all your
-areas, and one for your watched vessels, which it shares with Live Track SALT
-if that is installed on the same key. If other programs use the same key or the
-same internet connection, count them too.
+⚠ A personal token allows two connections, 50 messages a second on each, 400
+square degrees of areas together and 50 watched vessels. Live Track Ships uses
+one connection for all your Open Waters areas and one for your watched vessels.
+Live Track SALT makes its own token, so it takes none of these. Over very busy
+water Open Waters sends fewer updates rather than stopping.
+
+⚠ **aisstream.io ended.** It closed to new sign-ups in late 2026 and stops on
+31 December 2026. An area or a watched-vessels list that used it moves to Open
+Waters by itself at the update to 0.1.5, with the same centre, radius, limits
+and list. There is nothing to do.
 
 ### BarentsWatch (vessels in Norwegian waters, Norway)
 
@@ -498,12 +510,13 @@ Which of these appear depends on the source. Measured on one evening:
 |---|---|---|---|
 | BarentsWatch | yes | yes | none seen |
 | Digitraffic | none seen | yes | none seen |
-| aisstream.io | none seen | none seen | none seen |
+| Open Waters AIS | not shown | not shown | not shown |
 | Your own receiver | whatever it hears | whatever it hears | whatever it hears |
 
-aisstream.io delivered only vessel positions and vessel details, both over the
-Great Lakes (North America) and over the same Norwegian and Danish waters
-where BarentsWatch shows the buoys.
+From Open Waters AIS, Live Track Ships reads vessel positions and vessel
+details only, as it did from aisstream.io before it, which delivered nothing
+else over the Great Lakes (North America) or over the same Norwegian and
+Danish waters where BarentsWatch shows the buoys.
 
 ### Coast Guard vessels in immigration work
 
@@ -516,13 +529,14 @@ heard.
 ### Watched vessels: chosen ships anywhere
 
 Besides areas, you can follow a list of vessels wherever they are: a family
-member's boat, a ferry you take, a cruise ship coming home. It needs an
-aisstream.io key, and there is one such list for each Home Assistant.
+member's boat, a ferry you take, a cruise ship coming home. It needs nothing
+to set up (it uses Open Waters AIS), and there is one such list for each Home
+Assistant.
 
 1. Open **Settings → Devices & services**, choose **Add integration** and
    search for **Live Track Ships**.
 2. Choose **Chosen vessels, wherever they are**.
-3. **API key**: the key of an area you already set up is filled in.
+3. **Open Waters token (optional)**: leave it empty.
 4. **Vessels**: one vessel per line, its 9-digit MMSI, then a label of your
    own if you like:
 
@@ -533,9 +547,9 @@ aisstream.io key, and there is one such list for each Home Assistant.
 
 5. Choose **Submit**.
 
-At most 100 vessels. aisstream.io follows at most 200 MMSIs for each key, and
-[Live Track SALT](https://github.com/StrausbergAutomationWorks/LiveTrackSALT),
-if installed on the same key, uses part of that. A list that would go over is
+At most 50 vessels: what Open Waters follows on one personal token.
+[Live Track SALT](https://github.com/StrausbergAutomationWorks/LiveTrackSALT)
+keeps its own token, so it takes none of them. A list that would go over is
 refused when the entry loads, with the reason. To change the list, open the
 entry's **Configure**.
 
@@ -660,11 +674,13 @@ keep.
 ## What it sends and downloads
 
 **About your location.** Each area's centre is your home unless you move it.
-It goes only to the source you chose for that area: to aisstream.io as a
+It goes only to the source you chose for that area: to Open Waters AIS as a
 rectangle around a circle a little larger than yours (10%, at least 1 km); to
 Digitraffic (Finland) as the centre and that larger radius; to BarentsWatch
 (Norway) as that larger circle. For watched vessels, the MMSI numbers in your
-list go to aisstream.io. Your own receiver sends nothing anywhere: Home
+list go to Open Waters AIS. To make your free token, Open Waters receives once a
+public key made on your Home Assistant, with no name or email. Your own receiver
+sends nothing anywhere: Home
 Assistant only listens. For photos, the IMO numbers of vessels on your map go
 to Wikidata and Wikimedia Commons, with nothing about you. To stop all of
 this, delete the area or the watched-vessels entry in **Settings → Devices &
@@ -672,9 +688,10 @@ services → Live Track Ships**. Nothing else about you is sent anywhere.
 
 **How much.**
 
-* **aisstream.io**: one connection for all your areas and one for your watched
-  vessels, each kept open; vessels arrive as they report. After an error it
-  reconnects after a pause.
+* **Open Waters AIS**: one connection for all your areas and one for your
+  watched vessels, each kept open; it first sends the last known positions in
+  your area, then vessels as they report. After an error it reconnects after a
+  pause.
 * **Digitraffic**: positions every 60 seconds and vessel details every 15
   minutes, for your circle only. After an error it tries again at the next
   turn.
@@ -760,7 +777,9 @@ Found a mistake in a translation, or need another language? Tell us at
 
 ## Credits and licences
 
-* **aisstream.io**: no published terms. <https://aisstream.io>
+* **Open Waters AIS**: free for personal use. Each vessel carries the credit
+  of the network that heard it (AISHub, volunteer receivers, BarentsWatch,
+  Digitraffic and others), shown on the map. <https://openwaters.io/ais/>
 * **Fintraffic Digitraffic** (Finland): data under CC BY 4.0.
   <https://www.digitraffic.fi/en/terms-of-service/>
 * **BarentsWatch** (Norway): data under the Norwegian Licence for Open
@@ -797,7 +816,7 @@ Assistant installed, and the `*_live` tests need your own keys.
 
 Home Assistant ships · Home Assistant AIS · ship tracking · vessel tracker ·
 boat tracker · marine traffic map · AIS map card · AIS receiver · NMEA ·
-AIS-catcher · aisstream.io · Digitraffic · BarentsWatch · Schiffsverfolgung ·
+AIS-catcher · Open Waters AIS · AISHub · Digitraffic · BarentsWatch · Schiffsverfolgung ·
 Schiffe Karte · suivi des navires · scheepvaart volgen · seguimiento de barcos ·
 tracciamento navi · skibstrafik · skibe kort · 船舶追踪 · geo_location ·
 map card · Lovelace · HACS · Marketplace · Live Track · LiveTrack ·

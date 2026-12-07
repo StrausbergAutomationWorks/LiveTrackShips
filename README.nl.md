@@ -21,13 +21,13 @@ verlaat.
 > toe. Ontbreekt het jouwe? [Stel het voor](#help-het-groeien), of voeg het
 > zelf toe: we helpen je daarbij.
 
-**Status: 0.1.4, uitgebracht.** In de catalogus van de Marktplaats ([installeer
+**Status: 0.1.5, uitgebracht.** In de catalogus van de Marktplaats ([installeer
 het hieronder](#installeren-stap-voor-stap)).
 
-Eigen werk van StrausbergAutomationWorks. Niet verbonden aan, of
-goedgekeurd door, aisstream.io, Fintraffic (Finland), BarentsWatch
-(Noorwegen), Wikidata, Wikimedia Commons, VesselFinder, MarineTraffic, een
-rederij of een maritieme autoriteit.
+Eigen werk van StrausbergAutomationWorks. Niet verbonden aan, of goedgekeurd
+door, Open Waters AIS, AISHub, Fintraffic (Finland), BarentsWatch (Noorwegen),
+Wikidata, Wikimedia Commons, VesselFinder, MarineTraffic, een rederij of een
+maritieme autoriteit.
 
 > ⚠ **Geen veiligheidssysteem.** Het toont openbare gegevens, vaak seconden
 > oud en soms minuten, en alleen wat ontvangers toevallig horen. Het is niet
@@ -63,10 +63,10 @@ rederij of een maritieme autoriteit.
 ### Op de kaart, zonder iets in te stellen
 
 Je voegt een **gebied** toe: een middelpunt en een straal op de kaart, en één
-gegevensbron. Alles hieronder verschijnt dan in dat gebied. Fintraffic
-Digitraffic (Finland) en je eigen ontvanger hebben geen sleutel nodig;
-aisstream.io en BarentsWatch (Noorwegen) hebben een gratis sleutel nodig
-([hieronder](#met-je-eigen-gratis-sleutel-of-account)).
+gegevensbron. Alles hieronder verschijnt dan in dat gebied. Open Waters AIS (de
+hele wereld), Fintraffic Digitraffic (Finland) en je eigen ontvanger hebben geen
+sleutel of account nodig; BarentsWatch (Noorwegen) heeft een gratis account
+nodig ([hieronder](#met-je-eigen-gratis-sleutel-of-account)).
 
 | Wat | Waar | Van |
 |---|---|---|
@@ -76,15 +76,15 @@ aisstream.io en BarentsWatch (Noorwegen) hebben een gratis sleutel nodig
 | **Sporen**: waar een schip de laatste 24 uur is geweest, getekend als je erom vraagt | elk schip | bijgehouden door je eigen Home Assistant |
 | **Kustwachtschepen in immigratiewerk**, getekend in de kleuren van de kustwacht | waar ze ook gehoord worden | de openbare lijst EnforcementVessels |
 | **Aankomsten en vertrekken**: een gebeurtenis voor je automatiseringen als een schip een gebied binnenkomt of verlaat | in elk gebied | bepaald door je eigen Home Assistant |
+| **Gevolgde schepen**: gekozen schepen, gevolgd waar ze ook zijn, met een gebeurtenis als er een aankomt, vertrekt, stil wordt of zijn bestemming wijzigt | overal ter wereld | Open Waters AIS |
 
 ### Met je eigen gratis sleutel of account
 
 | Gratis sleutel of account | Wat het toevoegt |
 |---|---|
-| **aisstream.io**-sleutel | schepen overal ter wereld waar vrijwilligers ontvangers draaien; en **gevolgde schepen**: gekozen schepen, gevolgd waar ze ook zijn, met een gebeurtenis als er een aankomt, vertrekt, stil wordt of zijn bestemming wijzigt |
 | **BarentsWatch**-account (Noorwegen) | schepen in Noorse wateren, Spitsbergen inbegrepen, met naam en scheepstype bij elke positie |
 
-Elk heb je in een paar minuten: [stap voor stap hieronder](#gratis-sleutels-die-meer-aanzetten-stap-voor-stap).
+Je hebt het in een paar minuten: [stap voor stap hieronder](#gratis-sleutels-die-meer-aanzetten-stap-voor-stap).
 
 ---
 
@@ -92,7 +92,7 @@ Elk heb je in een paar minuten: [stap voor stap hieronder](#gratis-sleutels-die-
 
 | Regio | Wat je krijgt | Van | Nodig |
 |---|---|---|---|
-| **De hele wereld** | schepen waar vrijwilligers ontvangers draaien: goed bij drukke kusten en havens, weinig of niets elders | aisstream.io | een gratis sleutel |
+| **De hele wereld** | schepen waar vrijwilligers en netwerken ontvangers draaien: goed bij drukke kusten en havens, weinig of niets elders; vaak een minuut of twee achter | Open Waters AIS | niets (er wordt een gratis token voor je gemaakt) |
 | **Europa**: Finland en de Oostzee | schepen in Finse en Baltische wateren, elke minuut nieuwe posities | Fintraffic Digitraffic (Finland) | niets |
 | **Europa**: Noorwegen | schepen in Noorse wateren, Spitsbergen inbegrepen, met naam en type bij elke positie | BarentsWatch (Noorwegen) | een gratis account |
 | **Je eigen ontvanger**: overal | alles wat je antenne hoort, zonder internet | je eigen AIS-ontvanger | een ontvanger die NMEA via UDP verstuurt |
@@ -101,14 +101,14 @@ Je kiest één bron per gebied. Welke soorten dingen verschijnen, hoe vers de
 posities zijn en hoe volledig de scheepsgegevens zijn, hangt allemaal af van
 die bron.
 
-⚠ **De dekking is goed waar ontvangers staan, en ontbreekt waar ze niet
-staan.** Geen instelling kan dekking maken die er niet is. Gemeten op
-2026-09-02 met aisstream.io rond Chicago (Verenigde Staten): 100 schepen in
-120 seconden op de Grote Meren, maar nul schepen in een uur op de kanalen ten
-zuiden van de stad, waar wel duwbakken varen: commerciële diensten zien ze via
-satellieten, en die hebben gratis bronnen niet. **Geen schepen in je gebied
-kan betekenen: geen ontvangers, niet geen boten.** Controleer of je bron jouw
-water dekt voordat je besluit dat er iets kapot is.
+⚠ **De dekking is goed waar ontvangers staan, en ontbreekt waar ze niet staan.**
+Geen instelling kan dekking maken die er niet is. Gemeten op 2026-09-02 met
+aisstream.io (de wereldwijde bron tot december 2026) rond Chicago (Verenigde
+Staten): 100 schepen in 120 seconden op de Grote Meren, maar nul schepen in een
+uur op de kanalen ten zuiden van de stad, waar wel duwbakken varen: commerciële
+diensten zien ze via satellieten, en die hebben gratis bronnen niet. **Geen
+schepen in je gebied kan betekenen: geen ontvangers, niet geen boten.**
+Controleer of je bron jouw water dekt voordat je besluit dat er iets kapot is.
 
 ⚠ **Je eigen ontvanger:**
 
@@ -166,10 +166,10 @@ Alles is gratis en open source. Niets wordt achtergehouden voor sponsors.
   kopiëren.
 * **Internettoegang** voor Home Assistant, voor de online bronnen en de
   foto's. Je eigen ontvanger werkt zonder.
-* **Een gegevensbron.** Digitraffic (Finland) en je eigen ontvanger hebben
-  geen account nodig. aisstream.io en BarentsWatch (Noorwegen) hebben een
-  gratis sleutel nodig
-  ([stap voor stap](#gratis-sleutels-die-meer-aanzetten-stap-voor-stap)).
+* **Een gegevensbron.** Open Waters AIS (de hele wereld), Digitraffic (Finland)
+  en je eigen ontvanger hebben geen account nodig. BarentsWatch (Noorwegen)
+  heeft een gratis account nodig ([stap voor
+  stap](#gratis-sleutels-die-meer-aanzetten-stap-voor-stap)).
 * **Optioneel: je eigen AIS-ontvanger.** De ontvanger, of het programma dat
   hem decodeert, stuurt NMEA-zinnen (`!AIVDM`) via UDP naar het adres van je
   Home Assistant, op hetzelfde netwerk. In AIS-catcher is dat
@@ -177,9 +177,7 @@ Alles is gratis en open source. Niets wordt achtergehouden voor sponsors.
   Signal K voegen het toe als UDP-uitgang. Een ontvanger die via USB wordt
   aangesloten, zoals een dAISy, heeft een van die programma's nodig om zijn
   zinnen door te geven.
-* Niets te betalen. Voor Digitraffic en je eigen ontvanger is geen account
-  nodig; de gratis sleutels zijn alleen nodig voor aisstream.io en
-  BarentsWatch.
+* Niets te betalen. Alleen BarentsWatch heeft een gratis account nodig.
 
 ---
 
@@ -219,13 +217,15 @@ De Marktplaats biedt daarna elke nieuwe release als update aan.
 3. Kies **Alle schepen in een gebied**. (De andere keuze, **Gekozen schepen,
    waar ze ook zijn**, volgt een lijst schepen overal: zie
    [Gevolgde schepen](#gevolgde-schepen-gekozen-schepen-overal).)
-4. **Gegevensbron**: kies er een. Twijfel je: in Finland Fintraffic
-   Digitraffic, dat geen sleutel nodig heeft; in Noorwegen BarentsWatch;
-   overal elders aisstream.io.
-5. **API-sleutel** (aisstream.io), of **Client-ID** en **Client-secret**
-   (BarentsWatch): plak ze
-   ([zo krijg je ze](#gratis-sleutels-die-meer-aanzetten-stap-voor-stap)).
-   Een gebied dat je al hebt ingesteld vult ze voor je in.
+4. **Gegevensbron**: kies er een. Twijfel je: in Finland Fintraffic Digitraffic,
+   dat geen sleutel nodig heeft; in Noorwegen BarentsWatch; overal elders Open
+   Waters AIS, dat niets nodig heeft.
+5. **Open Waters-token (optioneel)**: laat het leeg. Bij de eerste verbinding
+   wordt een gratis persoonlijk token voor deze Home Assistant gemaakt
+   ([meer](#open-waters-ais-schepen-en-gevolgde-schepen-de-hele-wereld)).
+   **Client-ID** en **Client-secret** (alleen BarentsWatch): plak ze ([zo krijg
+   je ze](#gratis-sleutels-die-meer-aanzetten-stap-voor-stap)). Een gebied dat
+   je al hebt ingesteld vult ze voor je in.
 6. **UDP-poort (eigen ontvanger)**: alleen voor je eigen ontvanger. Voer de
    poort in waarnaar hij stuurt, van 1024 tot 65535. Laat 10110 staan als je
    die niet hebt veranderd.
@@ -243,6 +243,9 @@ is één item, met de titel *Ships near <latitude>, <longitude>*. Voeg meer
 gebieden op dezelfde manier toe.
 
 * Dezelfde bron kan hetzelfde middelpunt niet twee keer volgen.
+* Je Open Waters-gebieden samen mogen om hoogstens 400 vierkante graden vragen
+  (een cirkel van 500 km bij de 45e breedtegraad neemt er ongeveer 140). De
+  dialoog zegt het als een cirkel daarboven zou komen.
 * Ligt minstens 5% van een BarentsWatch-cirkel buiten de wateren die
   BarentsWatch publiceert, dan zegt de dialoog hoeveel, voordat het gebied
   wordt aangemaakt. Kies **Verzend** om die cirkel toch te houden.
@@ -260,6 +263,7 @@ woorden:
 | **Maximaal aantal gevolgde schepen** | een veiligheidsgrens voor dit gebied, 1 tot 5.000; zijn er meer, dan worden de dichtstbijzijnde gehouden | 1.000 |
 | **Maximaal aantal schepen op de kaart, alle Live Track Ships-items samen** | het plafond voor al je gebieden samen, 100 tot 2.500; verlaag het op een kleine machine; de laagste instelling van alle gebieden geldt | 2.500 |
 | **UDP-poort (eigen ontvanger)** | de poort waarnaar je ontvanger stuurt; wijzigen laadt het gebied opnieuw | 10110 |
+| **Open Waters-token (optioneel)** | alleen Open Waters-gebieden: je eigen token, als je er een hebt; leeg gebruikt het token dat voor je is gemaakt | leeg |
 
 Hoeveel schepen een cirkel bevat, hangt veel meer af van welk water het is dan
 van hoe groot hij is. Bij het testen bevatte een cirkel van 50 km (31 mijl)
@@ -271,23 +275,33 @@ grens de lijst inkort, zegt de `sensor.ships_in_range` van het gebied dat.
 
 ## Gratis sleutels die meer aanzetten, stap voor stap
 
-Ze zijn allemaal gratis en persoonlijk: iedereen die Live Track Ships
-installeert, krijgt zijn eigen. Plak elk in de instellingsdialoog als je een
-gebied toevoegt (stap 5 van [Instellen](#instellen-stap-voor-stap)).
+Alleen BarentsWatch heeft er nu nog een nodig. Die is gratis en persoonlijk:
+iedereen die Live Track Ships installeert, krijgt zijn eigen en plakt die in de
+instellingsdialoog bij het toevoegen van een gebied (stap 5 van
+[Instellen](#instellen-stap-voor-stap)).
 
-### aisstream.io (schepen en gevolgde schepen, de hele wereld)
+### Open Waters AIS (schepen en gevolgde schepen, de hele wereld)
 
-1. Open <https://aisstream.io/account> en meld je aan. (De link **API keys**
-   bovenaan aisstream.io opent dezelfde pagina.)
-2. Maak daar een nieuwe API-sleutel aan.
-3. Kopieer de sleutel meteen: aisstream.io toont hem maar één keer.
-4. Plak hem in **API-sleutel**.
+Niets te regelen. De eerste keer dat een Open Waters-gebied of je gevolgde
+schepen verbinding maken, vraagt Live Track Ships Open Waters om een gratis
+persoonlijk token voor je Home Assistant en bewaart het in het item. Er is geen
+account en geen e-mailadres voor nodig, en het verloopt niet. Heb je zelf een
+token (van <https://openwaters.io/ais/token/>, bijvoorbeeld dat van een
+ontvanger die het netwerk voedt, met hogere limieten), plak het dan in **Open
+Waters-token (optioneel)**.
 
-⚠ aisstream.io staat drie verbindingen per account toe en drie per openbaar
-internetadres. Live Track Ships gebruikt er hoogstens twee: één voor al je
-gebieden, en één voor je gevolgde schepen, die het deelt met Live Track SALT
-als dat met dezelfde sleutel is geïnstalleerd. Gebruiken andere programma's
-dezelfde sleutel of dezelfde internetverbinding, tel die dan mee.
+⚠ Een persoonlijk token staat twee verbindingen toe, 50 berichten per seconde op
+elk, 400 vierkante graden aan gebieden samen en 50 gevolgde schepen. Live Track
+Ships gebruikt één verbinding voor al je Open Waters-gebieden en één voor je
+gevolgde schepen. Live Track SALT maakt zijn eigen token, dus neemt het er geen
+van. Boven heel druk water stuurt Open Waters minder updates in plaats van te
+stoppen.
+
+⚠ **aisstream.io houdt op.** Het sloot eind 2026 voor nieuwe aanmeldingen en
+stopt op 31 december 2026. Een gebied of een lijst gevolgde schepen die het
+gebruikte, gaat bij de update naar 0.1.5 vanzelf over naar Open Waters, met
+hetzelfde middelpunt, dezelfde straal, limieten en lijst. Je hoeft niets te
+doen.
 
 ### BarentsWatch (schepen in Noorse wateren, Noorwegen)
 
@@ -529,12 +543,13 @@ Welke hiervan verschijnen, hangt af van de bron. Gemeten op één avond:
 |---|---|---|---|
 | BarentsWatch | ja | ja | geen gezien |
 | Digitraffic | geen gezien | ja | geen gezien |
-| aisstream.io | geen gezien | geen gezien | geen gezien |
+| Open Waters AIS | niet getoond | niet getoond | niet getoond |
 | Je eigen ontvanger | wat hij hoort | wat hij hoort | wat hij hoort |
 
-aisstream.io leverde alleen scheepsposities en scheepsgegevens, zowel boven de
-Grote Meren (Noord-Amerika) als boven dezelfde Noorse en Deense wateren waar
-BarentsWatch de boeien toont.
+Van Open Waters AIS leest Live Track Ships alleen scheepsposities en
+scheepsgegevens, zoals het eerder deed van aisstream.io, dat niets anders
+leverde, niet boven de Grote Meren (Noord-Amerika) en niet boven dezelfde Noorse
+en Deense wateren waar BarentsWatch de boeien toont.
 
 ### Kustwachtschepen in immigratiewerk
 
@@ -547,15 +562,14 @@ de dienst uit de lijst, waar het ook wordt gehoord.
 ### Gevolgde schepen: gekozen schepen overal
 
 Naast gebieden kun je een lijst schepen volgen, waar ze ook zijn: de boot van
-een familielid, een veerboot die je neemt, een cruiseschip op weg naar huis.
-Daarvoor heb je een aisstream.io-sleutel nodig, en er is één zo'n lijst per
-Home Assistant.
+een familielid, een veerboot die je neemt, een cruiseschip op weg naar huis. Je
+hoeft niets in te stellen (het gebruikt Open Waters AIS), en er is één zo'n
+lijst per Home Assistant.
 
 1. Open **Instellingen → Apparaten en diensten**, kies **Voeg integratie toe**
    en zoek naar **Live Track Ships**.
 2. Kies **Gekozen schepen, waar ze ook zijn**.
-3. **API-sleutel**: de sleutel van een gebied dat je al hebt ingesteld, is
-   ingevuld.
+3. **Open Waters-token (optioneel)**: laat het leeg.
 4. **Schepen**: één schip per regel, zijn MMSI van 9 cijfers, dan als je wilt
    een eigen naam:
 
@@ -566,11 +580,11 @@ Home Assistant.
 
 5. Kies **Verzend**.
 
-Hoogstens 100 schepen. aisstream.io volgt hoogstens 200 MMSI's per sleutel, en
-[Live Track SALT](https://github.com/StrausbergAutomationWorks/LiveTrackSALT),
-als dat met dezelfde sleutel is geïnstalleerd, gebruikt daar een deel van. Een
-lijst die eroverheen zou gaan, wordt geweigerd als het item wordt geladen, met
-de reden. Om de lijst te wijzigen, open je **Configureer** bij het item.
+Hoogstens 50 schepen: wat Open Waters op één persoonlijk token volgt. [Live
+Track SALT](https://github.com/StrausbergAutomationWorks/LiveTrackSALT) heeft
+zijn eigen token, dus neemt het er geen van. Een lijst die eroverheen zou gaan,
+wordt geweigerd als het item wordt geladen, met de reden. Om de lijst te
+wijzigen, open je **Configureer** bij het item.
 
 Een gevolgd schip wordt op de kaart getekend zoals elk ander, waar het ook
 wordt gehoord, en zijn toestand is de afstand tot je huis. Een gebied dat het
@@ -697,22 +711,25 @@ geschiedenis tekent (`history_start`) heeft dan geen spoor om te tekenen.
 ## Wat het verstuurt en downloadt
 
 **Over je locatie.** Het middelpunt van elk gebied is je huis, tenzij je het
-verplaatst. Het gaat alleen naar de bron die je voor dat gebied koos: naar
-aisstream.io als een rechthoek rond een cirkel die iets groter is dan de jouwe
+verplaatst. Het gaat alleen naar de bron die je voor dat gebied koos: naar Open
+Waters AIS als een rechthoek rond een cirkel die iets groter is dan de jouwe
 (10%, minstens 1 km); naar Digitraffic (Finland) als het middelpunt en die
 grotere straal; naar BarentsWatch (Noorwegen) als die grotere cirkel. Voor
-gevolgde schepen gaan de MMSI-nummers van je lijst naar aisstream.io. Je eigen
-ontvanger stuurt nergens iets heen: Home Assistant luistert alleen. Voor
-foto's gaan de IMO-nummers van de schepen op je kaart naar Wikidata en
-Wikimedia Commons, zonder iets over jou. Om dit alles te stoppen, verwijder je
-het gebied of het item van de gevolgde schepen in **Instellingen → Apparaten
-en diensten → Live Track Ships**. Verder wordt er niets over jou verstuurd.
+gevolgde schepen gaan de MMSI-nummers van je lijst naar Open Waters AIS. Om je
+gratis token te maken, krijgt Open Waters één keer een openbare sleutel die op
+je Home Assistant is gemaakt, zonder naam of e-mailadres. Je eigen ontvanger
+stuurt nergens iets heen: Home Assistant luistert alleen. Voor foto's gaan de
+IMO-nummers van de schepen op je kaart naar Wikidata en Wikimedia Commons,
+zonder iets over jou. Om dit alles te stoppen, verwijder je het gebied of het
+item van de gevolgde schepen in **Instellingen → Apparaten en diensten → Live
+Track Ships**. Verder wordt er niets over jou verstuurd.
 
 **Hoeveel.**
 
-* **aisstream.io**: één verbinding voor al je gebieden en één voor je gevolgde
-  schepen, elk open gehouden; schepen komen binnen zodra ze melden. Na een fout
-  maakt het na een pauze opnieuw verbinding.
+* **Open Waters AIS**: één verbinding voor al je gebieden en één voor je
+  gevolgde schepen, elk open gehouden; eerst stuurt het de laatst bekende
+  posities in je gebied, daarna schepen zodra ze melden. Na een fout maakt het
+  na een pauze opnieuw verbinding.
 * **Digitraffic**: posities elke 60 seconden en scheepsgegevens elke 15
   minuten, alleen voor je cirkel. Na een fout probeert het de volgende keer
   opnieuw.
@@ -798,7 +815,10 @@ of [vertaal het met onze hulp](#zelf-iets-toevoegen-met-onze-hulp).
 
 ## Vermeldingen en licenties
 
-* **aisstream.io**: geen gepubliceerde voorwaarden. <https://aisstream.io>
+* **Open Waters AIS**: gratis voor persoonlijk gebruik. Elk schip draagt de
+  bronvermelding van het netwerk dat het hoorde (AISHub, vrijwillige ontvangers,
+  BarentsWatch, Digitraffic en andere), getoond op de kaart.
+  <https://openwaters.io/ais/>
 * **Fintraffic Digitraffic** (Finland): gegevens onder CC BY 4.0.
   <https://www.digitraffic.fi/en/terms-of-service/>
 * **BarentsWatch** (Noorwegen): gegevens onder de Noorse licentie voor open
@@ -836,9 +856,9 @@ Home Assistant nodig, en de tests `*_live` hebben je eigen sleutels nodig.
 
 Home Assistant schepen · Home Assistant AIS · schepen volgen · scheepvaart
 volgen · boten volgen · scheepvaartkaart · AIS-kaart · AIS-ontvanger · NMEA ·
-AIS-catcher · aisstream.io · Digitraffic · BarentsWatch · ship tracking ·
-vessel tracker · Schiffsverfolgung · suivi des navires · seguimiento de
-barcos · tracciamento navi · skibstrafik · 船舶追踪 · geo_location · kaart ·
+AIS-catcher · Open Waters AIS · AISHub · Digitraffic · BarentsWatch · ship
+tracking · vessel tracker · Schiffsverfolgung · suivi des navires · seguimiento
+de barcos · tracciamento navi · skibstrafik · 船舶追踪 · geo_location · kaart ·
 Lovelace · HACS · Marketplace · Live Track · LiveTrack ·
 StrausbergAutomationWorks
 

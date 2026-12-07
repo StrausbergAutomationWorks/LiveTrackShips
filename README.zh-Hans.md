@@ -8,9 +8,9 @@
 
 > **正在成长，欢迎提出想法。** Live Track Ships 目前覆盖志愿者运行接收机的全世界，芬兰和挪威更详细，还有你自己的接收机。我们正在添加更多数据来源和国家。缺少你那里的吗？[提出建议](#帮助它成长)，或者自己添加：我们会帮你完成。
 
-**状态：0.1.4，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
+**状态：0.1.5，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
 
-StrausbergAutomationWorks 的原创作品。与 aisstream.io、Fintraffic（芬兰）、BarentsWatch（挪威）、Wikidata、Wikimedia Commons、VesselFinder、MarineTraffic、任何船舶运营者或任何海事主管机构均无关联，也未获得它们的认可。
+StrausbergAutomationWorks 的原创作品。与 Open Waters AIS、AISHub、Fintraffic（芬兰）、BarentsWatch（挪威）、Wikidata、Wikimedia Commons、VesselFinder、MarineTraffic、任何船舶运营者或任何海事主管机构均无关联，也未获得它们的认可。
 
 > ⚠ **这不是安全系统。** 它显示公开数据，通常延迟几秒，有时几分钟，而且只显示接收机恰好收到的内容。它不能用于导航、避碰或任何其他操作用途。在水上，请使用你自己的 AIS、雷达、海图和甚高频（VHF）无线电。
 
@@ -41,7 +41,7 @@ StrausbergAutomationWorks 的原创作品。与 aisstream.io、Fintraffic（芬�
 
 ### 在地图上，无需任何设置
 
-你添加一个**区域**：地图上的一个中心点和一个半径，再加一个数据来源。之后下面的所有内容都会出现在这个区域里。Fintraffic Digitraffic（芬兰）和你自己的接收机不需要密钥；aisstream.io 和 BarentsWatch（挪威）需要一个免费密钥（[见下文](#用你自己的免费密钥或账户开启)）。
+你添加一个**区域**：地图上的一个中心点和一个半径，再加一个数据来源。之后下面的所有内容都会出现在这个区域里。Open Waters AIS（全世界）、Fintraffic Digitraffic（芬兰）和你自己的接收机不需要密钥或账户；BarentsWatch（挪威）需要一个免费账户（[见下文](#用你自己的免费密钥或账户开启)）。
 
 | 内容 | 范围 | 来源 |
 |---|---|---|
@@ -51,15 +51,15 @@ StrausbergAutomationWorks 的原创作品。与 aisstream.io、Fintraffic（芬�
 | **航迹**：船只过去 24 小时去过的地方，在你需要时绘制 | 每艘船只 | 由你自己的 Home Assistant 保存 |
 | **从事移民执法的海岸警卫队船只**，以海岸警卫队的颜色绘制 | 在任何被收到的地方 | 公开的 EnforcementVessels 列表 |
 | **到达和离开**：船只进入或离开区域时，为你的自动化触发一个事件 | 每个区域内 | 由你自己的 Home Assistant 计算 |
+| **关注的船只**：无论身在何处都被跟踪的选定船只，在到达、离开、失去信号或更改目的地时触发事件 | 全世界任何地方 | Open Waters AIS |
 
 ### 用你自己的免费密钥或账户开启
 
 | 免费密钥或账户 | 增加的内容 |
 |---|---|
-| **aisstream.io** 密钥 | 世界上任何有志愿者运行接收机的地方的船只；以及**关注的船只**：无论身在何处都被跟踪的选定船只，在到达、离开、失去信号或更改目的地时触发事件 |
 | **BarentsWatch** 账户（挪威） | 挪威水域（包括斯瓦尔巴群岛）的船只，每个位置都带有船名和船型 |
 
-每个都只需几分钟即可获得：[下文有分步说明](#解锁更多功能的免费密钥)。
+只需几分钟即可获得：[下文有分步说明](#解锁更多功能的免费密钥)。
 
 ---
 
@@ -67,14 +67,14 @@ StrausbergAutomationWorks 的原创作品。与 aisstream.io、Fintraffic（芬�
 
 | 地区 | 你能得到什么 | 来源 | 需要 |
 |---|---|---|---|
-| **全世界** | 有志愿者运行接收机的地方的船只：繁忙的海岸和港口附近效果好，其他地方稀少或没有 | aisstream.io | 一个免费密钥 |
+| **全世界** | 有志愿者和网络运行接收机的地方的船只：繁忙的海岸和港口附近效果好，其他地方稀少或没有；常常延迟一两分钟 | Open Waters AIS | 无（会为你创建一个免费令牌） |
 | **欧洲**：芬兰和波罗的海 | 芬兰和波罗的海水域的船只，每分钟更新位置 | Fintraffic Digitraffic（芬兰） | 无 |
 | **欧洲**：挪威 | 挪威水域（包括斯瓦尔巴群岛）的船只，每个位置都带有船名和船型 | BarentsWatch（挪威） | 一个免费账户 |
 | **你自己的接收机**：任何地方 | 你的天线收到的一切，无需互联网 | 你自己的 AIS 接收机 | 一台通过 UDP 发送 NMEA 的接收机 |
 
 每个区域选择一个来源。会出现哪些类型的东西、位置有多新、船只资料有多完整，都取决于这个来源。
 
-⚠ **有接收机的地方覆盖良好，没有接收机的地方就没有覆盖。** 任何设置都无法创造不存在的覆盖。2026-09-02 在芝加哥（美国）周边用 aisstream.io 测得：五大湖上 120 秒内收到 100 艘船，但城市以南的运河上一小时内一艘也没有，而那里确实有拖驳船队在航行：商业服务通过卫星看到它们，而免费来源不提供卫星数据。**你的区域里没有船，可能意味着没有接收机，而不是没有船。** 在认为出了故障之前，请先确认你的来源覆盖你的水域。
+⚠ **有接收机的地方覆盖良好，没有接收机的地方就没有覆盖。** 任何设置都无法创造不存在的覆盖。2026-09-02 在芝加哥（美国）周边用 aisstream.io（2026 年 12 月之前的全球来源）测得：五大湖上 120 秒内收到 100 艘船，但城市以南的运河上一小时内一艘也没有，而那里确实有拖驳船队在航行：商业服务通过卫星看到它们，而免费来源不提供卫星数据。**你的区域里没有船，可能意味着没有接收机，而不是没有船。** 在认为出了故障之前，请先确认你的来源覆盖你的水域。
 
 ⚠ **你自己的接收机：**
 
@@ -118,9 +118,9 @@ Live Track 是一组 Home Assistant 集成，每种移动的东西一个，全�
 * **Home Assistant** 2026.11 或更高版本。
 * 你的 Home Assistant 中的 **Marketplace**（HACS），用来方便地安装和更新。没有它，你也可以手动复制文件。
 * Home Assistant 需要**互联网访问**，用于在线来源和照片。你自己的接收机不需要互联网。
-* **一个数据来源。** Digitraffic（芬兰）和你自己的接收机不需要账户。aisstream.io 和 BarentsWatch（挪威）需要一个免费密钥（[分步说明](#解锁更多功能的免费密钥)）。
+* **一个数据来源。** Open Waters AIS（全世界）、Digitraffic（芬兰）和你自己的接收机不需要账户。BarentsWatch（挪威）需要一个免费账户（[分步说明](#解锁更多功能的免费密钥)）。
 * **可选：你自己的 AIS 接收机。** 接收机或为它解码的程序，通过 UDP 把 NMEA 语句（`!AIVDM`）发送到同一网络中你的 Home Assistant 的地址。在 AIS-catcher 中是 `-u <address> <port>`；在 rtl-ais 中是 `-h <address> -P <port>`；OpenCPN 和 Signal K 把它添加为 UDP 输出连接。通过 USB 连接的接收机（例如 dAISy）需要上述程序之一来转发它的语句。
-* 无需付费。Digitraffic 和你自己的接收机不需要账户；只有 aisstream.io 和 BarentsWatch 需要免费密钥。
+* 无需付费。只有 BarentsWatch 需要免费账户。
 
 ---
 
@@ -150,8 +150,8 @@ Live Track 是一组 Home Assistant 集成，每种移动的东西一个，全�
 1. 打开 **设置 → 设备与服务**。
 2. 选择 **添加集成**（右下角），搜索 **Live Track Ships**。
 3. 选择 **某个区域内的所有船只**。（另一个选项 **选定的船只，无论它们在哪里** 用于在任何地方跟踪一份船只列表：见[关注的船只](#关注的船只任意位置的选定船只)。）
-4. **数据来源**：选择一个。如果不确定：在芬兰选择 Fintraffic Digitraffic，它不需要密钥；在挪威选择 BarentsWatch；其他地方选择 aisstream.io。
-5. **API 密钥**（aisstream.io），或 **客户端 ID** 和 **客户端密钥**（BarentsWatch）：粘贴进去（[如何获取](#解锁更多功能的免费密钥)）。你已经设置过的区域会帮你自动填好。
+4. **数据来源**：选择一个。如果不确定：在芬兰选择 Fintraffic Digitraffic，它不需要密钥；在挪威选择 BarentsWatch；其他地方选择 Open Waters AIS，它什么都不需要。
+5. **Open Waters 令牌（可选）**：留空即可。首次连接时会为此 Home Assistant 创建一个免费的个人令牌（[详情](#open-waters-ais船只和关注的船只全世界)）。**客户端 ID** 和 **客户端密钥**（仅 BarentsWatch）：粘贴进去（[如何获取](#解锁更多功能的免费密钥)）。你已经设置过的区域会帮你自动填好。
 6. **UDP 端口（自己的接收机）**：仅用于你自己的接收机。输入它发送到的端口，范围 1024 到 65535。如果你没有改过，保留 10110。
 7. **中心点**：把标记拖到你想观察的水域中央。它最初在你的家。
 8. **半径（公里）**：1 到 500 公里（0.6 到 310 英里）。如果不确定，保留 50 公里（31 英里）。
@@ -161,6 +161,7 @@ Live Track 是一组 Home Assistant 集成，每种移动的东西一个，全�
 就这样。船只会在一两分钟内按来源发送的情况陆续出现。船型和尺寸会在接下来的几分钟里补全。每个区域是一个条目，标题为 *Ships near <latitude>, <longitude>*。用同样的方法添加更多区域。
 
 * 同一个来源不能两次观察同一个中心点。
+* 你所有的 Open Waters 区域合计最多可请求 400 平方度（北纬 45 度附近一个 500 公里的圆圈约占 140）。圆圈会超出时，对话框会告诉你。
 * 如果一个 BarentsWatch 圆圈至少有 5% 位于 BarentsWatch 发布的水域之外，对话框会在创建区域前告诉你比例。选择 **提交** 仍可保留这个圆圈。
 
 ### 更改显示内容：选项
@@ -174,6 +175,7 @@ Live Track 是一组 Home Assistant 集成，每种移动的东西一个，全�
 | **最多跟踪船只数** | 这个区域的安全上限，1 到 5,000；超过时保留最近的 | 1,000 |
 | **地图上最多显示的船只数（所有 Live Track Ships 条目合计）** | 所有区域合计的上限，100 到 2,500；在性能较弱的设备上请调低；以所有区域中最低的设置为准 | 2,500 |
 | **UDP 端口（自己的接收机）** | 你的接收机发送到的端口；更改后区域会重新加载 | 10110 |
+| **Open Waters 令牌（可选）** | 仅限 Open Waters 区域：你自己的令牌（如果有）；留空则使用为你创建的令牌 | 空 |
 
 一个圆圈里有多少船，取决于是哪片水域，远远超过取决于圆圈大小。测试中，一个 50 公里（31 英里）的圆圈在芝加哥（美国）上空约有 4 艘船，在索伦特海峡（英格兰）上空约有 340 艘：同样的半径，交通量相差约 80 倍。当上限截断列表时，该区域的 `sensor.ships_in_range` 会说明。
 
@@ -181,16 +183,15 @@ Live Track 是一组 Home Assistant 集成，每种移动的东西一个，全�
 
 ## 解锁更多功能的免费密钥
 
-这些都是免费且属于个人的：每个安装 Live Track Ships 的人都获取自己的。添加区域时，把每个密钥粘贴到设置对话框中（[设置步骤](#设置步骤)的第 5 步）。
+现在只有 BarentsWatch 需要。它免费且属于个人：每个安装 Live Track Ships 的人都获取自己的，并在添加区域时粘贴到设置对话框中（[设置步骤](#设置步骤)的第 5 步）。
 
-### aisstream.io（船只和关注的船只，全世界）
+### Open Waters AIS（船只和关注的船只，全世界）
 
-1. 打开 <https://aisstream.io/account> 并登录。（aisstream.io 顶部的 **API keys** 链接打开的是同一页面。）
-2. 在那里创建一个新的 API 密钥。
-3. 立即复制密钥：aisstream.io 只显示一次。
-4. 把它粘贴到 **API 密钥** 中。
+无需获取任何东西。Open Waters 区域或你关注的船只首次连接时，Live Track Ships 会向 Open Waters 为你的 Home Assistant 申请一个免费的个人令牌，并保存在条目中。它不需要账户，也不需要电子邮件，而且不会过期。如果你有自己的令牌（来自 <https://openwaters.io/ais/token/>，例如为网络提供数据的接收机所用的令牌，限额更高），请把它粘贴到 **Open Waters 令牌（可选）** 中。
 
-⚠ aisstream.io 每个账户允许三个连接，每个公网地址也允许三个。Live Track Ships 最多使用两个：一个用于你的所有区域，一个用于你关注的船只；如果 Live Track SALT 用同一个密钥安装，它会与 Live Track SALT 共用后者。如果其他程序使用同一个密钥或同一条互联网连接，也要把它们算进去。
+⚠ 一个个人令牌允许两个连接，每个连接每秒 50 条消息，所有区域合计 400 平方度，以及 50 艘关注的船只。Live Track Ships 用一个连接服务你所有的 Open Waters 区域，另一个用于你关注的船只。Live Track SALT 会创建自己的令牌，因此不占用这些额度。在非常繁忙的水域，Open Waters 会减少更新，而不是停止发送。
+
+⚠ **aisstream.io 即将停止服务。** 它已于 2026 年底停止新用户注册，并将于 2026 年 12 月 31 日停止服务。使用它的区域或关注的船只列表会在更新到 0.1.5 时自动迁移到 Open Waters，中心点、半径、上限和列表都保持不变。你无需做任何事。
 
 ### BarentsWatch（挪威水域的船只，挪威）
 
@@ -326,10 +327,10 @@ AIS 不像飞机那样有退出名单，这个集成也不会自己编造一个�
 |---|---|---|---|
 | BarentsWatch | 有 | 有 | 未见到 |
 | Digitraffic | 未见到 | 有 | 未见到 |
-| aisstream.io | 未见到 | 未见到 | 未见到 |
+| Open Waters AIS | 不显示 | 不显示 | 不显示 |
 | 你自己的接收机 | 视收到的而定 | 视收到的而定 | 视收到的而定 |
 
-aisstream.io 只提供了船只位置和船只资料，无论是在五大湖（北美）上空，还是在 BarentsWatch 显示浮标的同一片挪威和丹麦水域上空。
+Live Track Ships 从 Open Waters AIS 只读取船只位置和船只资料，与之前从 aisstream.io 读取的一样；aisstream.io 无论是在五大湖（北美）上空，还是在 BarentsWatch 显示浮标的同一片挪威和丹麦水域上空，都没有提供其他内容。
 
 ### 从事移民执法的海岸警卫队船只
 
@@ -337,11 +338,11 @@ aisstream.io 只提供了船只位置和船只资料，无论是在五大湖（�
 
 ### 关注的船只：任意位置的选定船只
 
-除了区域，你还可以跟踪一份船只列表，无论它们在哪里：家人的船、你常坐的渡轮、回家的邮轮。这需要一个 aisstream.io 密钥，每个 Home Assistant 只有一份这样的列表。
+除了区域，你还可以跟踪一份船只列表，无论它们在哪里：家人的船、你常坐的渡轮、回家的邮轮。它无需任何设置（使用 Open Waters AIS），每个 Home Assistant 只有一份这样的列表。
 
 1. 打开 **设置 → 设备与服务**，选择 **添加集成**，搜索 **Live Track Ships**。
 2. 选择 **选定的船只，无论它们在哪里**。
-3. **API 密钥**：已设置区域的密钥会自动填好。
+3. **Open Waters 令牌（可选）**：留空即可。
 4. **船只**：每行一艘船，先写它的 9 位 MMSI，如果愿意，再写一个你自己起的名字：
 
    ```text
@@ -351,7 +352,7 @@ aisstream.io 只提供了船只位置和船只资料，无论是在五大湖（�
 
 5. 选择 **提交**。
 
-最多 100 艘船。aisstream.io 每个密钥最多跟踪 200 个 MMSI，如果 [Live Track SALT](https://github.com/StrausbergAutomationWorks/LiveTrackSALT) 用同一个密钥安装，会占用其中一部分。超出的列表会在条目加载时被拒绝，并说明原因。要更改列表，请打开该条目的 **配置**。
+最多 50 艘船：这是 Open Waters 用一个个人令牌能跟踪的数量。[Live Track SALT](https://github.com/StrausbergAutomationWorks/LiveTrackSALT) 有自己的令牌，因此不占用其中任何一个。超出的列表会在条目加载时被拒绝，并说明原因。要更改列表，请打开该条目的 **配置**。
 
 关注的船只和其他船只一样画在地图上，无论在哪里被收到，其状态是它与你的家的距离。已经显示它的区域会保留它：一艘船，一个标记。这个条目会添加 `sensor.watched_vessels`：列表中现在能收到多少艘船。它的 `vessels` 属性列出每一艘，以及它的名字和最后已知的状态。它的事件在[在自动化中使用](#在自动化中使用)中说明。
 
@@ -422,11 +423,11 @@ actions:
 
 ## 它发送和下载的内容
 
-**关于你的位置。** 每个区域的中心点默认是你的家，除非你移动它。它只发送给你为该区域选择的来源：发送给 aisstream.io 的是一个包围比你的圆圈稍大一圈（宽 10%，至少 1 公里）的矩形；发送给 Digitraffic（芬兰）的是中心点和这个更大的半径；发送给 BarentsWatch（挪威）的是这个更大的圆圈。对于关注的船只，你列表中的 MMSI 编号会发送给 aisstream.io。你自己的接收机不向任何地方发送任何东西：Home Assistant 只是在接听。对于照片，你地图上船只的 IMO 编号会发送给 Wikidata 和 Wikimedia Commons，不包含任何关于你的信息。要停止这一切，请在 **设置 → 设备与服务 → Live Track Ships** 中删除该区域或关注的船只条目。除此之外，不会向任何地方发送关于你的任何信息。
+**关于你的位置。** 每个区域的中心点默认是你的家，除非你移动它。它只发送给你为该区域选择的来源：发送给 Open Waters AIS 的是一个包围比你的圆圈稍大一圈（宽 10%，至少 1 公里）的矩形；发送给 Digitraffic（芬兰）的是中心点和这个更大的半径；发送给 BarentsWatch（挪威）的是这个更大的圆圈。对于关注的船只，你列表中的 MMSI 编号会发送给 Open Waters AIS。为了创建你的免费令牌，Open Waters 会收到一次在你的 Home Assistant 上生成的公钥，不包含姓名或电子邮件。你自己的接收机不向任何地方发送任何东西：Home Assistant 只是在接听。对于照片，你地图上船只的 IMO 编号会发送给 Wikidata 和 Wikimedia Commons，不包含任何关于你的信息。要停止这一切，请在 **设置 → 设备与服务 → Live Track Ships** 中删除该区域或关注的船只条目。除此之外，不会向任何地方发送关于你的任何信息。
 
 **数据量。**
 
-* **aisstream.io**：所有区域共用一个连接，关注的船只另用一个，都保持打开；船只在报告时到达。出错后会在暂停一段时间后重新连接。
+* **Open Waters AIS**：所有区域共用一个连接，关注的船只另用一个，都保持打开；它先发送你区域内最后已知的位置，然后船只在报告时到达。出错后会在暂停一段时间后重新连接。
 * **Digitraffic**：每 60 秒获取一次位置，每 15 分钟获取一次船只资料，只针对你的圆圈。出错后在下一轮重试。
 * **BarentsWatch**：每个区域一个保持打开的数据流。如果 150 秒内什么都没收到，会重新连接。
 * **照片**：每次 20 个 IMO 编号，间隔 10 秒，只针对过去 30 天内（没有照片时为 14 天）没有查询过的船只。失败的请求会稍后重试。
@@ -478,7 +479,7 @@ Live Track Ships 仍在成长。我们发现新的数据来源和国家就会添
 
 ## 致谢与许可
 
-* **aisstream.io**：没有公布的条款。<https://aisstream.io>
+* **Open Waters AIS**：个人使用免费。每艘船都带有收到它的网络的署名（AISHub、志愿者接收机、BarentsWatch、Digitraffic 等），显示在地图上。<https://openwaters.io/ais/>
 * **Fintraffic Digitraffic**（芬兰）：数据采用 CC BY 4.0。<https://www.digitraffic.fi/en/terms-of-service/>
 * **BarentsWatch**（挪威）：数据采用挪威政府开放数据许可证（NLOD）。<https://www.barentswatch.no/en/articles/api-terms-and-conditions/>
 * **你自己的接收机**：你自己的数据。
@@ -498,7 +499,7 @@ Live Track Ships 仍在成长。我们发现新的数据来源和国家就会添
 
 ## 关键词
 
-Home Assistant 船只 · Home Assistant AIS · 船舶追踪 · 船只跟踪 · 船艇追踪 · 海上交通地图 · AIS 地图卡片 · AIS 接收机 · NMEA · AIS-catcher · aisstream.io · Digitraffic · BarentsWatch · ship tracking · vessel tracker · Schiffsverfolgung · suivi des navires · scheepvaart volgen · seguimiento de barcos · tracciamento navi · skibstrafik · geo_location · 地图卡片 · Lovelace · HACS · Marketplace · Live Track · LiveTrack · StrausbergAutomationWorks
+Home Assistant 船只 · Home Assistant AIS · 船舶追踪 · 船只跟踪 · 船艇追踪 · 海上交通地图 · AIS 地图卡片 · AIS 接收机 · NMEA · AIS-catcher · Open Waters AIS · AISHub · Digitraffic · BarentsWatch · ship tracking · vessel tracker · Schiffsverfolgung · suivi des navires · scheepvaart volgen · seguimiento de barcos · tracciamento navi · skibstrafik · geo_location · 地图卡片 · Lovelace · HACS · Marketplace · Live Track · LiveTrack · StrausbergAutomationWorks
 
 ---
 
