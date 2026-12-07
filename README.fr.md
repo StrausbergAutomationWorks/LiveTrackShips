@@ -22,7 +22,7 @@ entre dans votre zone ou en sort.
 > [Proposez-le](#aidez-le-à-grandir), ou ajoutez-le vous-même : nous vous
 > aiderons à le faire.
 
-**État : 0.1.6, publié.** Dans le catalogue du Marketplace ([l'installer
+**État : 0.1.7, publié.** Dans le catalogue du Marketplace ([l'installer
 ci-dessous](#installation-pas-à-pas)).
 
 Œuvre originale de StrausbergAutomationWorks. Sans lien avec, ni approbation de,
@@ -76,6 +76,7 @@ demandent ni clé ni compte ; BarentsWatch (Norvège) demande un compte gratuit
 | **Photos et liens** : une photo du navire quand on en connaît une, et un lien vers le navire sur VesselFinder | chaque navire qui a un numéro IMO ou un MMSI | Wikidata et Wikimedia Commons |
 | **Traces** : où un navire est passé ces dernières 24 heures, dessiné quand vous le demandez | chaque navire | gardé par votre propre Home Assistant |
 | **Navires des garde-côtes engagés dans l'immigration**, dessinés aux couleurs des garde-côtes | partout où ils sont captés | la liste publique EnforcementVessels |
+| **Navires sanctionnés et de la flotte fantôme** : un anneau rouge autour d'un navire qu'un gouvernement a sanctionné, un anneau jaune autour d'un navire que seule l'Ukraine range dans la flotte fantôme | chaque navire, par son numéro IMO ou son MMSI | OpenSanctions |
 | **Arrivées et départs** : un événement pour vos automatisations quand un navire entre dans une zone ou en sort | dans chaque zone | calculé par votre propre Home Assistant |
 | **Navires suivis** : des navires choisis, suivis où qu'ils soient, avec un événement quand l'un arrive, part, se tait ou change de destination | partout dans le monde | Open Waters AIS |
 
@@ -568,6 +569,34 @@ Un navire de la liste publique
 dessiné aux couleurs des garde-côtes, avec le nom et l'agence tirés de la
 liste, partout où il est capté.
 
+### Navires sanctionnés et de la flotte fantôme
+
+Votre Home Assistant télécharge une fois par semaine le jeu de données maritime
+d'[OpenSanctions](https://www.opensanctions.org) et marque deux sortes de
+navires, partout où il les dessine :
+
+| Anneau | Signification | Au survol |
+|---|---|---|
+| **Rouge** | Un gouvernement a sanctionné le navire : les États-Unis, le Royaume-Uni, l'Union européenne, le Canada, la Suisse, les Nations unies ou un autre. | *nom* · Sanctioned |
+| **Jaune** | Aucun gouvernement ne l'a sanctionné, mais la liste War & Sanctions de l'Ukraine le cite comme membre de la flotte fantôme. | *nom* · Listed by Ukraine |
+
+Le navire garde sa propre image, sa couleur et son nom. Un clic affiche un lien
+vers sa page sur OpenSanctions à côté du lien VesselFinder, et son entité porte
+`sanction_status` (`sanctioned` ou `listed_by_ukraine`), `sanction_sources` (les
+listes qui le citent) et `sanction_url`.
+
+Un navire est reconnu par son numéro IMO, qui reste attaché au navire quand il
+change de pavillon. Seul un navire qui n'envoie pas de numéro IMO est reconnu
+par son MMSI, et un MMSI que le jeu de données attribue à plus d'un navire n'est
+pas utilisé. L'AIS envoie le numéro IMO toutes les quelques minutes, si bien
+qu'un anneau peut apparaître un peu après le navire.
+
+Les données d'OpenSanctions sont libres pour un usage non commercial (CC BY-NC
+4.0). Les utiliser dans une entreprise, par exemple pour contrôler la conformité
+de navires, demande une licence
+d'[OpenSanctions](https://www.opensanctions.org/licensing/). Un anneau sur la
+carte n'est pas un conseil juridique.
+
 ### Navires suivis : des navires choisis, partout
 
 En plus des zones, vous pouvez suivre une liste de navires où qu'ils soient : le
@@ -733,10 +762,11 @@ votre liste partent vers Open Waters AIS. Pour créer votre jeton gratuit, Open
 Waters reçoit une fois une clé publique créée sur votre Home Assistant, sans nom
 ni adresse e-mail. Votre propre récepteur n'envoie rien nulle part : Home
 Assistant ne fait qu'écouter. Pour les photos, les numéros IMO des navires de
-votre carte partent vers Wikidata et Wikimedia Commons, sans rien sur vous. Pour
-arrêter tout cela, supprimez la zone ou l'entrée des navires suivis dans
-**Paramètres → Appareils et services → Live Track Ships**. Rien d'autre vous
-concernant n'est envoyé nulle part.
+votre carte partent vers Wikidata et Wikimedia Commons, sans rien sur vous. Le
+jeu de données des sanctions est téléchargé en entier depuis OpenSanctions, et
+rien ne lui est envoyé. Pour arrêter tout cela, supprimez la zone ou l'entrée
+des navires suivis dans **Paramètres → Appareils et services → Live Track
+Ships**. Rien d'autre vous concernant n'est envoyé nulle part.
 
 **Combien.**
 
@@ -752,6 +782,9 @@ concernant n'est envoyé nulle part.
 * **Photos** : 20 numéros IMO à la fois, à 10 secondes d'intervalle, seulement
   pour les navires non demandés ces 30 derniers jours (14 quand il n'y avait
   pas de photo). Une requête qui échoue est refaite plus tard.
+* **Sanctions** : le jeu de données maritime d'OpenSanctions, environ 5 Mo, au
+  plus une fois par semaine et seulement s'il a changé. Après une erreur, il
+  réessaie 6 heures plus tard et garde la copie qu'il a.
 * **Votre propre récepteur** : rien n'est téléchargé.
 
 ---
@@ -849,6 +882,8 @@ langue ? Dites-le-nous sur
 * **VesselFinder** : seulement un lien ; rien n'y est récupéré.
 * **EnforcementVessels** : ODbL 1.0.
   <https://github.com/StrausbergAutomationWorks/EnforcementVessels>
+* **OpenSanctions** : CC BY-NC 4.0, libre pour un usage non commercial.
+  <https://www.opensanctions.org/licensing/>
 
 Ce que cette intégration modifie : les unités sont converties, et seuls les
 navires à l'intérieur de votre cercle sont gardés. Chaque entité de navire, et

@@ -21,7 +21,7 @@ entra en tu zona o sale de ella.
 > países. ¿Falta el tuyo? [Sugiérelo](#ayúdanos-a-hacerlo-crecer), o añádelo
 > tú mismo: te ayudaremos a hacerlo.
 
-**Estado: 0.1.6, publicado.** En el catálogo del Marketplace ([instálalo más
+**Estado: 0.1.7, publicado.** En el catálogo del Marketplace ([instálalo más
 abajo](#instalación-paso-a-paso)).
 
 Obra original de StrausbergAutomationWorks. Sin relación con, ni respaldo de,
@@ -75,6 +75,7 @@ cuenta; BarentsWatch (Noruega) necesita una cuenta gratuita
 | **Fotos y enlaces**: una foto del buque cuando se conoce una, y un enlace al buque en VesselFinder | cada buque con número IMO o MMSI | Wikidata y Wikimedia Commons |
 | **Rastros**: por dónde ha pasado un buque en las últimas 24 horas, dibujado cuando lo pides | cada buque | guardado por tu propio Home Assistant |
 | **Buques de guardacostas en tareas de inmigración**, dibujados con los colores de los guardacostas | donde se los oiga | la lista pública EnforcementVessels |
+| **Buques sancionados y de la flota en la sombra**: un anillo rojo alrededor de un buque que un gobierno ha sancionado, un anillo amarillo alrededor de uno que solo Ucrania incluye en la flota en la sombra | cada buque, por su número IMO o MMSI | OpenSanctions |
 | **Llegadas y salidas**: un evento para tus automatizaciones cuando un buque entra en una zona o sale de ella | en cada zona | calculado por tu propio Home Assistant |
 | **Buques vigilados**: buques elegidos, seguidos estén donde estén, con un evento cuando uno llega, sale, deja de oírse o cambia de destino | en cualquier lugar del mundo | Open Waters AIS |
 
@@ -556,6 +557,34 @@ Un buque de la lista pública
 inmigración) se dibuja con los colores de la Guardia Costera, con el nombre y
 el organismo de la lista, dondequiera que se le oiga.
 
+### Buques sancionados y de la flota en la sombra
+
+Tu Home Assistant descarga una vez por semana el conjunto de datos marítimos de
+[OpenSanctions](https://www.opensanctions.org) y marca dos tipos de buque,
+dondequiera que los dibuje:
+
+| Anillo | Significado | Al señalarlo |
+|---|---|---|
+| **Rojo** | Un gobierno ha sancionado el buque: Estados Unidos, el Reino Unido, la Unión Europea, Canadá, Suiza, las Naciones Unidas u otro. | *nombre* · Sanctioned |
+| **Amarillo** | Ningún gobierno lo ha sancionado, pero la lista War & Sanctions de Ucrania lo nombra como parte de la flota en la sombra. | *nombre* · Listed by Ukraine |
+
+El buque conserva su propia imagen, su color y su nombre. Un clic muestra un
+enlace a su página en OpenSanctions junto al enlace de VesselFinder, y su
+entidad lleva `sanction_status` (`sanctioned` o `listed_by_ukraine`),
+`sanction_sources` (las listas que lo nombran) y `sanction_url`.
+
+Un buque se reconoce por su número IMO, que se queda con el buque cuando cambia
+de bandera. Solo un buque que no envía número IMO se reconoce por su MMSI, y no
+se usa un MMSI que el conjunto de datos asigna a más de un buque. AIS envía el
+número IMO cada pocos minutos, así que un anillo puede aparecer poco después del
+buque.
+
+Los datos de OpenSanctions son libres para uso no comercial (CC BY-NC 4.0).
+Usarlos en una empresa, por ejemplo para revisar el cumplimiento normativo de
+buques, requiere una licencia de
+[OpenSanctions](https://www.opensanctions.org/licensing/). Un anillo en el mapa
+no es asesoramiento jurídico.
+
 ### Buques vigilados: buques elegidos en cualquier lugar
 
 Además de las zonas, puedes seguir una lista de buques estén donde estén: el
@@ -718,10 +747,11 @@ tu lista se envían a Open Waters AIS. Para crear tu token gratuito, Open Waters
 recibe una vez una clave pública generada en tu Home Assistant, sin nombre ni
 correo electrónico. Tu propio receptor no envía nada a ninguna parte: Home
 Assistant solo escucha. Para las fotos, los números IMO de los buques de tu mapa
-se envían a Wikidata y a Wikimedia Commons, sin nada sobre ti. Para detener todo
-esto, borra la zona o la entrada de buques vigilados en **Configuración →
-Dispositivos y servicios → Live Track Ships**. No se envía nada más sobre ti a
-ninguna parte.
+se envían a Wikidata y a Wikimedia Commons, sin nada sobre ti. El conjunto de
+datos de sanciones se descarga entero de OpenSanctions; no se le envía nada.
+Para detener todo esto, borra la zona o la entrada de buques vigilados en
+**Configuración → Dispositivos y servicios → Live Track Ships**. No se envía
+nada más sobre ti a ninguna parte.
 
 **Cuánto.**
 
@@ -737,6 +767,9 @@ ninguna parte.
 * **Fotos**: 20 números IMO a la vez, con 10 segundos de separación, solo
   para buques por los que no se preguntó en los últimos 30 días (14 si no
   había foto). Una petición fallida se repite más tarde.
+* **Sanciones**: el conjunto de datos marítimos de OpenSanctions, unos 5 MB,
+  como mucho una vez por semana y solo cuando ha cambiado. Tras un error lo
+  intenta de nuevo a las 6 horas y conserva la copia que tiene.
 * **Tu propio receptor**: no se descarga nada.
 
 ---
@@ -831,6 +864,8 @@ o [tradúcelo con nuestra ayuda](#añadirlo-tú-mismo-con-nuestra-ayuda).
 * **VesselFinder**: solo enlazado; no se descarga nada de allí.
 * **EnforcementVessels**: ODbL 1.0.
   <https://github.com/StrausbergAutomationWorks/EnforcementVessels>
+* **OpenSanctions**: CC BY-NC 4.0, libre para uso no comercial.
+  <https://www.opensanctions.org/licensing/>
 
 Lo que cambia esta integración: las unidades se convierten, y solo se
 conservan los buques dentro de tu círculo. Cada entidad de buque, y el

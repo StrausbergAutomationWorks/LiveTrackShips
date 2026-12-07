@@ -21,7 +21,7 @@ eller forlader det.
 > [Foreslå det](#hjælp-den-med-at-vokse), eller tilføj det selv: vi hjælper
 > dig med det.
 
-**Status: 0.1.6, udgivet.** I Markedspladsens katalog ([installer det
+**Status: 0.1.7, udgivet.** I Markedspladsens katalog ([installer det
 nedenfor](#installation-trin-for-trin)).
 
 Eget værk af StrausbergAutomationWorks. Ikke tilknyttet eller godkendt af Open
@@ -75,6 +75,7 @@ BarentsWatch (Norge) kræver en gratis konto
 | **Fotos og links**: et foto af skibet, når et er kendt, og et link til skibet på VesselFinder | hvert skib med IMO-nummer eller MMSI | Wikidata og Wikimedia Commons |
 | **Spor**: hvor et skib har været de seneste 24 timer, tegnet når du beder om det | hvert skib | gemt af din egen Home Assistant |
 | **Kystvagtens skibe i udlændingeopgaver**, tegnet i kystvagtens farver | hvor end de høres | den offentlige liste EnforcementVessels |
+| **Sanktionerede skibe og skyggeflådeskibe**: en rød ring om et skib, som en regering har sanktioneret, en gul ring om et, som kun Ukraine opfører som en del af skyggeflåden | hvert skib, efter IMO-nummer eller MMSI | OpenSanctions |
 | **Ankomster og afgange**: en hændelse til dine automatiseringer, når et skib kommer ind i et område eller forlader det | i hvert område | beregnet af din egen Home Assistant |
 | **Fulgte skibe**: udvalgte skibe, fulgt hvor de end er, med en hændelse, når et ankommer, afgår, bliver tavst eller skifter destination | overalt i verden | Open Waters AIS |
 
@@ -548,6 +549,32 @@ Et skib på den offentlige liste
 (skibe fra USA's kystvagt, der bruges i udlændingeopgaver) tegnes i
 kystvagtens farver, med listens navn og myndighed, hvor end det høres.
 
+### Sanktionerede skibe og skyggeflådeskibe
+
+Din Home Assistant henter datasættet om skibe fra
+[OpenSanctions](https://www.opensanctions.org) én gang om ugen og markerer to
+slags skibe, hvor end den tegner dem:
+
+| Ring | Betydning | Når du peger på det |
+|---|---|---|
+| **Rød** | En regering har sanktioneret skibet: USA, Storbritannien, EU, Canada, Schweiz, FN eller en anden. | *navn* · Sanctioned |
+| **Gul** | Ingen regering har sanktioneret det, men Ukraines liste War & Sanctions nævner det som en del af skyggeflåden. | *navn* · Listed by Ukraine |
+
+Skibet beholder sit eget billede, sin farve og sit navn. Et klik viser et link
+til dets side på OpenSanctions ved siden af linket til VesselFinder, og dets
+entitet har `sanction_status` (`sanctioned` eller `listed_by_ukraine`),
+`sanction_sources` (de lister, der nævner det) og `sanction_url`.
+
+Et skib genkendes på sit IMO-nummer, som følger skibet, når det skifter flag.
+Kun et skib, der ikke sender noget IMO-nummer, genkendes på sit MMSI, og et
+MMSI, som datasættet giver til mere end ét skib, bruges ikke. AIS sender
+IMO-nummeret med få minutters mellemrum, så en ring kan komme lidt efter skibet.
+
+OpenSanctions' data er gratis til ikke-kommerciel brug (CC BY-NC 4.0). Brug i en
+virksomhed, for eksempel til at screene skibe for compliance, kræver en licens
+fra [OpenSanctions](https://www.opensanctions.org/licensing/). En ring på kortet
+er ikke juridisk rådgivning.
+
 ### Fulgte skibe: udvalgte skibe overalt
 
 Ud over områder kan du følge en liste af skibe, hvor de end er: et
@@ -704,9 +731,10 @@ på din liste til Open Waters AIS. For at lave din gratis token modtager Open
 Waters én gang en offentlig nøgle, lavet på din Home Assistant, uden navn eller
 e-mail. Din egen modtager sender intet nogen steder hen: Home Assistant lytter
 kun. For fotos sendes IMO-numrene på skibene på dit kort til Wikidata og
-Wikimedia Commons, uden noget om dig. For at stoppe alt dette sletter du området
-eller posten med fulgte skibe under **Indstillinger → Enheder & tjenester → Live
-Track Ships**. Intet andet om dig sendes nogen steder hen.
+Wikimedia Commons, uden noget om dig. Sanktionsdatasættet hentes i sin helhed
+fra OpenSanctions; intet sendes dertil. For at stoppe alt dette sletter du
+området eller posten med fulgte skibe under **Indstillinger → Enheder &
+tjenester → Live Track Ships**. Intet andet om dig sendes nogen steder hen.
 
 **Hvor meget.**
 
@@ -722,6 +750,9 @@ Track Ships**. Intet andet om dig sendes nogen steder hen.
 * **Fotos**: 20 IMO-numre ad gangen, 10 sekunder imellem, kun for skibe, der
   ikke er spurgt efter de seneste 30 dage (14, hvis der ikke var noget foto).
   En mislykket forespørgsel gentages senere.
+* **Sanktioner**: OpenSanctions' datasæt om skibe, omkring 5 MB, højst én gang
+  om ugen og kun, når det er ændret. Efter en fejl prøver den igen efter 6 timer
+  og beholder den kopi, den har.
 * **Din egen modtager**: intet hentes.
 
 ---
@@ -814,6 +845,8 @@ på <https://github.com/StrausbergAutomationWorks/LiveTrackShips/issues>, eller
 * **VesselFinder**: kun linket; intet hentes derfra.
 * **EnforcementVessels**: ODbL 1.0.
   <https://github.com/StrausbergAutomationWorks/EnforcementVessels>
+* **OpenSanctions**: CC BY-NC 4.0, gratis til ikke-kommerciel brug.
+  <https://www.opensanctions.org/licensing/>
 
 Hvad denne integration ændrer: enheder omregnes, og kun skibe inden for din
 cirkel beholdes. Hver skibsentitet og hvert områdes `sensor.ships_in_range`

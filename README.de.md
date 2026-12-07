@@ -21,7 +21,7 @@ Gebiet kommt oder es verlässt.
 > und Länder hinzu. Fehlt Ihres? [Schlagen Sie es vor](#helfen-sie-mit-es-zu-erweitern),
 > oder fügen Sie es selbst hinzu: Wir helfen Ihnen dabei.
 
-**Status: 0.1.6, veröffentlicht.** Im Katalog des Marketplace ([Installation
+**Status: 0.1.7, veröffentlicht.** Im Katalog des Marketplace ([Installation
 unten](#installation-schritt-für-schritt)).
 
 Eigenes Werk von StrausbergAutomationWorks. Nicht verbunden mit oder unterstützt
@@ -76,6 +76,7 @@ unten](#mit-ihrem-eigenen-kostenlosen-schlüssel-oder-konto)).
 | **Fotos und Links**: ein Foto des Schiffs, wenn eines bekannt ist, und ein Link zum Schiff bei VesselFinder | jedes Schiff mit IMO-Nummer oder MMSI | Wikidata und Wikimedia Commons |
 | **Spuren**: wo ein Schiff in den letzten 24 Stunden war, gezeichnet, wenn Sie danach fragen | jedes Schiff | von Ihrem eigenen Home Assistant gespeichert |
 | **Küstenwachschiffe im Einwanderungseinsatz**, in den Farben der Küstenwache gezeichnet | wo immer sie gehört werden | die öffentliche Liste EnforcementVessels |
+| **Sanktionierte Schiffe und Schiffe der Schattenflotte**: ein roter Ring um ein Schiff, das eine Regierung sanktioniert hat, ein gelber Ring um eines, das nur die Ukraine zur Schattenflotte zählt | jedes Schiff, nach IMO-Nummer oder MMSI | OpenSanctions |
 | **Ankünfte und Abfahrten**: ein Ereignis für Ihre Automationen, wenn ein Schiff in ein Gebiet kommt oder es verlässt | in jedem Gebiet | von Ihrem eigenen Home Assistant ermittelt |
 | **Beobachtete Schiffe**: ausgewählte Schiffe, verfolgt, wo immer sie sind, mit einem Ereignis, wenn eines ankommt, abfährt, verstummt oder sein Ziel ändert | überall auf der Welt | Open Waters AIS |
 
@@ -576,6 +577,35 @@ Ein Schiff auf der öffentlichen Liste
 der Küstenwache gezeichnet, mit dem Namen und der Behörde aus der Liste, wo
 immer es gehört wird.
 
+### Sanktionierte Schiffe und Schiffe der Schattenflotte
+
+Ihr Home Assistant lädt einmal pro Woche den Schiffsdatensatz von
+[OpenSanctions](https://www.opensanctions.org) herunter und markiert zwei Arten
+von Schiffen, wo immer er sie zeichnet:
+
+| Ring | Bedeutung | Wenn Sie darauf zeigen |
+|---|---|---|
+| **Rot** | Eine Regierung hat das Schiff sanktioniert: die Vereinigten Staaten, das Vereinigte Königreich, die Europäische Union, Kanada, die Schweiz, die Vereinten Nationen oder eine andere. | *Name* · Sanctioned |
+| **Gelb** | Keine Regierung hat es sanktioniert, aber die ukrainische Liste War & Sanctions führt es als Teil der Schattenflotte. | *Name* · Listed by Ukraine |
+
+Das Schiff behält sein eigenes Bild, seine Farbe und seinen Namen. Ein Klick
+zeigt neben dem Link zu VesselFinder einen Link zu seiner Seite bei
+OpenSanctions, und seine Entität trägt `sanction_status` (`sanctioned` oder
+`listed_by_ukraine`), `sanction_sources` (die Listen, die es nennen) und
+`sanction_url`.
+
+Ein Schiff wird an seiner IMO-Nummer erkannt, die beim Flaggenwechsel beim
+Schiff bleibt. Nur ein Schiff, das keine IMO-Nummer sendet, wird an seiner MMSI
+erkannt, und eine MMSI, die der Datensatz mehr als einem Schiff zuordnet, wird
+nicht verwendet. AIS sendet die IMO-Nummer alle paar Minuten, deshalb kann ein
+Ring etwas nach dem Schiff erscheinen.
+
+Die Daten von OpenSanctions sind für nichtkommerzielle Nutzung frei (CC BY-NC
+4.0). Die Nutzung in einem Unternehmen, etwa um Schiffe für die Compliance zu
+prüfen, braucht eine Lizenz von
+[OpenSanctions](https://www.opensanctions.org/licensing/). Ein Ring auf der
+Karte ist keine Rechtsberatung.
+
 ### Beobachtete Schiffe: ausgewählte Schiffe überall
 
 Neben Gebieten können Sie einer Liste von Schiffen folgen, wo immer sie sind:
@@ -744,9 +774,11 @@ Ihr kostenloses Token zu erstellen, erhält Open Waters einmal einen auf Ihrem
 Home Assistant erzeugten öffentlichen Schlüssel, ohne Namen oder E-Mail-Adresse.
 Ihr eigener Empfänger sendet nichts irgendwohin: Home Assistant hört nur zu. Für
 Fotos gehen die IMO-Nummern der Schiffe auf Ihrer Karte an Wikidata und
-Wikimedia Commons, ohne etwas über Sie. Um all das zu beenden, löschen Sie das
-Gebiet oder den Eintrag der beobachteten Schiffe unter **Einstellungen → Geräte
-& Dienste → Live Track Ships**. Sonst wird nichts über Sie irgendwohin gesendet.
+Wikimedia Commons, ohne etwas über Sie. Der Sanktionsdatensatz wird vollständig
+von OpenSanctions heruntergeladen; dorthin wird nichts gesendet. Um all das zu
+beenden, löschen Sie das Gebiet oder den Eintrag der beobachteten Schiffe unter
+**Einstellungen → Geräte & Dienste → Live Track Ships**. Sonst wird nichts über
+Sie irgendwohin gesendet.
 
 **Wie viel.**
 
@@ -762,6 +794,9 @@ Gebiet oder den Eintrag der beobachteten Schiffe unter **Einstellungen → Gerä
 * **Fotos**: 20 IMO-Nummern auf einmal, 10 Sekunden auseinander, nur für
   Schiffe, nach denen in den letzten 30 Tagen nicht gefragt wurde (14, wenn es
   kein Foto gab). Eine fehlgeschlagene Anfrage wird später wiederholt.
+* **Sanktionen**: der Schiffsdatensatz von OpenSanctions, etwa 5 MB, höchstens
+  einmal pro Woche und nur, wenn er sich geändert hat. Nach einem Fehler
+  versucht er es nach 6 Stunden erneut und behält seine vorhandene Kopie.
 * **Ihr eigener Empfänger**: Es wird nichts heruntergeladen.
 
 ---
@@ -858,6 +893,8 @@ Sagen Sie es uns unter
 * **VesselFinder**: nur verlinkt; von dort wird nichts abgerufen.
 * **EnforcementVessels**: ODbL 1.0.
   <https://github.com/StrausbergAutomationWorks/EnforcementVessels>
+* **OpenSanctions**: CC BY-NC 4.0, frei für nichtkommerzielle Nutzung.
+  <https://www.opensanctions.org/licensing/>
 
 Was diese Integration ändert: Einheiten werden umgerechnet, und nur Schiffe
 innerhalb Ihres Kreises werden behalten. Jede Schiffsentität und der

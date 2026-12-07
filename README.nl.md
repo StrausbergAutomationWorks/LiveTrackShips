@@ -21,7 +21,7 @@ verlaat.
 > toe. Ontbreekt het jouwe? [Stel het voor](#help-het-groeien), of voeg het
 > zelf toe: we helpen je daarbij.
 
-**Status: 0.1.6, uitgebracht.** In de catalogus van de Marktplaats ([installeer
+**Status: 0.1.7, uitgebracht.** In de catalogus van de Marktplaats ([installeer
 het hieronder](#installeren-stap-voor-stap)).
 
 Eigen werk van StrausbergAutomationWorks. Niet verbonden aan, of goedgekeurd
@@ -75,6 +75,7 @@ nodig ([hieronder](#met-je-eigen-gratis-sleutel-of-account)).
 | **Foto's en links**: een foto van het schip als er een bekend is, en een link naar het schip op VesselFinder | elk schip met een IMO-nummer of een MMSI | Wikidata en Wikimedia Commons |
 | **Sporen**: waar een schip de laatste 24 uur is geweest, getekend als je erom vraagt | elk schip | bijgehouden door je eigen Home Assistant |
 | **Kustwachtschepen in immigratiewerk**, getekend in de kleuren van de kustwacht | waar ze ook gehoord worden | de openbare lijst EnforcementVessels |
+| **Gesanctioneerde schepen en schepen van de schaduwvloot**: een rode ring om een schip dat een regering heeft gesanctioneerd, een gele ring om een schip dat alleen Oekraïne tot de schaduwvloot rekent | elk schip, op IMO-nummer of MMSI | OpenSanctions |
 | **Aankomsten en vertrekken**: een gebeurtenis voor je automatiseringen als een schip een gebied binnenkomt of verlaat | in elk gebied | bepaald door je eigen Home Assistant |
 | **Gevolgde schepen**: gekozen schepen, gevolgd waar ze ook zijn, met een gebeurtenis als er een aankomt, vertrekt, stil wordt of zijn bestemming wijzigt | overal ter wereld | Open Waters AIS |
 
@@ -559,6 +560,34 @@ Een schip op de openbare lijst
 worden ingezet) wordt getekend in de kleuren van de kustwacht, met de naam en
 de dienst uit de lijst, waar het ook wordt gehoord.
 
+### Gesanctioneerde schepen en schepen van de schaduwvloot
+
+Je Home Assistant downloadt eens per week de maritieme dataset van
+[OpenSanctions](https://www.opensanctions.org) en markeert twee soorten schepen,
+waar hij ze ook tekent:
+
+| Ring | Betekenis | Als je erop wijst |
+|---|---|---|
+| **Rood** | Een regering heeft het schip gesanctioneerd: de Verenigde Staten, het Verenigd Koninkrijk, de Europese Unie, Canada, Zwitserland, de Verenigde Naties of een andere. | *naam* · Sanctioned |
+| **Geel** | Geen regering heeft het gesanctioneerd, maar de Oekraïense lijst War & Sanctions noemt het als deel van de schaduwvloot. | *naam* · Listed by Ukraine |
+
+Het schip houdt zijn eigen afbeelding, kleur en naam. Een klik toont naast de
+link naar VesselFinder een link naar zijn pagina op OpenSanctions, en zijn
+entiteit draagt `sanction_status` (`sanctioned` of `listed_by_ukraine`),
+`sanction_sources` (de lijsten die het noemen) en `sanction_url`.
+
+Een schip wordt herkend aan zijn IMO-nummer, dat bij het schip blijft als het
+van vlag wisselt. Alleen een schip dat geen IMO-nummer stuurt, wordt herkend aan
+zijn MMSI, en een MMSI die de dataset aan meer dan één schip geeft, wordt niet
+gebruikt. AIS stuurt het IMO-nummer om de paar minuten, dus een ring kan iets na
+het schip verschijnen.
+
+De gegevens van OpenSanctions zijn vrij voor niet-commercieel gebruik (CC BY-NC
+4.0). Gebruik in een bedrijf, bijvoorbeeld om schepen op compliance te
+controleren, vraagt een licentie van
+[OpenSanctions](https://www.opensanctions.org/licensing/). Een ring op de kaart
+is geen juridisch advies.
+
 ### Gevolgde schepen: gekozen schepen overal
 
 Naast gebieden kun je een lijst schepen volgen, waar ze ook zijn: de boot van
@@ -720,9 +749,10 @@ gratis token te maken, krijgt Open Waters één keer een openbare sleutel die op
 je Home Assistant is gemaakt, zonder naam of e-mailadres. Je eigen ontvanger
 stuurt nergens iets heen: Home Assistant luistert alleen. Voor foto's gaan de
 IMO-nummers van de schepen op je kaart naar Wikidata en Wikimedia Commons,
-zonder iets over jou. Om dit alles te stoppen, verwijder je het gebied of het
-item van de gevolgde schepen in **Instellingen → Apparaten en diensten → Live
-Track Ships**. Verder wordt er niets over jou verstuurd.
+zonder iets over jou. De sanctiedataset wordt in zijn geheel van OpenSanctions
+gedownload; er wordt niets naartoe gestuurd. Om dit alles te stoppen, verwijder
+je het gebied of het item van de gevolgde schepen in **Instellingen → Apparaten
+en diensten → Live Track Ships**. Verder wordt er niets over jou verstuurd.
 
 **Hoeveel.**
 
@@ -738,6 +768,9 @@ Track Ships**. Verder wordt er niets over jou verstuurd.
 * **Foto's**: 20 IMO-nummers tegelijk, 10 seconden na elkaar, alleen voor
   schepen waarnaar de laatste 30 dagen niet is gevraagd (14 als er geen foto
   was). Een mislukt verzoek wordt later opnieuw gedaan.
+* **Sancties**: de maritieme dataset van OpenSanctions, ongeveer 5 MB, hoogstens
+  eens per week en alleen als hij is veranderd. Na een fout probeert hij het na
+  6 uur opnieuw en houdt hij de kopie die hij heeft.
 * **Je eigen ontvanger**: er wordt niets gedownload.
 
 ---
@@ -830,6 +863,8 @@ of [vertaal het met onze hulp](#zelf-iets-toevoegen-met-onze-hulp).
 * **VesselFinder**: alleen gelinkt; er wordt niets van opgehaald.
 * **EnforcementVessels**: ODbL 1.0.
   <https://github.com/StrausbergAutomationWorks/EnforcementVessels>
+* **OpenSanctions**: CC BY-NC 4.0, vrij voor niet-commercieel gebruik.
+  <https://www.opensanctions.org/licensing/>
 
 Wat deze integratie verandert: eenheden worden omgerekend, en alleen schepen
 binnen je cirkel worden gehouden. Elke scheepsentiteit, en de

@@ -8,7 +8,7 @@
 
 > **正在成长，欢迎提出想法。** Live Track Ships 目前覆盖志愿者运行接收机的全世界，芬兰和挪威更详细，还有你自己的接收机。我们正在添加更多数据来源和国家。缺少你那里的吗？[提出建议](#帮助它成长)，或者自己添加：我们会帮你完成。
 
-**状态：0.1.6，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
+**状态：0.1.7，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
 
 StrausbergAutomationWorks 的原创作品。与 Open Waters AIS、AISHub、Fintraffic（芬兰）、BarentsWatch（挪威）、Wikidata、Wikimedia Commons、VesselFinder、MarineTraffic、任何船舶运营者或任何海事主管机构均无关联，也未获得它们的认可。
 
@@ -50,6 +50,7 @@ StrausbergAutomationWorks 的原创作品。与 Open Waters AIS、AISHub、Fintr
 | **照片和链接**：已知时显示船只照片，以及 VesselFinder 上该船的链接 | 每艘有 IMO 编号或 MMSI 的船只 | Wikidata 和 Wikimedia Commons |
 | **航迹**：船只过去 24 小时去过的地方，在你需要时绘制 | 每艘船只 | 由你自己的 Home Assistant 保存 |
 | **从事移民执法的海岸警卫队船只**，以海岸警卫队的颜色绘制 | 在任何被收到的地方 | 公开的 EnforcementVessels 列表 |
+| **受制裁船只和影子船队船只**：被某国政府制裁的船只外加红色圆环，仅被乌克兰列为影子船队成员的船只外加黄色圆环 | 每艘船，按 IMO 编号或 MMSI | OpenSanctions |
 | **到达和离开**：船只进入或离开区域时，为你的自动化触发一个事件 | 每个区域内 | 由你自己的 Home Assistant 计算 |
 | **关注的船只**：无论身在何处都被跟踪的选定船只，在到达、离开、失去信号或更改目的地时触发事件 | 全世界任何地方 | Open Waters AIS |
 
@@ -336,6 +337,21 @@ Live Track Ships 从 Open Waters AIS 只读取船只位置和船只资料，与�
 
 公开的 [EnforcementVessels](https://github.com/StrausbergAutomationWorks/EnforcementVessels) 列表中的船只（用于移民执法的美国海岸警卫队船只），无论在哪里被收到，都会以海岸警卫队的颜色绘制，并显示列表中的船名和机构。
 
+### 受制裁船只和影子船队船只
+
+你的 Home Assistant 每周从 [OpenSanctions](https://www.opensanctions.org) 下载一次其海事数据集，并在绘制船只的任何地方标出两类船只：
+
+| 圆环 | 含义 | 指向时 |
+|---|---|---|
+| **红色** | 某国政府已制裁该船：美国、英国、欧盟、加拿大、瑞士、联合国或其他。 | *船名* · Sanctioned |
+| **黄色** | 没有任何政府制裁它，但乌克兰的 War & Sanctions 列表将其列为影子船队的一员。 | *船名* · Listed by Ukraine |
+
+船只保留自己的图标、颜色和名称。点击后，在 VesselFinder 链接旁会显示一个指向其 OpenSanctions 页面的链接；其实体带有 `sanction_status`（`sanctioned` 或 `listed_by_ukraine`）、`sanction_sources`（列出它的名单）和 `sanction_url`。
+
+船只按 IMO 编号识别，船只换旗时 IMO 编号保持不变。只有不发送 IMO 编号的船只才按 MMSI 识别，数据集中分配给多艘船的 MMSI 不会使用。AIS 每隔几分钟发送一次 IMO 编号，因此圆环可能会比船只稍晚出现。
+
+OpenSanctions 的数据可免费用于非商业用途（CC BY-NC 4.0）。在企业中使用，例如用于船舶合规审查，需要获得 [OpenSanctions](https://www.opensanctions.org/licensing/) 的许可。地图上的圆环不构成法律意见。
+
 ### 关注的船只：任意位置的选定船只
 
 除了区域，你还可以跟踪一份船只列表，无论它们在哪里：家人的船、你常坐的渡轮、回家的邮轮。它无需任何设置（使用 Open Waters AIS），每个 Home Assistant 只有一份这样的列表。
@@ -423,7 +439,7 @@ actions:
 
 ## 它发送和下载的内容
 
-**关于你的位置。** 每个区域的中心点默认是你的家，除非你移动它。它只发送给你为该区域选择的来源：发送给 Open Waters AIS 的是一个包围比你的圆圈稍大一圈（宽 10%，至少 1 公里）的矩形；发送给 Digitraffic（芬兰）的是中心点和这个更大的半径；发送给 BarentsWatch（挪威）的是这个更大的圆圈。对于关注的船只，你列表中的 MMSI 编号会发送给 Open Waters AIS。为了创建你的免费令牌，Open Waters 会收到一次在你的 Home Assistant 上生成的公钥，不包含姓名或电子邮件。你自己的接收机不向任何地方发送任何东西：Home Assistant 只是在接听。对于照片，你地图上船只的 IMO 编号会发送给 Wikidata 和 Wikimedia Commons，不包含任何关于你的信息。要停止这一切，请在 **设置 → 设备与服务 → Live Track Ships** 中删除该区域或关注的船只条目。除此之外，不会向任何地方发送关于你的任何信息。
+**关于你的位置。** 每个区域的中心点默认是你的家，除非你移动它。它只发送给你为该区域选择的来源：发送给 Open Waters AIS 的是一个包围比你的圆圈稍大一圈（宽 10%，至少 1 公里）的矩形；发送给 Digitraffic（芬兰）的是中心点和这个更大的半径；发送给 BarentsWatch（挪威）的是这个更大的圆圈。对于关注的船只，你列表中的 MMSI 编号会发送给 Open Waters AIS。为了创建你的免费令牌，Open Waters 会收到一次在你的 Home Assistant 上生成的公钥，不包含姓名或电子邮件。你自己的接收机不向任何地方发送任何东西：Home Assistant 只是在接听。对于照片，你地图上船只的 IMO 编号会发送给 Wikidata 和 Wikimedia Commons，不包含任何关于你的信息。制裁数据集从 OpenSanctions 整体下载，不会向其发送任何内容。要停止这一切，请在 **设置 → 设备与服务 → Live Track Ships** 中删除该区域或关注的船只条目。除此之外，不会向任何地方发送关于你的任何信息。
 
 **数据量。**
 
@@ -431,6 +447,7 @@ actions:
 * **Digitraffic**：每 60 秒获取一次位置，每 15 分钟获取一次船只资料，只针对你的圆圈。出错后在下一轮重试。
 * **BarentsWatch**：每个区域一个保持打开的数据流。如果 150 秒内什么都没收到，会重新连接。
 * **照片**：每次 20 个 IMO 编号，间隔 10 秒，只针对过去 30 天内（没有照片时为 14 天）没有查询过的船只。失败的请求会稍后重试。
+* **制裁**：OpenSanctions 的海事数据集，约 5 MB，每周最多一次，且仅在其有变化时下载。出错后，6 小时后重试，并保留已有的副本。
 * **你自己的接收机**：不下载任何东西。
 
 ---
@@ -486,6 +503,7 @@ Live Track Ships 仍在成长。我们发现新的数据来源和国家就会添
 * **Wikidata**：CC0。**Wikimedia Commons**：每张照片采用各自的许可证，并与摄影者和许可证一起显示。
 * **VesselFinder**：只提供链接；不从那里获取任何内容。
 * **EnforcementVessels**：ODbL 1.0。<https://github.com/StrausbergAutomationWorks/EnforcementVessels>
+* **OpenSanctions**：CC BY-NC 4.0，可免费用于非商业用途。<https://www.opensanctions.org/licensing/>
 
 这个集成做出的改变：单位经过换算，并且只保留你的圆圈内的船只。每个船只实体以及每个区域的 `sensor.ships_in_range` 都带有一个 `attribution`，写明它的来源；Home Assistant 会在实体详情中显示它。如果你向他人展示这些数据，例如在公开的仪表盘上，请保留署名，并阅读来源自己的条款。确切的署名文字以及船只图标的署名见 [ATTRIBUTION.md](ATTRIBUTION.md)。
 

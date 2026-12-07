@@ -21,7 +21,7 @@ area o ne esce.
 > altri paesi. Manca il tuo? [Suggeriscilo](#aiutaci-a-farlo-crescere), o
 > aggiungilo tu: ti aiuteremo a farlo.
 
-**Stato: 0.1.6, pubblicato.** Nel catalogo del Marketplace ([installalo più
+**Stato: 0.1.7, pubblicato.** Nel catalogo del Marketplace ([installalo più
 sotto](#installazione-passo-dopo-passo)).
 
 Opera originale di StrausbergAutomationWorks. Non affiliato a, né approvato da,
@@ -75,6 +75,7 @@ chiavi né account; BarentsWatch (Norvegia) richiede un account gratuito
 | **Foto e link**: una foto della nave quando se ne conosce una, e un link alla nave su VesselFinder | ogni nave con numero IMO o MMSI | Wikidata e Wikimedia Commons |
 | **Tracce**: dove è stata una nave nelle ultime 24 ore, disegnato quando lo chiedi | ogni nave | conservate dal tuo Home Assistant |
 | **Navi della guardia costiera impiegate nell'immigrazione**, disegnate con i colori della guardia costiera | ovunque vengano sentite | l'elenco pubblico EnforcementVessels |
+| **Navi sanzionate e della flotta ombra**: un anello rosso attorno a una nave che un governo ha sanzionato, un anello giallo attorno a una che solo l'Ucraina elenca come parte della flotta ombra | ogni nave, per numero IMO o MMSI | OpenSanctions |
 | **Arrivi e partenze**: un evento per le tue automazioni quando una nave entra in un'area o ne esce | in ogni area | calcolati dal tuo Home Assistant |
 | **Navi seguite**: navi scelte, seguite ovunque si trovino, con un evento quando una arriva, parte, tace o cambia destinazione | ovunque nel mondo | Open Waters AIS |
 
@@ -555,6 +556,35 @@ Una nave dell'elenco pubblico
 è disegnata con i colori della guardia costiera, con il nome e l'ente presi
 dall'elenco, ovunque venga sentita.
 
+### Navi sanzionate e della flotta ombra
+
+Il tuo Home Assistant scarica una volta alla settimana il dataset marittimo di
+[OpenSanctions](https://www.opensanctions.org) e segna due tipi di nave, ovunque
+le disegni:
+
+| Anello | Significato | Al passaggio del mouse |
+|---|---|---|
+| **Rosso** | Un governo ha sanzionato la nave: gli Stati Uniti, il Regno Unito, l'Unione europea, il Canada, la Svizzera, le Nazioni Unite o un altro. | *nome* · Sanctioned |
+| **Giallo** | Nessun governo l'ha sanzionata, ma l'elenco War & Sanctions dell'Ucraina la indica come parte della flotta ombra. | *nome* · Listed by Ukraine |
+
+La nave mantiene la propria immagine, il proprio colore e il proprio nome. Un
+clic mostra un link alla sua pagina su OpenSanctions accanto al link a
+VesselFinder, e la sua entità porta `sanction_status` (`sanctioned` o
+`listed_by_ukraine`), `sanction_sources` (gli elenchi che la indicano) e
+`sanction_url`.
+
+Una nave è riconosciuta dal suo numero IMO, che resta alla nave quando cambia
+bandiera. Solo una nave che non invia un numero IMO è riconosciuta dal suo MMSI,
+e un MMSI che il dataset assegna a più di una nave non viene usato. L'AIS invia
+il numero IMO ogni pochi minuti, quindi un anello può comparire poco dopo la
+nave.
+
+I dati di OpenSanctions sono liberi per uso non commerciale (CC BY-NC 4.0).
+Usarli in un'azienda, per esempio per controllare la conformità delle navi,
+richiede una licenza di
+[OpenSanctions](https://www.opensanctions.org/licensing/). Un anello sulla mappa
+non è una consulenza legale.
+
 ### Navi seguite: navi scelte ovunque
 
 Oltre alle aree, puoi seguire un elenco di navi ovunque si trovino: la barca di
@@ -716,10 +746,11 @@ tuo elenco vanno a Open Waters AIS. Per creare il tuo token gratuito, Open
 Waters riceve una volta una chiave pubblica generata sul tuo Home Assistant,
 senza nome né email. Il tuo ricevitore non invia nulla da nessuna parte: Home
 Assistant ascolta e basta. Per le foto, i numeri IMO delle navi sulla tua mappa
-vanno a Wikidata e Wikimedia Commons, senza nulla su di te. Per fermare tutto
-questo, elimina l'area o la voce delle navi seguite in **Impostazioni →
-Dispositivi e servizi → Live Track Ships**. Nient'altro su di te viene inviato
-da nessuna parte.
+vanno a Wikidata e Wikimedia Commons, senza nulla su di te. Il dataset delle
+sanzioni viene scaricato per intero da OpenSanctions; non gli viene inviato
+nulla. Per fermare tutto questo, elimina l'area o la voce delle navi seguite in
+**Impostazioni → Dispositivi e servizi → Live Track Ships**. Nient'altro su di
+te viene inviato da nessuna parte.
 
 **Quanto.**
 
@@ -735,6 +766,9 @@ da nessuna parte.
 * **Foto**: 20 numeri IMO alla volta, a 10 secondi di distanza, solo per le
   navi non richieste negli ultimi 30 giorni (14 se non c'era foto). Una
   richiesta fallita viene ripetuta più tardi.
+* **Sanzioni**: il dataset marittimo di OpenSanctions, circa 5 MB, al massimo
+  una volta alla settimana e solo quando è cambiato. Dopo un errore riprova dopo
+  6 ore e tiene la copia che ha.
 * **Il tuo ricevitore**: non viene scaricato nulla.
 
 ---
@@ -829,6 +863,8 @@ su <https://github.com/StrausbergAutomationWorks/LiveTrackShips/issues>, o
 * **VesselFinder**: solo collegato; da lì non si scarica nulla.
 * **EnforcementVessels**: ODbL 1.0.
   <https://github.com/StrausbergAutomationWorks/EnforcementVessels>
+* **OpenSanctions**: CC BY-NC 4.0, libero per uso non commerciale.
+  <https://www.opensanctions.org/licensing/>
 
 Cosa cambia questa integrazione: le unità vengono convertite, e si tengono
 solo le navi dentro il tuo cerchio. Ogni entità nave, e il
