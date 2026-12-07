@@ -13,7 +13,7 @@
         "description": "Skip nálægt tilteknum punkti, úr rauntíma AIS-gögnum. Ekki til siglinga.\n\nÞekkir þú skip sem verðskuldar eigin mynd á kortinu, til dæmis konungs- eða ríkissnekkju, þekkta ferju eða slökkvibát? Láttu okkur vita á {issues_url} og við teiknum það. Láttu okkur líka vita þar ef þú finnur villu í þessari þýðingu.",
         "data": {
           "source": "Gagnaveita",
-          "api_key": "API-lykill",
+          "openwaters_token": "Open Waters-tóki (valfrjálst)",
           "location": "Miðja",
           "radius_km": "Radíus (km)",
           "max_vessels": "Hámarksfjöldi skipa sem fylgst er með",
@@ -22,8 +22,8 @@
           "udp_port": "UDP-gátt (eigið viðtæki)"
         },
         "data_description": {
-          "source": "aisstream.io nær yfir allan heiminn og þarf ókeypis API-lykil. Fintraffic Digitraffic þarf engan lykil en nær aðeins yfir finnsk hafsvæði og Eystrasalt. BarentsWatch nær yfir norsk hafsvæði og gefur bestu gögnin af þessum þremur, með nafni og gerð skips við hverja staðsetningu, en þarf ókeypis skráningu biðlara. Eigin AIS-viðtæki þarf engan aðgang: stilltu það til að senda NMEA um UDP til Home Assistant.",
-          "api_key": "Nauðsynlegur fyrir aisstream.io. Ókeypis á {aisstream_url}. Hann birtist aðeins einu sinni, svo afritaðu hann áður en þú lokar síðunni.",
+          "source": "Open Waters AIS nær yfir allan heiminn og þarf engan aðgang: ókeypis persónulegur tóki er búinn til fyrir þennan Home Assistant þegar hann tengist í fyrsta sinn. Fintraffic Digitraffic þarf engan lykil en nær aðeins yfir finnsk hafsvæði og Eystrasalt. BarentsWatch nær yfir norsk hafsvæði og gefur bestu gögnin af þessum þremur, með nafni og gerð skips við hverja staðsetningu, en þarf ókeypis skráningu biðlara. Eigin AIS-viðtæki þarf engan aðgang: stilltu það til að senda NMEA um UDP til Home Assistant.",
+          "openwaters_token": "Láttu reitinn vera auðan og ókeypis persónulegur tóki verður búinn til fyrir þennan Home Assistant. Límdu aðeins inn þinn eigin ef þú átt slíkan, til dæmis frá {token_url}.",
           "radius_km": "Á bilinu {radius_min} til {radius_max} km. Hversu mörg skip eru í honum fer miklu frekar eftir hafsvæðinu en stærðinni: 50 km hringur náði yfir um 4 skip yfir Chicago og um 340 yfir Solent.",
           "max_vessels": "Öryggismörk, ekki birtingarstilling. Kortið ræður við háar tölur; þetta verndar Home Assistant gegn mjög stórum radíus yfir mjög fjölförnu hafsvæði.",
           "client_id": "Aðeins BarentsWatch. Skráðu ókeypis AIS-biðlara á barentswatch.no/minside. Auðkennið lítur út eins og netfang@example.com:live_track_ships; sláðu það inn nákvæmlega svona.",
@@ -37,27 +37,26 @@
         "description": "Um {percent}% af þessum hring liggja utan svæðisins sem BarentsWatch birtir, það er norskra hafsvæða. Skip þar birtast aldrei, sama hversu fjölfarið hafsvæðið er. Sendu inn til að nota hringinn samt, eða lokaðu glugganum og veldu minni radíus eða aðra gagnaveitu."
       },
       "watch": {
-        "description": "Skip sem þú velur, fylgst með hvar sem er í heiminum gegnum aisstream.io, með atburði þegar eitt þeirra kemur, leggur úr höfn, þagnar, heyrist aftur eða skiptir um áfangastað. Ekki til siglinga.\n\nÞekkir þú skip sem á skilið sína eigin mynd á kortinu? Láttu okkur vita á {issues_url}. Tilkynntu þar líka villur í þessari þýðingu.",
+        "description": "Skip sem þú velur, fylgst með hvar sem er í heiminum gegnum Open Waters AIS, með atburði þegar eitt þeirra kemur, leggur úr höfn, þagnar, heyrist aftur eða skiptir um áfangastað. Ekki til siglinga.\n\nÞekkir þú skip sem á skilið sína eigin mynd á kortinu? Láttu okkur vita á {issues_url}. Tilkynntu þar líka villur í þessari þýðingu.",
         "data": {
-          "api_key": "API-lykill",
+          "openwaters_token": "Open Waters-tóki (valfrjálst)",
           "vessels": "Skip"
         },
         "data_description": {
-          "api_key": "Fáðu ókeypis lykil á {aisstream_url}. Lykill svæðis sem þú hefur þegar sett upp er fylltur inn.",
+          "openwaters_token": "Láttu reitinn vera auðan og ókeypis persónulegur tóki verður búinn til fyrir þennan Home Assistant. Límdu aðeins inn þinn eigin ef þú átt slíkan, til dæmis frá {token_url}.",
           "vessels": "Eitt skip í línu: 9 stafa MMSI þess og síðan eigið heiti ef þú vilt, til dæmis 244650000 Bátur pabba. Mest {max_vessels}."
         }
       }
     },
     "error": {
       "radius_out_of_range": "Radíusinn verður að vera á bilinu 1 til 500 km.",
-      "key_required": "aisstream.io þarf API-lykil. Ókeypis á {aisstream_url}, eða veldu Digitraffic í staðinn.",
+      "area_too_large": "Þessi hringur biður Open Waters um {area} fergráður og hin svæðin þín um {used}; saman mega þau biðja um mest {limit}. Veldu minni radíus.",
       "invalid_location": "Þessi punktur er ekki á jörðinni. Færðu merkið og reyndu aftur.",
       "client_id_required": "BarentsWatch þarf biðlaraauðkenni. Skráðu ókeypis AIS-biðlara á barentswatch.no/minside.",
       "client_secret_required": "BarentsWatch þarf biðlaraleyndarmál. Það birtist einu sinni þegar biðlarinn er búinn til; búðu til nýtt ef þú geymdir það ekki.",
       "vessels_invalid": "Hver lína verður að byrja á 9 stafa MMSI.",
       "vessels_empty": "Bættu við að minnsta kosti einu skipi.",
       "vessels_too_many": "Mest {max_vessels} skip á einum lista.",
-      "watch_key_required": "Til að fylgjast með skipum þarf API-lykil frá aisstream.io. Fáðu ókeypis lykil á {aisstream_url}.",
       "udp_port_range": "Gáttin verður að vera tala frá 1024 til 65535.",
       "udp_port_taken": "Annað svæði í Live Track Ships hlustar þegar á þessa gátt. Hvert viðtæki þarf sína eigin.",
       "udp_port_busy": "Annað forrit á þessari vél notar þegar þessa UDP-gátt. Veldu aðra eða stöðvaðu það forrit."
@@ -77,12 +76,14 @@
           "max_vessels": "Hámarksfjöldi skipa sem fylgst er með",
           "instance_max_vessels": "Hámarksfjöldi skipa á kortinu, allar Live Track Ships-færslur samanlagt",
           "location": "Miðja",
-          "udp_port": "UDP-gátt (eigið viðtæki)"
+          "udp_port": "UDP-gátt (eigið viðtæki)",
+          "openwaters_token": "Open Waters-tóki (valfrjálst)"
         },
         "data_description": {
           "instance_max_vessels": "Lækkaðu þetta á lítilli vél. Það telur allar Live Track Ships-færslur, óháð gagnaveitu. Ef færslurnar eru fleiri en ein gildir lægsta stillingin.",
           "location": "Dragðu merkið til að færa svæðið. Sama gagnaveita getur ekki fylgst tvisvar með sömu miðju.",
-          "udp_port": "UDP-gáttin sem viðtækið sendir NMEA á. Breyting endurhleður svæðið."
+          "udp_port": "UDP-gáttin sem viðtækið sendir NMEA á. Breyting endurhleður svæðið.",
+          "openwaters_token": "Láttu reitinn vera auðan og ókeypis persónulegur tóki verður búinn til fyrir þennan Home Assistant. Límdu aðeins inn þinn eigin ef þú átt slíkan, til dæmis frá {token_url}."
         }
       },
       "coverage": {
@@ -101,6 +102,7 @@
     },
     "error": {
       "invalid_location": "Þessi punktur er ekki á jörðinni. Færðu merkið og reyndu aftur.",
+      "area_too_large": "Þessi hringur biður Open Waters um {area} fergráður og hin svæðin þín um {used}; saman mega þau biðja um mest {limit}. Veldu minni radíus.",
       "already_watched": "Annað svæði með sömu gagnaveitu fylgist þegar með þessari miðju.",
       "vessels_invalid": "Hver lína verður að byrja á 9 stafa MMSI.",
       "vessels_empty": "Bættu við að minnsta kosti einu skipi.",

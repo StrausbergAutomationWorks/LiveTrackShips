@@ -46,7 +46,7 @@ from homeassistant.components.geo_location import GeolocationEvent
 from homeassistant.const import UnitOfLength
 from homeassistant.core import callback
 
-from saw_livetrack import aisstream as _aisstream
+from saw_livetrack import openwaters as _openwaters
 
 from . import enforcement as _enf
 from . import photos as _photos
@@ -89,9 +89,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
     demands: dict[str, int] = hass.data.setdefault(DEMANDS_KEY, {})
     me = entry.entry_id
     known: dict[str, ShipEvent] = {}
-    # ! CLAIMS (backlog 315 task 5): every vessel this entry draws, on the shared aisstream client, whatever the
-    # source; Live Track SALT skips them. Same name as this entry's aisstream consumer, whose remove() drops them too.
-    client = _aisstream.shared(hass.data)
+    # ! CLAIMS (backlog 315 task 5): every vessel this entry draws, on the shared AIS client (Open Waters since
+    # backlog 371), whatever the source; Live Track SALT skips them. Same name as this entry's Open Waters consumer,
+    # whose remove() drops them too.
+    client = _openwaters.shared(hass.data)
     consumer = f"{DOMAIN}:{me}"
 
     def _releaser(identity: str):
@@ -537,10 +538,15 @@ class ShipEvent(GeolocationEvent):
 
     @property
     def attribution(self) -> str | None:
-        """The source's credit; a listed vessel adds the list's ODbL line."""
+        """The source's credit; a listed vessel adds the list's ODbL line.
+        ! An Open Waters record carries ITS OWN credit line (backlog 371: the
+        service requires it beside the map, and it names the network that
+        heard the vessel, AISHub or a national feed); that line wins over the
+        entry's."""
+        base = (self._obs.extra or {}).get("attribution") or self._attr_attribution
         if self._listed is not None:
-            return _enf.attribution(self._attr_attribution)
-        return self._attr_attribution
+            return _enf.attribution(base)
+        return base
 
     @property
     def marker_label(self) -> str:

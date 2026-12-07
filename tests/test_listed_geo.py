@@ -23,7 +23,7 @@ from live_track_ships.web import picture_url                         # noqa: E40
 
 passed = failed = 0
 T0 = dt.datetime(2026, 10, 30, 22, 0, 0, tzinfo=dt.timezone.utc)
-CREDIT = "Data: aisstream.io (https://aisstream.io)"
+CREDIT = "Open Waters AIS (https://openwaters.io/ais/)"
 
 
 def check(label, got, want=True):
@@ -88,7 +88,13 @@ check("each entity is given the instance's reader",
       "ShipEvent(obs, distance, feed.attribution, feed.vessel_reader)" in sync)
 check("claimed after the pass decides what it draws", sync.index("owners[identity] = me") < sync.index("client.claim("))
 check("released at unload", "client.release(consumer)" in src[src.index("    def _release_all()"):])
-check("named as the entry's aisstream consumer", 'consumer = f"{DOMAIN}:{me}"' in src)
+check("named as the entry's Open Waters consumer", 'consumer = f"{DOMAIN}:{me}"' in src)
+check("claims on the Open Waters client (backlog 371)", "client = _openwaters.shared(hass.data)" in src)
+rec = Observation(identity="338926432", source="live_track_ships", observed_at=T0, latitude=25.0, longitude=-80.0,
+                  extra={"attribution": "Open Waters AIS (https://openwaters.io/ais/). AISHub (https://www.aishub.net)"})
+check("a record's own credit line wins over the entry's",
+      ShipEvent(rec, 1.0, CREDIT).attribution, "Open Waters AIS (https://openwaters.io/ais/). AISHub (https://www.aishub.net)")
+check("no record line: the entry's", ShipEvent(obs("338926432"), 1.0, CREDIT).attribution, CREDIT)
 init = (pathlib.Path(__file__).resolve().parents[1] / "custom_components/live_track_ships/__init__.py").read_text(encoding="utf-8")
 check("one reader per instance, the library's",
       '_ev.shared_list(hass.data, hass.config.path(".storage", _ev.CACHE_NAME))' in init)

@@ -1,12 +1,12 @@
 """Config flow.
 
-⚠ Requiring a free API key is NOT disqualifying (00_START_HERE.md). HA
-integrations do this constantly. Prefer zero setup; accept a free account when
-nothing better exists - and for worldwide AIS, nothing does.
+⚠ Prefer zero setup (00_START_HERE.md). Since backlog 371 (2026-12-06) the
+worldwide source, Open Waters AIS, needs no account: a free personal token is
+made for this Home Assistant the first time an entry connects (ow_token.py),
+and a user may paste their own instead. aisstream.io, which needed a key, ended.
 
-⚠ THE OPTIONS FLOW MUST NOT RE-SUBSCRIBE PER KEYSTROKE. aisstream caps
-subscription updates at one per second and a faster update CLOSES THE
-CONNECTION. Options are applied on submit, by reloading the entry.
+⚠ THE OPTIONS FLOW MUST NOT RE-SUBSCRIBE PER KEYSTROKE. Options are applied
+on submit, by reloading the entry; the shared client paces replacements.
 """
 
 from __future__ import annotations
@@ -22,15 +22,16 @@ from homeassistant.helpers import selector
 from .centre import from_form, to_form
 from .watch import VesselListError, format_vessels, parse_vessels
 from .const_flow import (
-    CONF_API_KEY, CONF_CLIENT_ID, CONF_CLIENT_SECRET, CONF_INSTANCE_MAX,
+    CONF_CLIENT_ID, CONF_CLIENT_SECRET, CONF_INSTANCE_MAX, CONF_OW_TOKEN,
     CONF_LATITUDE, CONF_LOCATION, CONF_LONGITUDE, CONF_MAX_VESSELS,
     CONF_RADIUS_KM,
     INSTANCE_MAX_STEP, INSTANCE_MAX_VESSELS, MIN_INSTANCE_MAX_VESSELS,
-    CONF_SOURCE, DEFAULT_MAX_VESSELS, DOMAIN, SOURCE_AISSTREAM,
+    CONF_SOURCE, DEFAULT_MAX_VESSELS, DOMAIN, SOURCE_OPENWATERS,
     SOURCE_BARENTSWATCH, SOURCES,
     CONF_KIND, CONF_VESSELS, KIND_WATCH, MAX_WATCHED, WATCH_UNIQUE_ID, kind_of,
     CONF_UDP_PORT, DEFAULT_UDP_PORT, MAX_UDP_PORT, MIN_UDP_PORT, SOURCE_LOCAL,
 )
+from . import ow_token as _ow
 from .geo import (
     DEFAULT_RADIUS_KM, MAX_RADIUS_KM, MAX_VESSELS, MIN_RADIUS_KM,
     RadiusError, validate_centre, validate_radius,
@@ -38,8 +39,9 @@ from .geo import (
 
 _LOGGER = logging.getLogger(__name__)
 
-# Where a user gets a free aisstream key; a placeholder in the dialog's texts.
-AISSTREAM_ACCOUNT_URL = "https://aisstream.io/account"
+# Where a user can make their own Open Waters token (optional: one is made for
+# them); a placeholder in the dialog's texts, since hassfest refuses URLs there.
+OPENWATERS_TOKEN_URL = "https://openwaters.io/ais/token/"
 ISSUES_URL = "https://github.com/StrausbergAutomationWorks/LiveTrackShips/issues"
 
 # Warn when at least this share of the circle is outside what the source can
@@ -128,9 +130,11 @@ async def udp_port_error(hass, value, own_entry_id=None) -> str | None:
 
 
 class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """⚠ VERSION IS PERMANENT ONCE SHIPPED. Bumping it requires a migration."""
+    """⚠ VERSION IS PERMANENT ONCE SHIPPED. Bumping it requires a migration.
+    2 (backlog 371): aisstream entries move to Open Waters,
+    __init__.async_migrate_entry."""
 
-    VERSION = 1
+    VERSION = 2
 
     async def async_step_user(self, user_input=None):
         """⚠ A MENU SINCE BACKLOG 343: an area (every vessel inside a circle,
@@ -141,14 +145,13 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                     menu_options=["area", "watch"])
 
     async def async_step_watch(self, user_input=None):
-        """The watched vessels: aisstream only (Lee 2026-11-15), one entry."""
+        """The watched vessels: Open Waters only (aisstream until backlog
+        371), one entry."""
         await self.async_set_unique_id(WATCH_UNIQUE_ID)
         self._abort_if_unique_id_configured(error="watch_exists")
         errors: dict[str, str] = {}
         if user_input is not None:
-            key = (user_input.get(CONF_API_KEY) or "").strip()
-            if not key:
-                errors[CONF_API_KEY] = "watch_key_required"
+            token = (user_input.get(CONF_OW_TOKEN) or "").strip()
             try:
                 vessels = parse_vessels(user_input.get(CONF_VESSELS))
             except VesselListError as exc:
@@ -156,15 +159,15 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if not errors:
                 return self.async_create_entry(
                     title="Watched vessels",
-                    data={CONF_KIND: KIND_WATCH, CONF_SOURCE: SOURCE_AISSTREAM,
-                          CONF_API_KEY: key, CONF_VESSELS: vessels})
+                    data={CONF_KIND: KIND_WATCH, CONF_SOURCE: SOURCE_OPENWATERS,
+                          CONF_OW_TOKEN: token, CONF_VESSELS: vessels})
         prior = user_input or {}
         return self.async_show_form(
             step_id="watch",
             data_schema=vol.Schema({
-                vol.Optional(CONF_API_KEY,
-                             default=prior.get(CONF_API_KEY)
-                             or self._existing(CONF_API_KEY)): cv.string,
+                vol.Optional(CONF_OW_TOKEN,
+                             default=prior.get(CONF_OW_TOKEN)
+                             or self._existing(CONF_OW_TOKEN)): cv.string,
                 vol.Required(CONF_VESSELS,
                              default=prior.get(CONF_VESSELS, "")):
                     selector.TextSelector(selector.TextSelectorConfig(
@@ -172,7 +175,7 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }),
             errors=errors,
             description_placeholders={
-                "aisstream_url": AISSTREAM_ACCOUNT_URL,
+                "token_url": OPENWATERS_TOKEN_URL,
                 "max_vessels": str(MAX_WATCHED),
                 "issues_url": ISSUES_URL,
             },
@@ -180,6 +183,7 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_area(self, user_input=None):
         errors: dict[str, str] = {}
+        placeholders: dict[str, str] = {"area": "", "used": "", "limit": ""}
 
         if user_input is not None:
             # The map marker arrives as one CONF_LOCATION; the entry stores
@@ -204,8 +208,16 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except ValueError:
                 errors[CONF_LOCATION] = "invalid_location"
 
-            if source == SOURCE_AISSTREAM and not user_input.get(CONF_API_KEY):
-                errors[CONF_API_KEY] = "key_required"
+            # Open Waters (backlog 371): the circle must fit the token's area
+            # cap together with the other areas on the same connection.
+            if source == SOURCE_OPENWATERS and not errors:
+                user_input[CONF_OW_TOKEN] = (user_input.get(CONF_OW_TOKEN) or "").strip()
+                code, ph = _ow.area_error(self.hass, user_input)
+                if code:
+                    errors[CONF_RADIUS_KM] = code
+                    placeholders.update(ph)
+            elif source != SOURCE_OPENWATERS:
+                user_input.pop(CONF_OW_TOKEN, None)
             # ⚠ BarentsWatch needs BOTH. Half a credential pair fails at the
             # token endpoint with `invalid_client`, which says nothing useful
             # about which half is missing - so check here.
@@ -251,9 +263,10 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders={
                 "radius_min": str(int(MIN_RADIUS_KM)),
                 "radius_max": str(int(MAX_RADIUS_KM)),
-                # hassfest refuses a URL inside strings.json; the account page
-                # is passed in, for the field description and the error alike.
-                "aisstream_url": AISSTREAM_ACCOUNT_URL,
+                # hassfest refuses a URL inside strings.json; the token page
+                # is passed in.
+                "token_url": OPENWATERS_TOKEN_URL,
+                **placeholders,
                 # Where to ask for a ship's own picture, or report a mistake
                 # in a translation (the dialog's description says both).
                 "issues_url": ISSUES_URL,
@@ -278,10 +291,11 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders={"percent": str(round(self._share * 100))})
 
     def _existing(self, key: str) -> str:
-        """The key from an entry the user already configured, if any.
+        """The value from an entry the user already configured, if any.
 
-        ⚠ Someone adding a SECOND area should not retype a 40-character key.
-        This is the only legitimate way to pre-fill it.
+        ⚠ Someone adding a SECOND area should not retype a credential (a
+        BarentsWatch client, their own Open Waters token). This is the only
+        legitimate way to pre-fill it.
 
         ⚠ WHAT THIS DELIBERATELY DOES NOT DO: read a key from disk. An
         integration that scavenges the filesystem for credentials is a
@@ -300,7 +314,7 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         prior = prior or {}
         return vol.Schema({
             vol.Required(CONF_SOURCE,
-                         default=prior.get(CONF_SOURCE, SOURCE_AISSTREAM)):
+                         default=prior.get(CONF_SOURCE, SOURCE_OPENWATERS)):
                 vol.In(SOURCES),
             vol.Optional(
                 CONF_CLIENT_ID,
@@ -311,12 +325,12 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 default=prior.get(CONF_CLIENT_SECRET) or
                 self._existing(CONF_CLIENT_SECRET)): cv.string,
             vol.Optional(
-                CONF_API_KEY,
-                # ⚠ Pre-filled but still EDITABLE - a user may hold separate
-                # keys, and aisstream allows only three connections per
-                # account, so splitting areas across keys is a real reason to
-                # change it.
-                default=prior.get(CONF_API_KEY) or self._existing(CONF_API_KEY)):
+                CONF_OW_TOKEN,
+                # ⚠ OPTIONAL: empty means the token made for this Home
+                # Assistant. Pre-filled from another entry's own token, and
+                # editable: a token of one's own (a feeder's, say) is the
+                # reason to fill it.
+                default=prior.get(CONF_OW_TOKEN) or self._existing(CONF_OW_TOKEN)):
                 cv.string,
             # Your own receiver (backlog 344): the UDP port it sends NMEA to.
             vol.Optional(
@@ -354,14 +368,15 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
-    """⚠ Applied on SUBMIT, never per field. A re-subscribe faster than once a
-    second closes the aisstream connection."""
+    """⚠ Applied on SUBMIT, never per field: one reload, one replaced
+    subscription."""
 
     async def async_step_init(self, user_input=None):
         current = {**self.config_entry.data, **self.config_entry.options}
         if kind_of(current) == KIND_WATCH:
             return await self.async_step_watch(user_input)
         errors: dict[str, str] = {}
+        placeholders: dict[str, str] = {"issues_url": ISSUES_URL, "area": "", "used": "", "limit": ""}
         if user_input is not None:
             # The centre can move (Lee 2026-11-15). It is stored in options as
             # CONF_LATITUDE and CONF_LONGITUDE, which override data everywhere
@@ -385,6 +400,15 @@ class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
                 elif not loc_error:
                     values[CONF_UDP_PORT] = int(
                         user_input.get(CONF_UDP_PORT, DEFAULT_UDP_PORT))
+            if current.get(CONF_SOURCE) == SOURCE_OPENWATERS and not errors:
+                # Backlog 371: the token may change here, and a larger circle
+                # or a move must still fit the token's area cap.
+                values[CONF_OW_TOKEN] = (user_input.get(CONF_OW_TOKEN) or "").strip()
+                code, ph = _ow.area_error(self.hass, {**current, **values},
+                                          self.config_entry.entry_id)
+                if code:
+                    errors[CONF_RADIUS_KM] = code
+                    placeholders.update(ph)
             if not errors:
                 # ⚠ Item 249: a larger radius or a moved centre can push the
                 # circle past what BarentsWatch shows.
@@ -398,6 +422,12 @@ class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
                 return self._save(values)
 
         port_field = {}
+        token_field = {}
+        if current.get(CONF_SOURCE) == SOURCE_OPENWATERS:
+            token_field = {vol.Optional(
+                CONF_OW_TOKEN,
+                default=(user_input or {}).get(CONF_OW_TOKEN)
+                if user_input else current.get(CONF_OW_TOKEN, "")): cv.string}
         if current.get(CONF_SOURCE) == SOURCE_LOCAL:
             # Your own receiver (backlog 344): its port can change here.
             port_field = {vol.Required(
@@ -407,7 +437,7 @@ class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
         return self.async_show_form(
             step_id="init",
             errors=errors,
-            description_placeholders={"issues_url": ISSUES_URL},
+            description_placeholders={**placeholders, "token_url": OPENWATERS_TOKEN_URL},
             data_schema=vol.Schema({
                 # The same map marker as at setup (centre.py); it starts at
                 # the area's centre, or where it was put if a re-render.
@@ -441,6 +471,7 @@ class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
                         step=INSTANCE_MAX_STEP,
                         mode=selector.NumberSelectorMode.SLIDER)),
                 **port_field,
+                **token_field,
                 # No icon options: one icon form for every entry (const_flow.py).
             }),
         )
@@ -480,7 +511,7 @@ class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
 
     def _uid(self, values) -> str:
         """The setup flow's unique_id shape: source and centre to 4 places."""
-        source = self.config_entry.data.get(CONF_SOURCE, SOURCE_AISSTREAM)
+        source = self.config_entry.data.get(CONF_SOURCE, SOURCE_OPENWATERS)
         return (f"{source}:{values[CONF_LATITUDE]:.4f}:"
                 f"{values[CONF_LONGITUDE]:.4f}")
 
@@ -490,8 +521,7 @@ class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
 
         ⚠ ONE update, not two: async_create_entry then writes the same options
         again, which changes nothing and so does not reload a second time. Two
-        reloads within a second would re-subscribe aisstream faster than it
-        allows. The vessel entities are keyed by MMSI, not by the centre, so
+        reloads within a second would replace the subscription twice. The vessel entities are keyed by MMSI, not by the centre, so
         none is renamed."""
         current = {**self.config_entry.data, **self.config_entry.options}
         if (values[CONF_LATITUDE] != current.get(CONF_LATITUDE)

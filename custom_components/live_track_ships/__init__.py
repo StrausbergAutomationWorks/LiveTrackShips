@@ -21,7 +21,7 @@ from pathlib import Path
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryError
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_create_clientsession, async_get_clientsession
 from homeassistant.helpers.event import async_track_time_interval
 
@@ -32,6 +32,7 @@ from .const_flow import (
     DEFAULT_MAX_VESSELS, DOMAIN, NOTIFY_WINDOW_S, PLATFORMS,
     SOURCE_BARENTSWATCH, SOURCE_DIGITRAFFIC,
     CONF_UDP_PORT, DEFAULT_UDP_PORT, SOURCE_LOCAL,
+    SOURCE_AISSTREAM, SOURCE_OPENWATERS,
 )
 from .const_flow import attribution_for
 from .geo import DEFAULT_RADIUS_KM, bounding_boxes, listen_margin_km
@@ -42,7 +43,8 @@ from . import held as _held
 from . import photos as _photos
 from . import tracks as _tracks
 from .sources import statics as _statics
-from saw_livetrack import aisstream as _aisstream
+from saw_livetrack import openwaters as _openwaters
+from . import ow_token as _ow
 from saw_livetrack import enforcement_list as _el
 from saw_livetrack import enforcement_vessels as _ev
 from .quota import effective_ceiling
@@ -82,15 +84,15 @@ STATICS_KEY = f"{DOMAIN}_statics"
 
 class StaticsHolder:
     """The one vessel-statics cache for this Home Assistant (SSOT item 262):
-    loaded once, shared by every aisstream entry, flushed to SQLite by each
+    loaded once, shared by every Open Waters entry and your own receiver, flushed to SQLite by each
     entry's prune pass, at unload, and at shutdown."""
 
     def __init__(self, hass):
         self.hass = hass
         self.path = hass.config.path(".storage", _statics.FILE_NAME)
-        # ⚠ THE SHARED aisstream CLIENT'S cache (backlog 315): its connections
-        # parse into it, so this is the one that is loaded and saved.
-        self.cache = _aisstream.shared(hass.data).statics
+        # ⚠ THE SHARED Open Waters CLIENT'S cache (backlog 315, then 371): its
+        # connections parse into it, so this is the one that is loaded and saved.
+        self.cache = _openwaters.shared(hass.data).statics
         self._loaded: asyncio.Future | None = None
         self._lock = asyncio.Lock()
         hass.bus.async_listen_once(EVENT_HOMEASSISTANT_FINAL_WRITE,
@@ -217,7 +219,7 @@ class ShipFeed:
         if self.kind == KIND_WATCH:
             # ⚠ A WORLD CIRCLE round the home: the store keeps every fix of a
             # listed vessel wherever it is, and a vessel's state (its distance)
-            # is measured from the home. Only aisstream, only the list.
+            # is measured from the home. Only Open Waters, only the list.
             self.labels = {v["mmsi"]: v.get("label", "")
                            for v in cfg.get(CONF_VESSELS) or []}
             self.lat = hass.config.latitude
@@ -238,7 +240,10 @@ class ShipFeed:
         self._task: asyncio.Task | None = None
         self._prune: asyncio.Task | None = None
         self._source = None
-        self._statics: StaticsHolder | None = None   # aisstream only
+        self._statics: StaticsHolder | None = None   # Open Waters and your own receiver
+        # The Open Waters token this entry connects with (ow_token.async_token), set before start(); "" is
+        # anonymous. Never logged.
+        self.token = ""
         self._held: HeldHolder | None = None
         self._listeners: list = []
         self.held_by_instance_cap = 0   # set by geo_location._sync (item 246)
@@ -283,10 +288,11 @@ class ShipFeed:
     def _build_source(self):
         session = async_get_clientsession(self.hass)
         if self.kind == KIND_WATCH:
-            from .sources.aisstream import AisStreamSource
+            from .sources.openwaters import OpenWatersSource
             # The shared client's VESSELS connection: the union of every list
-            # consumer's MMSIs on this key (Live Track SALT's too), at most 200.
-            return AisStreamSource(session, self._cfg[CONF_API_KEY], None,
+            # consumer's MMSIs on this token, at most 50 on a personal token
+            # (Live Track SALT keeps its own token, so its list is not added).
+            return OpenWatersSource(session, self.token, None,
                                    statics=(self._statics.cache
                                             if self._statics else None),
                                    store=self.hass.data,
@@ -318,14 +324,14 @@ class ShipFeed:
                 session, self._cfg[CONF_CLIENT_ID],
                 self._cfg[CONF_CLIENT_SECRET],
                 self.lat, self.lon, listen)
-        from .sources.aisstream import AisStreamSource
+        from .sources.openwaters import OpenWatersSource
         # ⚠ The service takes BOXES; the user asked for a CIRCLE. We request
         # the circumscribing box and the store enforces the circle - a corner
         # is 1.41x the radius out.
-        # ⚠ The connection is the instance's shared aisstream client's
-        # (backlog 315): entries on one key share ONE connection. The task
-        # is Home Assistant's, not this entry's: the connection outlives it.
-        return AisStreamSource(session, self._cfg[CONF_API_KEY],
+        # ⚠ The connection is the instance's shared Open Waters client's
+        # (backlog 315, 371): entries on one token share ONE connection. The
+        # task is Home Assistant's, not this entry's: the connection outlives it.
+        return OpenWatersSource(session, self.token,
                                bounding_boxes(self.lat, self.lon, self.radius,
                                               margin),
                                statics=(self._statics.cache
@@ -336,7 +342,7 @@ class ShipFeed:
                                self.hass.async_create_background_task(coro, name))
 
     async def start(self):
-        # ⚠ Only aisstream and your own receiver (344) learn statics from the
+        # ⚠ Only Open Waters and your own receiver (344) learn statics from the
         # air, into the one shared cache. BarentsWatch sends
         # them with every position and Digitraffic's server keeps them, so a
         # restart costs those two nothing (SSOT item 262, read 2026-09-26).
@@ -429,16 +435,34 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # the one dashboard resource row reconciled (backlog 291). Never raises.
     await async_offer_map_card(hass, DOMAIN, HERE / "frontend")
     feed = ShipFeed(hass, entry)
-    if feed.kind == KIND_WATCH:
-        # aisstream takes at most 200 MMSIs per subscription, shared with Live
-        # Track SALT's list on the same key: say so now, as an entry error,
-        # rather than as a feed that dies in the background.
-        try:
-            _aisstream.shared(hass.data)._check_cap(
-                entry.data.get(CONF_API_KEY) or entry.options.get(CONF_API_KEY),
-                f"{DOMAIN}:{entry.entry_id}", set(feed.labels))
-        except ValueError as exc:
-            raise ConfigEntryError(str(exc)) from exc
+    if feed._cfg.get(CONF_SOURCE) == SOURCE_OPENWATERS:
+        # The entry's own token, else the one made once for this Home
+        # Assistant (minted here on first need), else anonymous (backlog 371).
+        feed.token = await _ow.async_token(hass, entry)
+        client = _openwaters.shared(hass.data)
+        consumer = f"{DOMAIN}:{entry.entry_id}"
+        cap = _openwaters.limits_for(feed.token)
+        if feed.kind == KIND_WATCH:
+            # Open Waters follows at most 50 MMSIs per subscription on a
+            # personal token (10 anonymous): say so now, as an entry error,
+            # rather than as a feed that dies in the background.
+            try:
+                client._check_cap(feed.token, consumer, set(feed.labels))
+            except ValueError as exc:
+                if not feed.token and len(feed.labels) <= _openwaters.PERSONAL["mmsis"]:
+                    raise ConfigEntryNotReady(f"waiting for an Open Waters token: {exc}") from exc
+                raise ConfigEntryError(str(exc)) from exc
+        else:
+            # The service refuses a subscription over the token's area cap and
+            # keeps the old one, which would leave this entry silently empty.
+            mine = _ow.entry_area(feed._cfg)
+            used = client.area_in_use(feed.token, except_consumer=consumer)
+            if mine + used > cap["area"]:
+                msg = (f"This area asks Open Waters for {mine:.0f} square degrees and the other areas on the same "
+                       f"token {used:.0f}; the limit is {cap['area']:.0f}. Make the radius smaller in its settings.")
+                if not feed.token and mine + used <= _openwaters.PERSONAL["area"]:
+                    raise ConfigEntryNotReady("waiting for an Open Waters token. " + msg)
+                raise ConfigEntryError(msg)
     # ! THE EnforcementVessels LIST (backlog 315 task 5): a listed vessel is drawn with the list's look
     # (enforcement.py). One reader per instance (saw_livetrack.enforcement_vessels), shared with Live Track SALT.
     first = _ev.STORE_KEY not in hass.data
@@ -498,6 +522,37 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def _reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """⚠ Options are applied by RELOADING, not by re-subscribing in place.
-    aisstream caps subscription updates at one per second and a faster one
-    closes the connection."""
+    The shared client paces replacements to one a second (it was aisstream's
+    rule; kept for Open Waters, which documents none)."""
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Version 1 -> 2 (backlog 371, 2026-12-06): aisstream.io ended, so its entries move to Open Waters AIS.
+
+    Same centre, radius, caps, list and entities (a vessel's entity is keyed by its MMSI, never by the source).
+    An entry with no stored source was aisstream (attribution_for read it so). The aisstream key is dropped from
+    data AND options, on every entry: the setup form offered the field whatever the source, so a Digitraffic or
+    BarentsWatch entry may hold one too. The unique_id moves from `aisstream:<lat>:<lon>` to
+    `openwaters:<lat>:<lon>`, unless another entry already holds that id (then it keeps the old one, which still
+    blocks a duplicate of itself). No token is made here: the first setup makes it (ow_token.async_token)."""
+    if entry.version > 2:
+        return False                       # a downgrade: refuse rather than guess
+    if entry.version == 2:
+        return True
+    data = dict(entry.data)
+    options = dict(entry.options)
+    data.pop(CONF_API_KEY, None)
+    options.pop(CONF_API_KEY, None)
+    unique_id = entry.unique_id
+    if data.get(CONF_SOURCE, SOURCE_AISSTREAM) == SOURCE_AISSTREAM:
+        data[CONF_SOURCE] = SOURCE_OPENWATERS
+        prefix = f"{SOURCE_AISSTREAM}:"
+        if unique_id and unique_id.startswith(prefix):
+            moved = f"{SOURCE_OPENWATERS}:{unique_id[len(prefix):]}"
+            if not any(e.unique_id == moved for e in hass.config_entries.async_entries(DOMAIN)
+                       if e.entry_id != entry.entry_id):
+                unique_id = moved
+    hass.config_entries.async_update_entry(entry, data=data, options=options, unique_id=unique_id, version=2)
+    _LOGGER.info("Live Track Ships: %s moved to version 2 (source %s)", entry.title, data.get(CONF_SOURCE))
+    return True

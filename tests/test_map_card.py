@@ -147,9 +147,10 @@ check("manifest: http in dependencies", "http" in man.get("dependencies", []))
 check("manifest: lovelace in after_dependencies", "lovelace" in man.get("after_dependencies", []))
 # 0.2.42 since 2026-11-20: Live Track writes only its own map-card resource rows (hacs/default#14499).
 # 0.2.43 since 2026-11-21: the vessel photos are the library's (saw_livetrack.vessel_photos), IMO then MMSI.
+# 0.2.46 since 2026-12-06: Open Waters AIS replaces aisstream.io (saw_livetrack.openwaters, backlog 371).
 check("manifest: the saw-livetrack requirement",
       [r for r in man.get("requirements", []) if r.startswith("saw-livetrack")],
-      ["saw-livetrack>=0.2.43,<0.3"])
+      ["saw-livetrack>=0.2.46,<0.3"])
 for rel in ("strings.json", "translations/en.json"):
     issues = json.loads((COMP / rel).read_text(encoding="utf-8")).get("issues", {})
     yml = issues.get("map_card_yaml_resource", {})

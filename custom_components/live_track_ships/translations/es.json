@@ -13,7 +13,7 @@
         "description": "Buques cerca de un punto, con datos AIS en tiempo real. No apto para la navegación.\n\n¿Conoces un buque que merezca su propia imagen en el mapa, como un yate real o de Estado, un ferry conocido o un barco bomba? Cuéntanoslo en {issues_url} y lo dibujaremos. Avísanos allí también si ves un error en esta traducción.",
         "data": {
           "source": "Fuente de datos",
-          "api_key": "Clave de API",
+          "openwaters_token": "Token de Open Waters (opcional)",
           "location": "Centro",
           "radius_km": "Radio (km)",
           "max_vessels": "Máximo de buques seguidos",
@@ -22,8 +22,8 @@
           "udp_port": "Puerto UDP (tu propio receptor)"
         },
         "data_description": {
-          "source": "aisstream.io cubre todo el mundo y necesita una clave de API gratuita. Fintraffic Digitraffic no necesita clave pero solo cubre aguas de Finlandia y el Báltico. BarentsWatch cubre aguas de Noruega y da los mejores datos de los tres, con nombre y tipo de buque en cada posición, pero necesita registrar un cliente gratuito. Un receptor AIS propio no necesita cuenta: configúralo para que envíe NMEA por UDP a Home Assistant.",
-          "api_key": "Necesaria para aisstream.io. Gratis en {aisstream_url}. Solo se muestra una vez, así que cópiala antes de cerrar la página.",
+          "source": "Open Waters AIS cubre todo el mundo y no necesita cuenta: la primera vez que se conecta se crea un token personal gratuito para este Home Assistant. Fintraffic Digitraffic no necesita clave pero solo cubre aguas de Finlandia y el Báltico. BarentsWatch cubre aguas de Noruega y da los mejores datos de los tres, con nombre y tipo de buque en cada posición, pero necesita registrar un cliente gratuito. Un receptor AIS propio no necesita cuenta: configúralo para que envíe NMEA por UDP a Home Assistant.",
+          "openwaters_token": "Déjalo vacío y se creará un token personal gratuito para este Home Assistant. Pega el tuyo solo si ya tienes uno, por ejemplo de {token_url}.",
           "radius_km": "Entre {radius_min} y {radius_max} km. Cuántos buques contiene depende mucho más del agua que del tamaño: un círculo de 50 km tenía unos 4 buques sobre Chicago y unos 340 sobre el Solent.",
           "max_vessels": "Un límite de seguridad, no un ajuste de visualización. El mapa aguanta cifras grandes; esto protege a Home Assistant de un radio muy grande sobre aguas muy concurridas.",
           "client_id": "Solo BarentsWatch. Registra un cliente AIS gratuito en barentswatch.no/minside. El ID tiene la forma tu.correo@example.com:live_track_ships; escríbelo tal cual.",
@@ -37,27 +37,26 @@
         "description": "Alrededor del {percent} % de este círculo queda fuera de la zona que publica BarentsWatch, es decir, las aguas de Noruega. Los buques que estén allí nunca aparecerán, por concurrida que esté el agua. Confirma para usar este círculo de todos modos, o cierra el diálogo y elige un radio menor u otra fuente."
       },
       "watch": {
-        "description": "Buques que eliges, seguidos en cualquier parte del mundo con aisstream.io, con un evento cuando uno llega, zarpa, deja de emitir, vuelve a oírse o cambia de destino. No sirve para navegar.\n\n¿Conoces un buque que merezca su propia imagen en el mapa? Dínoslo en {issues_url}. Comunica también allí cualquier error de esta traducción.",
+        "description": "Buques que eliges, seguidos en cualquier parte del mundo con Open Waters AIS, con un evento cuando uno llega, zarpa, deja de emitir, vuelve a oírse o cambia de destino. No sirve para navegar.\n\n¿Conoces un buque que merezca su propia imagen en el mapa? Dínoslo en {issues_url}. Comunica también allí cualquier error de esta traducción.",
         "data": {
-          "api_key": "Clave API",
+          "openwaters_token": "Token de Open Waters (opcional)",
           "vessels": "Buques"
         },
         "data_description": {
-          "api_key": "Consigue una gratis en {aisstream_url}. Se rellena con la clave de una zona que ya hayas configurado.",
+          "openwaters_token": "Déjalo vacío y se creará un token personal gratuito para este Home Assistant. Pega el tuyo solo si ya tienes uno, por ejemplo de {token_url}.",
           "vessels": "Un buque por línea: su MMSI de 9 cifras y, si quieres, una etiqueta propia, por ejemplo 244650000 Barco de papá. Como máximo {max_vessels}."
         }
       }
     },
     "error": {
       "radius_out_of_range": "El radio debe estar entre 1 y 500 km.",
-      "key_required": "aisstream.io necesita una clave de API. Gratis en {aisstream_url}, o elige Digitraffic.",
+      "area_too_large": "Este círculo pide a Open Waters {area} grados cuadrados y tus otras áreas {used}; juntas pueden pedir como máximo {limit}. Elige un radio más pequeño.",
       "invalid_location": "Ese punto no está en el globo. Mueve el marcador y vuelve a intentarlo.",
       "client_id_required": "BarentsWatch necesita un ID de cliente. Registra un cliente AIS gratuito en barentswatch.no/minside.",
       "client_secret_required": "BarentsWatch necesita un secreto de cliente. Se muestra una vez al crear el cliente; genera uno nuevo si no lo guardaste.",
       "vessels_invalid": "Cada línea debe empezar con un MMSI de 9 cifras.",
       "vessels_empty": "Añade al menos un buque.",
       "vessels_too_many": "Como máximo {max_vessels} buques en una lista.",
-      "watch_key_required": "Para seguir buques hace falta una clave API de aisstream.io. Consigue una gratis en {aisstream_url}.",
       "udp_port_range": "El puerto debe ser un número entre 1024 y 65535.",
       "udp_port_taken": "Otra zona de Live Track Ships ya escucha en este puerto. Cada receptor necesita el suyo.",
       "udp_port_busy": "Otro programa de este equipo ya usa este puerto UDP. Elige otro o detén ese programa."
@@ -77,12 +76,14 @@
           "max_vessels": "Máximo de buques seguidos",
           "instance_max_vessels": "Máximo de buques en el mapa, todas las entradas de Live Track Ships juntas",
           "location": "Centro",
-          "udp_port": "Puerto UDP (tu propio receptor)"
+          "udp_port": "Puerto UDP (tu propio receptor)",
+          "openwaters_token": "Token de Open Waters (opcional)"
         },
         "data_description": {
           "instance_max_vessels": "Bájalo en un equipo pequeño. Cuenta todas las entradas de Live Track Ships, sea cual sea su fuente. Con varias entradas se aplica el ajuste más bajo.",
           "location": "Arrastra el marcador para mover esta zona. Una misma fuente no puede vigilar dos veces el mismo centro.",
-          "udp_port": "El puerto UDP al que tu receptor envía NMEA. Cambiarlo recarga la zona."
+          "udp_port": "El puerto UDP al que tu receptor envía NMEA. Cambiarlo recarga la zona.",
+          "openwaters_token": "Déjalo vacío y se creará un token personal gratuito para este Home Assistant. Pega el tuyo solo si ya tienes uno, por ejemplo de {token_url}."
         }
       },
       "coverage": {
@@ -101,6 +102,7 @@
     },
     "error": {
       "invalid_location": "Ese punto no está en el globo. Mueve el marcador y vuelve a intentarlo.",
+      "area_too_large": "Este círculo pide a Open Waters {area} grados cuadrados y tus otras áreas {used}; juntas pueden pedir como máximo {limit}. Elige un radio más pequeño.",
       "already_watched": "Otra zona con la misma fuente ya vigila este centro.",
       "vessels_invalid": "Cada línea debe empezar con un MMSI de 9 cifras.",
       "vessels_empty": "Añade al menos un buque.",

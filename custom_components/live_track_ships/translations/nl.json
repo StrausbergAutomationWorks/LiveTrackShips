@@ -13,7 +13,7 @@
         "description": "Schepen rond een punt, uit live AIS-gegevens. Niet voor navigatie.\n\nKen je een schip dat een eigen afbeelding op de kaart verdient, zoals een koninklijk of staatsjacht, een bekende veerboot of een blusboot? Laat het ons weten op {issues_url}, dan tekenen we het. Meld daar ook een fout in deze vertaling.",
         "data": {
           "source": "Gegevensbron",
-          "api_key": "API-sleutel",
+          "openwaters_token": "Open Waters-token (optioneel)",
           "location": "Middelpunt",
           "radius_km": "Straal (km)",
           "max_vessels": "Maximaal aantal gevolgde schepen",
@@ -22,8 +22,8 @@
           "udp_port": "UDP-poort (eigen ontvanger)"
         },
         "data_description": {
-          "source": "aisstream.io dekt de hele wereld en heeft een gratis API-sleutel nodig. Fintraffic Digitraffic heeft geen sleutel nodig, maar dekt alleen Finse en Baltische wateren. BarentsWatch dekt Noorse wateren en geeft de beste gegevens van de drie, met naam en scheepstype bij elke positie, maar heeft een gratis clientregistratie nodig. Een eigen AIS-ontvanger heeft geen account nodig: stel hem in om NMEA via UDP naar Home Assistant te sturen.",
-          "api_key": "Nodig voor aisstream.io. Gratis op {aisstream_url}. Hij wordt één keer getoond, dus kopieer hem voordat je de pagina sluit.",
+          "source": "Open Waters AIS dekt de hele wereld en heeft geen account nodig: bij de eerste verbinding wordt een gratis persoonlijk token voor deze Home Assistant gemaakt. Fintraffic Digitraffic heeft geen sleutel nodig, maar dekt alleen Finse en Baltische wateren. BarentsWatch dekt Noorse wateren en geeft de beste gegevens van de drie, met naam en scheepstype bij elke positie, maar heeft een gratis clientregistratie nodig. Een eigen AIS-ontvanger heeft geen account nodig: stel hem in om NMEA via UDP naar Home Assistant te sturen.",
+          "openwaters_token": "Laat leeg, dan wordt er een gratis persoonlijk token voor deze Home Assistant gemaakt. Plak alleen je eigen token als je er een hebt, bijvoorbeeld van {token_url}.",
           "radius_km": "Tussen {radius_min} en {radius_max} km. Hoeveel schepen erin liggen, hangt veel meer af van welk water dan van hoe groot: een cirkel van 50 km bevatte boven Chicago ongeveer 4 schepen en boven de Solent ongeveer 340.",
           "max_vessels": "Een veiligheidsgrens, geen weergave-instelling. De kaart kan grote aantallen aan; dit beschermt Home Assistant tegen een heel grote straal boven heel druk water.",
           "client_id": "Alleen BarentsWatch. Registreer een gratis AIS-client op barentswatch.no/minside. De ID ziet eruit als jouw.email@example.com:live_track_ships; vul hem precies zo in.",
@@ -37,27 +37,26 @@
         "description": "Ongeveer {percent}% van deze cirkel ligt buiten het gebied dat BarentsWatch publiceert, de Noorse wateren. Schepen daar verschijnen nooit, hoe druk het water ook is. Verstuur om deze cirkel toch te gebruiken, of sluit dit venster en kies een kleinere straal of een andere bron."
       },
       "watch": {
-        "description": "Schepen die je zelf kiest, overal ter wereld gevolgd via aisstream.io, met een gebeurtenis wanneer er een aankomt, vertrekt, stil valt, weer wordt gehoord of van bestemming verandert. Niet voor navigatie.\n\nKen je een schip dat een eigen afbeelding op de kaart verdient? Laat het ons weten op {issues_url}. Meld daar ook fouten in deze vertaling.",
+        "description": "Schepen die je zelf kiest, overal ter wereld gevolgd via Open Waters AIS, met een gebeurtenis wanneer er een aankomt, vertrekt, stil valt, weer wordt gehoord of van bestemming verandert. Niet voor navigatie.\n\nKen je een schip dat een eigen afbeelding op de kaart verdient? Laat het ons weten op {issues_url}. Meld daar ook fouten in deze vertaling.",
         "data": {
-          "api_key": "API-sleutel",
+          "openwaters_token": "Open Waters-token (optioneel)",
           "vessels": "Schepen"
         },
         "data_description": {
-          "api_key": "Gratis te krijgen op {aisstream_url}. De sleutel van een gebied dat je al hebt ingesteld, is ingevuld.",
+          "openwaters_token": "Laat leeg, dan wordt er een gratis persoonlijk token voor deze Home Assistant gemaakt. Plak alleen je eigen token als je er een hebt, bijvoorbeeld van {token_url}.",
           "vessels": "Eén schip per regel: de MMSI van 9 cijfers, daarna desgewenst een eigen naam, bijvoorbeeld 244650000 Papa's boot. Hoogstens {max_vessels}."
         }
       }
     },
     "error": {
       "radius_out_of_range": "De straal moet tussen 1 en 500 km liggen.",
-      "key_required": "aisstream.io heeft een API-sleutel nodig. Gratis op {aisstream_url}, of kies Digitraffic.",
+      "area_too_large": "Deze cirkel vraagt Open Waters om {area} vierkante graden en je andere gebieden om {used}; samen mogen ze om hoogstens {limit} vragen. Kies een kleinere straal.",
       "invalid_location": "Dat punt ligt niet op de aardbol. Verplaats de markering en probeer het opnieuw.",
       "client_id_required": "BarentsWatch heeft een client-ID nodig. Registreer een gratis AIS-client op barentswatch.no/minside.",
       "client_secret_required": "BarentsWatch heeft een client-secret nodig. Het wordt één keer getoond bij het aanmaken van de client; maak een nieuw als je het niet hebt bewaard.",
       "vessels_invalid": "Elke regel moet beginnen met een MMSI van 9 cijfers.",
       "vessels_empty": "Voeg minstens één schip toe.",
       "vessels_too_many": "Hoogstens {max_vessels} schepen in één lijst.",
-      "watch_key_required": "Voor het volgen van schepen is een API-sleutel van aisstream.io nodig. Gratis te krijgen op {aisstream_url}.",
       "udp_port_range": "De poort moet een getal van 1024 tot 65535 zijn.",
       "udp_port_taken": "Een ander gebied van Live Track Ships luistert al op deze poort. Elke ontvanger heeft een eigen poort nodig.",
       "udp_port_busy": "Een ander programma op deze machine gebruikt deze UDP-poort al. Kies een andere of stop dat programma."
@@ -77,12 +76,14 @@
           "max_vessels": "Maximaal aantal gevolgde schepen",
           "instance_max_vessels": "Maximaal aantal schepen op de kaart, alle Live Track Ships-items samen",
           "location": "Middelpunt",
-          "udp_port": "UDP-poort (eigen ontvanger)"
+          "udp_port": "UDP-poort (eigen ontvanger)",
+          "openwaters_token": "Open Waters-token (optioneel)"
         },
         "data_description": {
           "instance_max_vessels": "Verlaag dit op een kleine machine. Het telt elk Live Track Ships-item, welke bron ook. Met meer dan één item geldt de laagste instelling.",
           "location": "Sleep de markering om dit gebied te verplaatsen. Dezelfde bron kan niet twee keer hetzelfde middelpunt volgen.",
-          "udp_port": "De UDP-poort waar je ontvanger NMEA naartoe stuurt. Een wijziging laadt het gebied opnieuw."
+          "udp_port": "De UDP-poort waar je ontvanger NMEA naartoe stuurt. Een wijziging laadt het gebied opnieuw.",
+          "openwaters_token": "Laat leeg, dan wordt er een gratis persoonlijk token voor deze Home Assistant gemaakt. Plak alleen je eigen token als je er een hebt, bijvoorbeeld van {token_url}."
         }
       },
       "coverage": {
@@ -101,6 +102,7 @@
     },
     "error": {
       "invalid_location": "Dat punt ligt niet op de aardbol. Verplaats de markering en probeer het opnieuw.",
+      "area_too_large": "Deze cirkel vraagt Open Waters om {area} vierkante graden en je andere gebieden om {used}; samen mogen ze om hoogstens {limit} vragen. Kies een kleinere straal.",
       "already_watched": "Een ander gebied met dezelfde bron volgt dit middelpunt al.",
       "vessels_invalid": "Elke regel moet beginnen met een MMSI van 9 cijfers.",
       "vessels_empty": "Voeg minstens één schip toe.",

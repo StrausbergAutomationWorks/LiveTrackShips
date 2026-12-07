@@ -1,5 +1,5 @@
 """Vessel statics kept across restarts (SSOT item 262): sources/statics.py and
-the aisstream adapter's use of it.
+the Open Waters adapter's use of it (aisstream's until backlog 371).
 
 Loads the `sources` package by FILE PATH, so it runs anywhere with no Home
 Assistant installed (SSOT item 22). Run: python test_statics.py
@@ -18,7 +18,7 @@ pkg = types.ModuleType("lts_src")
 pkg.__path__ = [os.path.join(COMP, "sources")]
 sys.modules["lts_src"] = pkg
 st = importlib.import_module("lts_src.statics")
-ais = importlib.import_module("lts_src.aisstream")
+ais = importlib.import_module("lts_src.openwaters")
 
 passed = failed = 0
 
@@ -40,46 +40,48 @@ class Clock:
         return self.t
 
 
+# Open Waters /v1 events (backlog 371): the same go-ais message bodies aisstream sent, in a new envelope with
+# lat/lon beside them and NO ShipName. Only type 19 (Extended Class B) carries a name with its position, so a
+# position that names its vessel is built as one; the reassignment guard can only work on those.
+def _ev(mmsi, mt, body, lat=41.9, lon=-87.6):
+    return {"type": "event", "mmsi": int(mmsi), "msg_type": mt, "message": body, "lat": lat, "lon": lon,
+            "time": "2026-09-26T16:00:00.123456789Z", "source": "aishub",
+            "attribution": "Open Waters AIS (https://openwaters.io/ais/). AISHub (https://www.aishub.net)"}
+
+
 def msg5(mmsi, name, typ, cs="WDA1234", imo=9876543, a=20, b=10, c=4, d=4,
          dest="CHICAGO", draught=3.2):
-    return {"MessageType": "ShipStaticData",
-            "MetaData": {"MMSI": int(mmsi), "ShipName": name},
-            "Message": {"ShipStaticData": {
-                "Name": name, "Type": typ, "CallSign": cs, "ImoNumber": imo,
-                "Destination": dest, "MaximumStaticDraught": draught,
-                "Dimension": {"A": a, "B": b, "C": c, "D": d}}}}
+    return _ev(mmsi, "ShipStaticData", {
+        "Name": name, "Type": typ, "CallSign": cs, "ImoNumber": imo,
+        "Destination": dest, "MaximumStaticDraught": draught,
+        "Dimension": {"A": a, "B": b, "C": c, "D": d}})
 
 
 def msg24b(mmsi, typ, valid=True, cs="", a=6, b=4):
-    return {"MessageType": "StaticDataReport",
-            "MetaData": {"MMSI": int(mmsi), "ShipName": ""},
-            "Message": {"StaticDataReport": {
-                "PartNumber": True,
-                "ReportA": {"Valid": False, "Name": ""},
-                "ReportB": {"Valid": valid, "ShipType": typ, "CallSign": cs,
-                            "Dimension": {"A": a, "B": b, "C": 1, "D": 2}}}}}
+    return _ev(mmsi, "StaticDataReport", {
+        "PartNumber": True,
+        "ReportA": {"Valid": False, "Name": ""},
+        "ReportB": {"Valid": valid, "ShipType": typ, "CallSign": cs,
+                    "Dimension": {"A": a, "B": b, "C": 1, "D": 2}}})
 
 
 def msg24a(mmsi, name):
-    return {"MessageType": "StaticDataReport",
-            "MetaData": {"MMSI": int(mmsi), "ShipName": name},
-            "Message": {"StaticDataReport": {
-                "PartNumber": False,
-                "ReportA": {"Valid": True, "Name": name},
-                "ReportB": {"Valid": False}}}}
+    return _ev(mmsi, "StaticDataReport", {
+        "PartNumber": False,
+        "ReportA": {"Valid": True, "Name": name},
+        "ReportB": {"Valid": False}})
 
 
 def pos(mmsi, name, cls="A"):
-    mt = "PositionReport" if cls == "A" else "StandardClassBPositionReport"
-    return {"MessageType": mt,
-            "MetaData": {"MMSI": int(mmsi), "ShipName": name,
-                         "latitude": 41.9, "longitude": -87.6,
-                         "time_utc": "2026-09-26 16:00:00.123456789 +0000 UTC"},
-            "Message": {mt: {"Sog": 5.0, "Cog": 90.0, "TrueHeading": 511}}}
+    body = {"Sog": 5.0, "Cog": 90.0, "TrueHeading": 511}
+    if name:
+        body["Name"] = name
+        return _ev(mmsi, "ExtendedClassBPositionReport", body)
+    return _ev(mmsi, "PositionReport" if cls == "A" else "StandardClassBPositionReport", body)
 
 
 def source(cache):
-    return ais.AisStreamSource(None, "k", [], statics=cache)
+    return ais.OpenWatersSource(None, "", [], statics=cache)
 
 
 tmp = tempfile.mkdtemp()
@@ -122,6 +124,8 @@ o = s2._to_observation(pos("367000001", "  odyssey chicago-iver "))
 check("guard: spacing/case/punctuation are not a difference", o.ship_type, 60)
 o = s2._to_observation(pos("367000001", ""))
 check("guard: no name now, record used", o.ship_type, 60)
+o = s2._to_observation(pos("367000001", "", "A"))
+check("Open Waters: a Class A position names nothing, so the record's name is used", o.name, "ODYSSEY CHICAGO_IVER")
 s2._to_observation(msg5("367000001", "SOMEONE ELSE", 52))
 o = s2._to_observation(pos("367000001", "SOMEONE ELSE"))
 check("guard lifted by a fresh static", o.ship_type, 52)

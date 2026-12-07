@@ -13,7 +13,7 @@
         "description": "Schiffe in der Nähe eines Punktes, aus Live-AIS-Daten. Nicht zur Navigation.\n\nKennen Sie ein Schiff, das ein eigenes Bild auf der Karte verdient, etwa eine königliche oder staatliche Jacht, eine bekannte Fähre oder ein Feuerlöschboot? Sagen Sie es uns unter {issues_url}, dann zeichnen wir es. Einen Fehler in dieser Übersetzung bitte ebenfalls dort melden.",
         "data": {
           "source": "Datenquelle",
-          "api_key": "API-Schlüssel",
+          "openwaters_token": "Open-Waters-Token (optional)",
           "location": "Mittelpunkt",
           "radius_km": "Radius (km)",
           "max_vessels": "Höchstzahl verfolgter Schiffe",
@@ -22,8 +22,8 @@
           "udp_port": "UDP-Port (eigener Empfänger)"
         },
         "data_description": {
-          "source": "aisstream.io deckt die ganze Welt ab und braucht einen kostenlosen API-Schlüssel. Fintraffic Digitraffic braucht keinen Schlüssel, deckt aber nur finnische und baltische Gewässer ab. BarentsWatch deckt norwegische Gewässer ab und liefert die besten Daten der drei, mit Namen und Schiffstyp bei jeder Position, braucht aber eine kostenlose Client-Registrierung. Ein eigener AIS-Empfänger braucht kein Konto: Stellen Sie ihn so ein, dass er NMEA per UDP an Home Assistant sendet.",
-          "api_key": "Für aisstream.io erforderlich. Kostenlos unter {aisstream_url}. Er wird nur einmal angezeigt, kopieren Sie ihn also, bevor Sie die Seite schließen.",
+          "source": "Open Waters AIS deckt die ganze Welt ab und braucht kein Konto: Beim ersten Verbinden wird für dieses Home Assistant ein kostenloses persönliches Token erstellt. Fintraffic Digitraffic braucht keinen Schlüssel, deckt aber nur finnische und baltische Gewässer ab. BarentsWatch deckt norwegische Gewässer ab und liefert die besten Daten der drei, mit Namen und Schiffstyp bei jeder Position, braucht aber eine kostenlose Client-Registrierung. Ein eigener AIS-Empfänger braucht kein Konto: Stellen Sie ihn so ein, dass er NMEA per UDP an Home Assistant sendet.",
+          "openwaters_token": "Leer lassen, dann wird für dieses Home Assistant ein kostenloses persönliches Token erstellt. Tragen Sie nur ein eigenes ein, wenn Sie eines haben, zum Beispiel von {token_url}.",
           "radius_km": "Zwischen {radius_min} und {radius_max} km. Wie viele Schiffe darin liegen, hängt viel mehr vom Gewässer ab als von der Größe: ein Kreis von 50 km enthielt über Chicago etwa 4 Schiffe und über dem Solent etwa 340.",
           "max_vessels": "Eine Sicherheitsgrenze, keine Anzeigeeinstellung. Die Karte verkraftet große Zahlen; dies schützt Home Assistant vor einem sehr großen Radius über sehr belebtem Wasser.",
           "client_id": "Nur BarentsWatch. Registrieren Sie einen kostenlosen AIS-Client unter barentswatch.no/minside. Die ID sieht aus wie ihre.email@example.com:live_track_ships; geben Sie sie genau so ein.",
@@ -37,27 +37,26 @@
         "description": "Etwa {percent} % dieses Kreises liegen außerhalb des Gebiets, das BarentsWatch veröffentlicht, also der norwegischen Gewässer. Schiffe dort erscheinen nie, wie belebt das Wasser auch ist. Senden Sie ab, um diesen Kreis trotzdem zu verwenden, oder schließen Sie den Dialog und wählen Sie einen kleineren Radius oder eine andere Quelle."
       },
       "watch": {
-        "description": "Schiffe Ihrer Wahl, überall auf der Welt über aisstream.io verfolgt, mit einem Ereignis, wenn eines ankommt, ablegt, verstummt, wieder gehört wird oder sein Ziel ändert. Nicht zur Navigation.\n\nKennen Sie ein Schiff, das ein eigenes Bild auf der Karte verdient? Sagen Sie es uns unter {issues_url}. Einen Fehler in dieser Übersetzung bitte ebenfalls dort melden.",
+        "description": "Schiffe Ihrer Wahl, überall auf der Welt über Open Waters AIS verfolgt, mit einem Ereignis, wenn eines ankommt, ablegt, verstummt, wieder gehört wird oder sein Ziel ändert. Nicht zur Navigation.\n\nKennen Sie ein Schiff, das ein eigenes Bild auf der Karte verdient? Sagen Sie es uns unter {issues_url}. Einen Fehler in dieser Übersetzung bitte ebenfalls dort melden.",
         "data": {
-          "api_key": "API-Schlüssel",
+          "openwaters_token": "Open-Waters-Token (optional)",
           "vessels": "Schiffe"
         },
         "data_description": {
-          "api_key": "Kostenlos unter {aisstream_url}. Der Schlüssel eines bereits eingerichteten Gebiets ist eingetragen.",
+          "openwaters_token": "Leer lassen, dann wird für dieses Home Assistant ein kostenloses persönliches Token erstellt. Tragen Sie nur ein eigenes ein, wenn Sie eines haben, zum Beispiel von {token_url}.",
           "vessels": "Ein Schiff pro Zeile: seine 9-stellige MMSI, danach auf Wunsch eine eigene Bezeichnung, zum Beispiel 244650000 Papas Boot. Höchstens {max_vessels}."
         }
       }
     },
     "error": {
       "radius_out_of_range": "Der Radius muss zwischen 1 und 500 km liegen.",
-      "key_required": "aisstream.io braucht einen API-Schlüssel. Kostenlos unter {aisstream_url}, oder wählen Sie stattdessen Digitraffic.",
+      "area_too_large": "Dieser Kreis fragt bei Open Waters {area} Quadratgrad an, Ihre anderen Gebiete {used}; zusammen dürfen es höchstens {limit} sein. Wählen Sie einen kleineren Radius.",
       "invalid_location": "Dieser Punkt liegt nicht auf der Erdkugel. Verschieben Sie die Markierung und versuchen Sie es erneut.",
       "client_id_required": "BarentsWatch braucht eine Client-ID. Registrieren Sie einen kostenlosen AIS-Client unter barentswatch.no/minside.",
       "client_secret_required": "BarentsWatch braucht ein Client-Secret. Es wird einmal angezeigt, wenn der Client erstellt wird; erzeugen Sie ein neues, wenn Sie es nicht aufbewahrt haben.",
       "vessels_invalid": "Jede Zeile muss mit einer 9-stelligen MMSI beginnen.",
       "vessels_empty": "Fügen Sie mindestens ein Schiff hinzu.",
       "vessels_too_many": "Höchstens {max_vessels} Schiffe in einer Liste.",
-      "watch_key_required": "Zum Verfolgen von Schiffen ist ein API-Schlüssel von aisstream.io nötig. Kostenlos unter {aisstream_url}.",
       "udp_port_range": "Der Port muss eine Zahl von 1024 bis 65535 sein.",
       "udp_port_taken": "Ein anderes Gebiet von Live Track Ships empfängt bereits auf diesem Port. Jeder Empfänger braucht einen eigenen.",
       "udp_port_busy": "Ein anderes Programm auf diesem Rechner nutzt diesen UDP-Port bereits. Wählen Sie einen anderen oder beenden Sie das Programm."
@@ -77,12 +76,14 @@
           "max_vessels": "Höchstzahl verfolgter Schiffe",
           "instance_max_vessels": "Höchstzahl der Schiffe auf der Karte, alle Live-Track-Ships-Einträge zusammen",
           "location": "Mittelpunkt",
-          "udp_port": "UDP-Port (eigener Empfänger)"
+          "udp_port": "UDP-Port (eigener Empfänger)",
+          "openwaters_token": "Open-Waters-Token (optional)"
         },
         "data_description": {
           "instance_max_vessels": "Auf einem kleinen Rechner verringern. Es zählt jeden Live-Track-Ships-Eintrag, gleich welcher Quelle. Bei mehreren Einträgen gilt die niedrigste Einstellung.",
           "location": "Ziehen Sie die Markierung, um dieses Gebiet zu verschieben. Dieselbe Quelle kann denselben Mittelpunkt nicht zweimal beobachten.",
-          "udp_port": "Der UDP-Port, an den Ihr Empfänger NMEA sendet. Eine Änderung lädt das Gebiet neu."
+          "udp_port": "Der UDP-Port, an den Ihr Empfänger NMEA sendet. Eine Änderung lädt das Gebiet neu.",
+          "openwaters_token": "Leer lassen, dann wird für dieses Home Assistant ein kostenloses persönliches Token erstellt. Tragen Sie nur ein eigenes ein, wenn Sie eines haben, zum Beispiel von {token_url}."
         }
       },
       "coverage": {
@@ -101,6 +102,7 @@
     },
     "error": {
       "invalid_location": "Dieser Punkt liegt nicht auf der Erdkugel. Verschieben Sie die Markierung und versuchen Sie es erneut.",
+      "area_too_large": "Dieser Kreis fragt bei Open Waters {area} Quadratgrad an, Ihre anderen Gebiete {used}; zusammen dürfen es höchstens {limit} sein. Wählen Sie einen kleineren Radius.",
       "already_watched": "Ein anderes Gebiet mit derselben Quelle beobachtet diesen Mittelpunkt bereits.",
       "vessels_invalid": "Jede Zeile muss mit einer 9-stelligen MMSI beginnen.",
       "vessels_empty": "Fügen Sie mindestens ein Schiff hinzu.",

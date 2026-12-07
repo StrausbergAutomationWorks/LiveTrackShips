@@ -13,7 +13,7 @@
         "description": "Fartøy nær et punkt, fra AIS-data i sanntid. Ikke for navigasjon.\n\nKjenner du et skip som fortjener sitt eget bilde på kartet, som en kongelig eller statlig yacht, en kjent ferje eller en brannbåt? Si fra til oss på {issues_url}, så tegner vi det. Meld også fra der om feil i denne oversettelsen.",
         "data": {
           "source": "Datakilde",
-          "api_key": "API-nøkkel",
+          "openwaters_token": "Open Waters-token (valgfritt)",
           "location": "Midtpunkt",
           "radius_km": "Radius (km)",
           "max_vessels": "Høyeste antall fulgte fartøy",
@@ -22,8 +22,8 @@
           "udp_port": "UDP-port (din egen mottaker)"
         },
         "data_description": {
-          "source": "aisstream.io dekker hele verden og krever en gratis API-nøkkel. Fintraffic Digitraffic krever ingen nøkkel, men dekker bare finske farvann og Østersjøen. BarentsWatch dekker norske farvann og gir de beste dataene av de tre, med navn og fartøystype ved hver posisjon, men krever en gratis klientregistrering. Din egen AIS-mottaker krever ingen konto: still den inn til å sende NMEA over UDP til Home Assistant.",
-          "api_key": "Kreves for aisstream.io. Gratis på {aisstream_url}. Den vises bare én gang, så kopier den før du lukker siden.",
+          "source": "Open Waters AIS dekker hele verden og krever ingen konto: et gratis personlig token lages for denne Home Assistant første gang den kobler til. Fintraffic Digitraffic krever ingen nøkkel, men dekker bare finske farvann og Østersjøen. BarentsWatch dekker norske farvann og gir de beste dataene av de tre, med navn og fartøystype ved hver posisjon, men krever en gratis klientregistrering. Din egen AIS-mottaker krever ingen konto: still den inn til å sende NMEA over UDP til Home Assistant.",
+          "openwaters_token": "La feltet stå tomt, så lages et gratis personlig token for denne Home Assistant. Lim inn ditt eget bare hvis du har et, for eksempel fra {token_url}.",
           "radius_km": "Mellom {radius_min} og {radius_max} km. Hvor mange fartøy den rommer, avhenger langt mer av farvannet enn av størrelsen: en sirkel på 50 km rommet omtrent 4 fartøy over Chicago og omtrent 340 over Solent.",
           "max_vessels": "En sikkerhetsgrense, ikke en visningsinnstilling. Kartet tåler store tall; dette beskytter Home Assistant mot en svært stor radius over svært trafikkert farvann.",
           "client_id": "Bare BarentsWatch. Registrer en gratis AIS-klient på barentswatch.no/minside. ID-en ser ut som din.epost@example.com:live_track_ships; skriv den nøyaktig slik.",
@@ -37,27 +37,26 @@
         "description": "Omtrent {percent} % av sirkelen ligger utenfor området BarentsWatch publiserer, altså norske farvann. Fartøy der vises aldri, uansett hvor trafikkert farvannet er. Send inn for å bruke sirkelen likevel, eller lukk dialogen og velg en mindre radius eller en annen kilde."
       },
       "watch": {
-        "description": "Fartøy du velger selv, fulgt over hele verden via aisstream.io, med en hendelse når ett av dem kommer, går, blir stille, høres igjen eller endrer destinasjon. Ikke for navigasjon.\n\nKjenner du et skip som fortjener sitt eget bilde på kartet? Si fra på {issues_url}. Meld også feil i denne oversettelsen der.",
+        "description": "Fartøy du velger selv, fulgt over hele verden via Open Waters AIS, med en hendelse når ett av dem kommer, går, blir stille, høres igjen eller endrer destinasjon. Ikke for navigasjon.\n\nKjenner du et skip som fortjener sitt eget bilde på kartet? Si fra på {issues_url}. Meld også feil i denne oversettelsen der.",
         "data": {
-          "api_key": "API-nøkkel",
+          "openwaters_token": "Open Waters-token (valgfritt)",
           "vessels": "Fartøy"
         },
         "data_description": {
-          "api_key": "Få en gratis på {aisstream_url}. Nøkkelen fra et område du allerede har satt opp, er fylt inn.",
+          "openwaters_token": "La feltet stå tomt, så lages et gratis personlig token for denne Home Assistant. Lim inn ditt eget bare hvis du har et, for eksempel fra {token_url}.",
           "vessels": "Ett fartøy per linje: dets 9-sifrede MMSI, deretter et eget navn om du vil, for eksempel 244650000 Pappas båt. Høyst {max_vessels}."
         }
       }
     },
     "error": {
       "radius_out_of_range": "Radiusen må være mellom 1 og 500 km.",
-      "key_required": "aisstream.io krever en API-nøkkel. Gratis på {aisstream_url}, eller velg Digitraffic i stedet.",
+      "area_too_large": "Denne sirkelen ber Open Waters om {area} kvadratgrader og de andre områdene dine om {used}; til sammen kan de be om høyst {limit}. Velg en mindre radius.",
       "invalid_location": "Det punktet ligger ikke på jordkloden. Flytt markøren og prøv igjen.",
       "client_id_required": "BarentsWatch krever en klient-ID. Registrer en gratis AIS-klient på barentswatch.no/minside.",
       "client_secret_required": "BarentsWatch krever en klienthemmelighet. Den vises én gang når klienten opprettes; lag en ny hvis du ikke tok vare på den.",
       "vessels_invalid": "Hver linje må begynne med et 9-sifret MMSI.",
       "vessels_empty": "Legg til minst ett fartøy.",
       "vessels_too_many": "Høyst {max_vessels} fartøy i én liste.",
-      "watch_key_required": "Å følge fartøy krever en API-nøkkel fra aisstream.io. Få en gratis på {aisstream_url}.",
       "udp_port_range": "Porten må være et tall fra 1024 til 65535.",
       "udp_port_taken": "Et annet Live Track Ships-område lytter allerede på denne porten. Hver mottaker trenger sin egen.",
       "udp_port_busy": "Et annet program på denne maskinen bruker allerede denne UDP-porten. Velg en annen, eller stopp det programmet."
@@ -77,12 +76,14 @@
           "max_vessels": "Høyeste antall fulgte fartøy",
           "instance_max_vessels": "Høyeste antall fartøy på kartet, alle Live Track Ships-oppføringer til sammen",
           "location": "Midtpunkt",
-          "udp_port": "UDP-port (din egen mottaker)"
+          "udp_port": "UDP-port (din egen mottaker)",
+          "openwaters_token": "Open Waters-token (valgfritt)"
         },
         "data_description": {
           "instance_max_vessels": "Senk den på en liten maskin. Den teller alle Live Track Ships-oppføringer, uansett kilde. Med flere oppføringer gjelder den laveste innstillingen.",
           "location": "Dra markøren for å flytte området. Samme kilde kan ikke følge samme midtpunkt to ganger.",
-          "udp_port": "UDP-porten mottakeren din sender NMEA til. En endring laster inn området på nytt."
+          "udp_port": "UDP-porten mottakeren din sender NMEA til. En endring laster inn området på nytt.",
+          "openwaters_token": "La feltet stå tomt, så lages et gratis personlig token for denne Home Assistant. Lim inn ditt eget bare hvis du har et, for eksempel fra {token_url}."
         }
       },
       "coverage": {
@@ -101,6 +102,7 @@
     },
     "error": {
       "invalid_location": "Det punktet ligger ikke på jordkloden. Flytt markøren og prøv igjen.",
+      "area_too_large": "Denne sirkelen ber Open Waters om {area} kvadratgrader og de andre områdene dine om {used}; til sammen kan de be om høyst {limit}. Velg en mindre radius.",
       "already_watched": "Et annet område med samme kilde følger allerede dette midtpunktet.",
       "vessels_invalid": "Hver linje må begynne med et 9-sifret MMSI.",
       "vessels_empty": "Legg til minst ett fartøy.",

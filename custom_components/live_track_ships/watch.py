@@ -1,7 +1,7 @@
 """Watched vessels: a list of MMSIs followed anywhere (backlog 343, 2026-11-15).
 
 DECIDED by Lee 2026-11-15 22:0x CST: the list is its OWN config entry (at most
-one, "Watched vessels"); aisstream only, on the shared client's VESSELS
+one, "Watched vessels"); Open Waters AIS only (aisstream until backlog 371), on the shared client's VESSELS
 connection (worldwide, MMSI filter); each vessel is an MMSI with an optional
 label of the user's own; events for arrived / departed, heard / gone silent,
 and destination changed.

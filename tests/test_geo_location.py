@@ -398,10 +398,11 @@ check("BarentsWatch: NLOD default credit, licensor named",
       and "distributed by BarentsWatch" in bw_line)
 check("BarentsWatch: links NLOD", "https://data.norge.no/nlod/en/2.0" in bw_line)
 check("BarentsWatch: says it was changed", "Changed by Live Track Ships" in bw_line)
-check("aisstream credited", "aisstream.io" in cfa.ATTRIBUTION[cfa.SOURCE_AISSTREAM])
-check("every source has a line", set(cfa.ATTRIBUTION), set(cfa.SOURCES))
-check("no stored source -> aisstream's line",
-      cfa.attribution_for(None), cfa.ATTRIBUTION[cfa.SOURCE_AISSTREAM])
+check("Open Waters credited", "Open Waters AIS (https://openwaters.io/ais/)" in cfa.ATTRIBUTION[cfa.SOURCE_OPENWATERS])
+check("every offered source has a line", set(cfa.SOURCES) <= set(cfa.ATTRIBUTION))
+check("aisstream no longer offered (backlog 371)", cfa.SOURCE_AISSTREAM in cfa.SOURCES, False)
+check("no stored source -> Open Waters' line (aisstream entries were migrated)",
+      cfa.attribution_for(None), cfa.ATTRIBUTION[cfa.SOURCE_OPENWATERS])
 check("an unknown source -> none", cfa.attribution_for("nope"), None)
 
 print(f"\n{passed} passed, {failed} failed")

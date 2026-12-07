@@ -7,7 +7,13 @@ DOMAIN = "live_track_ships"
 PLATFORMS = ["geo_location", "sensor"]
 
 CONF_SOURCE = "source"
+# ! aisstream.io's key (gone with aisstream, backlog 371). Kept as a name only: async_migrate_entry drops it.
 CONF_API_KEY = "api_key"
+# Open Waters AIS (backlog 371): the user's own token (optional), and the personal token made once for this Home
+# Assistant with the key it was made for (ow_token.py). The two made values live in entry.data, never in options.
+CONF_OW_TOKEN = "openwaters_token"
+CONF_OW_MINTED = "openwaters_minted_token"
+CONF_OW_SEED = "openwaters_key_seed"
 CONF_LATITUDE = "latitude"
 CONF_LONGITUDE = "longitude"
 # The setup dialog's map marker (centre.py). Never stored: the entry keeps
@@ -36,7 +42,8 @@ WATCH_UNIQUE_ID = "watch"
 # How many one entry may follow. aisstream takes at most 200 MMSIs per
 # subscription, and the VESSELS connection is shared with Live Track SALT's
 # EnforcementVessels list on the same key (saw_livetrack.aisstream MAX_MMSIS).
-MAX_WATCHED = 100
+# ! 50: what Open Waters follows on one personal token (server/tiers.go, 2026-12-06). It was 100 on aisstream.
+MAX_WATCHED = 50
 
 
 def kind_of(cfg) -> str:
@@ -50,7 +57,10 @@ def kind_of(cfg) -> str:
 # or the rotation doubles: 06_MAP_CONTRACT.md D4). Strangers get LiveTrackMapCard
 # too, so there is no "card that cannot rotate" to serve.
 
+# ! aisstream.io ended (backlog 371): it takes no new keys and stops on 31 December 2026. The name stays so an old
+# entry can be recognised and moved to Open Waters (__init__.async_migrate_entry); it is no longer offered.
 SOURCE_AISSTREAM = "aisstream"
+SOURCE_OPENWATERS = "openwaters"
 SOURCE_DIGITRAFFIC = "digitraffic"
 SOURCE_BARENTSWATCH = "barentswatch"
 # ⚠ YOUR OWN RECEIVER (backlog 344, Lee 2026-11-15): NMEA sentences over UDP to
@@ -84,6 +94,9 @@ MAX_UDP_PORT = 65535
 # types labelled), so the two licensed lines say so.
 _CHANGED = "Changed by Live Track Ships: units converted, limited to your circle."
 ATTRIBUTION = {
+    # Each Open Waters record carries its own credit line, which the vessel shows (geo_location.ShipEvent); this
+    # is the entry's, for anything without one.
+    SOURCE_OPENWATERS: "Open Waters AIS (https://openwaters.io/ais/)",
     SOURCE_AISSTREAM: "Data: aisstream.io (https://aisstream.io)",
     SOURCE_DIGITRAFFIC: (
         "Source: Fintraffic / digitraffic.fi "
@@ -100,12 +113,13 @@ ATTRIBUTION = {
 
 def attribution_for(source) -> str | None:
     """The credit line for an entry's source. An entry with no stored source
-    is aisstream, as ShipFeed treats it; an unknown source gets none."""
-    return ATTRIBUTION.get(source or SOURCE_AISSTREAM)
+    was aisstream, and is Open Waters since the migration (backlog 371); an
+    unknown source gets none."""
+    return ATTRIBUTION.get(source or SOURCE_OPENWATERS)
 
 
 SOURCES = {
-    SOURCE_AISSTREAM: "aisstream.io — worldwide, free API key required",
+    SOURCE_OPENWATERS: "Open Waters AIS — worldwide, no account",
     SOURCE_DIGITRAFFIC: "Fintraffic Digitraffic — Finnish and Baltic waters, "
                         "no key",
     SOURCE_BARENTSWATCH: "BarentsWatch AIS Live — Norwegian waters, "
