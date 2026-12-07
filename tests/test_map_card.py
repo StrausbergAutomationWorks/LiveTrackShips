@@ -29,8 +29,8 @@ CARD = FRONTEND / "live-track-map-card.js"
 DOMAIN = "live_track_ships"
 # LiveTrackCore reference/shared_map_card.py, SHA-256 of its LF text (bin\lt_reference_drift.py)
 REFERENCE_SHA12 = "15251d6fcc54"
-# LiveTrackMapCard release v0.1.8 (tools/vendor_card.py checks the asset's .sha256)
-RELEASE_SHA12, RELEASE_VERSION, RELEASE_SIZE = "5f7719b36dd6", "0.1.12+4cc0970", 1309347
+# LiveTrackMapCard release v0.1.15 (tools/vendor_card.py checks the asset's .sha256)
+RELEASE_SHA12, RELEASE_VERSION, RELEASE_SIZE = "0282ab3d035c", "0.1.15+2c5ae3e", 1348017
 
 passed = failed = 0
 

@@ -16,7 +16,7 @@ piviusumik takutinneqarput. Live Track Ships Home Assistant-imut
 ilassutaavoq: umiarsuit AIS-ikkut nassiussaat takutippai, sumiinnerat,
 aqqi, sukkassusaat, sammivii, suussusaat angissusaallu.
 
-**Killiffik: 0.1.5, saqqummiussaq.**
+**Killiffik: 0.1.6, saqqummiussaq.**
 
 > **I vækst, og åben for idéer.** Vi tilføjer flere datakilder og lande.
 > Mangler dit? [Foreslå det](#forslag-og-hjælp--suggestions-and-help), eller
