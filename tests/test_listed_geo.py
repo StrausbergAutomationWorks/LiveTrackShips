@@ -85,7 +85,7 @@ src = (pathlib.Path(__file__).resolve().parents[1] / "custom_components/live_tra
 sync = src[src.index("    def _sync():"):src.index("    def _release_all()")]
 check("every drawn vessel claimed, each pass", "client.claim(consumer, seen)" in sync)
 check("each entity is given the instance's reader",
-      "ShipEvent(obs, distance, feed.attribution, feed.vessel_reader)" in sync)
+      "ShipEvent(obs, distance, feed.attribution, feed.vessel_reader, feed.sanctions)" in sync)
 check("claimed after the pass decides what it draws", sync.index("owners[identity] = me") < sync.index("client.claim("))
 check("released at unload", "client.release(consumer)" in src[src.index("    def _release_all()"):])
 check("named as the entry's Open Waters consumer", 'consumer = f"{DOMAIN}:{me}"' in src)
@@ -106,7 +106,10 @@ print("\n=== web.py ===")
 check("l=g only with the glow", "l=g" in picture_url("military", None, "mil", 0.72, False, lights="glow"))
 check("no l= otherwise", "l=" in picture_url("military", None, "mil", 0.72, False), False)
 web = (pathlib.Path(__file__).resolve().parents[1] / "custom_components/live_track_ships/web.py").read_text(encoding="utf-8")
-check("the view reads l=g", 'lights = icons.LIGHTS_GLOW if q.get("l") == "g" else None' in web)
+# Since the sanctions halo (l=s, l=u) the view reads l= through one table; checked by behaviour, not by text.
+from live_track_ships import web as _web  # noqa: E402
+check("the view reads l=g", 'lights = _LIGHTS_FROM.get(q.get("l"))' in web
+      and _web._LIGHTS_FROM.get("g") == "glow" and _web._LIGHTS_FROM.get("x") is None)
 check("and passes it to render", "counter, tow, moving, lights)" in web)
 
 print(f"\nchecks: {passed + failed}  passed: {passed}  failed: {failed}")

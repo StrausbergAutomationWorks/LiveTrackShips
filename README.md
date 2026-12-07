@@ -72,6 +72,7 @@ BarentsWatch (Norway) needs a free one ([below](#switched-on-by-your-own-free-ke
 | **Photos and links**: a photo of the ship when one is known, and a link to the vessel on VesselFinder | every vessel with an IMO number or an MMSI | Wikidata and Wikimedia Commons |
 | **Tracks**: where a vessel has been in the last 24 hours, drawn when you ask | every vessel | kept by your own Home Assistant |
 | **Coast Guard vessels in immigration work**, drawn in the Coast Guard's colours | wherever they are heard | the public EnforcementVessels list |
+| **Sanctioned and shadow-fleet vessels**: a red ring round a vessel a government has sanctioned, a yellow ring round one only Ukraine lists as part of the shadow fleet | every vessel, by its IMO number or MMSI | OpenSanctions |
 | **Arrivals and departures**: an event for your automations when a vessel comes into an area or leaves it | in each area | worked out by your own Home Assistant |
 | **Watched vessels**: chosen ships followed wherever they are, with an event when one arrives, departs, goes silent or changes its destination | anywhere in the world | Open Waters AIS |
 
@@ -526,6 +527,32 @@ list (United States Coast Guard vessels used in immigration work) is drawn in
 the Coast Guard's colours, with the list's name and agency, wherever it is
 heard.
 
+### Sanctioned and shadow-fleet vessels
+
+Your Home Assistant downloads the maritime dataset of
+[OpenSanctions](https://www.opensanctions.org) once a week and marks two kinds
+of vessel, wherever it draws them:
+
+| Ring | Meaning | Hover box |
+|---|---|---|
+| **Red** | A government has sanctioned the vessel: the United States, the United Kingdom, the European Union, Canada, Switzerland, the United Nations or another. | *name* · Sanctioned |
+| **Yellow** | No government has sanctioned it, but Ukraine's War & Sanctions list names it as part of the shadow fleet. | *name* · Listed by Ukraine |
+
+The vessel keeps its own picture, colour and name. A click shows a link to its
+page on OpenSanctions beside the VesselFinder link, and its entity carries
+`sanction_status` (`sanctioned` or `listed_by_ukraine`), `sanction_sources`
+(the lists that name it) and `sanction_url`.
+
+A vessel is matched by its IMO number, which stays with the ship when it
+changes flag. Only a vessel that sends no IMO number is matched by its MMSI,
+and an MMSI the dataset gives to more than one ship is not used. AIS sends the
+IMO number every few minutes, so a ring can appear a little after the vessel.
+
+OpenSanctions' data is free for non-commercial use (CC BY-NC 4.0). Using it for
+a business, for example to screen ships for compliance, needs a licence from
+[OpenSanctions](https://www.opensanctions.org/licensing/). A ring on the map is
+not legal advice.
+
 ### Watched vessels: chosen ships anywhere
 
 Besides areas, you can follow a list of vessels wherever they are: a family
@@ -682,9 +709,11 @@ list go to Open Waters AIS. To make your free token, Open Waters receives once a
 public key made on your Home Assistant, with no name or email. Your own receiver
 sends nothing anywhere: Home
 Assistant only listens. For photos, the IMO numbers of vessels on your map go
-to Wikidata and Wikimedia Commons, with nothing about you. To stop all of
-this, delete the area or the watched-vessels entry in **Settings → Devices &
-services → Live Track Ships**. Nothing else about you is sent anywhere.
+to Wikidata and Wikimedia Commons, with nothing about you. The sanctions
+dataset is downloaded whole from OpenSanctions; nothing is sent to it. To stop
+all of this, delete the area or the watched-vessels entry in **Settings →
+Devices & services → Live Track Ships**. Nothing else about you is sent
+anywhere.
 
 **How much.**
 
@@ -700,6 +729,9 @@ services → Live Track Ships**. Nothing else about you is sent anywhere.
 * **Photos**: 20 IMO numbers at a time, 10 seconds apart, only for vessels not
   asked about in the last 30 days (14 when there was no photo). A failed
   request is asked again later.
+* **Sanctions**: OpenSanctions' maritime dataset, about 5 MB, at most once a
+  week, and only when it has changed. After an error it tries again after 6
+  hours and keeps the copy it has.
 * **Your own receiver**: nothing is downloaded.
 
 ---
@@ -791,6 +823,8 @@ Found a mistake in a translation, or need another language? Tell us at
 * **VesselFinder**: linked only; nothing is fetched from it.
 * **EnforcementVessels**: ODbL 1.0.
   <https://github.com/StrausbergAutomationWorks/EnforcementVessels>
+* **OpenSanctions**: CC BY-NC 4.0, free for non-commercial use.
+  <https://www.opensanctions.org/licensing/>
 
 What this integration changes: units are converted, and only vessels inside
 your circle are kept. Every vessel entity, and each area's

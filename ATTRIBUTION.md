@@ -69,6 +69,23 @@ library; this repository does not copy it.
 Contains information from [EnforcementVessels](https://github.com/StrausbergAutomationWorks/EnforcementVessels),
 which is made available under the [Open Database License (ODbL) v1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
+## OpenSanctions (CC BY-NC 4.0)
+
+Sanctioned vessels, and vessels Ukraine's War & Sanctions list names as part of
+the shadow fleet, are read at runtime from the maritime dataset of
+[OpenSanctions](https://www.opensanctions.org), licensed under
+[Creative Commons Attribution-NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+Terms: <https://www.opensanctions.org/licensing/>. Each Home Assistant
+downloads the dataset for its own user, at most once a week, and keeps the
+sanctioned and listed vessels in `.storage/saw_sanctions_vessels.sqlite`.
+Nothing from the dataset is copied into this repository. Every vessel it marks
+carries this credit, first, in its attribution:
+
+> Sanctions: OpenSanctions (https://www.opensanctions.org), CC BY-NC 4.0
+
+The licence allows non-commercial use without asking. Using the data for a
+business, including compliance screening, needs a licence from OpenSanctions.
+
 ## Vessel photos: Wikidata and Wikimedia Commons
 
 A vessel's photo is looked up at runtime by its IMO number: the ship's item on

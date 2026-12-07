@@ -41,6 +41,7 @@ from . import watch as _watch
 from .const_flow import CONF_VESSELS, KIND_WATCH, kind_of
 from . import held as _held
 from . import photos as _photos
+from . import sanctions as _sanctions
 from . import tracks as _tracks
 from .sources import statics as _statics
 from saw_livetrack import openwaters as _openwaters
@@ -248,6 +249,7 @@ class ShipFeed:
         self._listeners: list = []
         self.held_by_instance_cap = 0   # set by geo_location._sync (item 246)
         self.vessel_reader = None       # the EnforcementVessels list (backlog 315 task 5)
+        self.sanctions = None           # OpenSanctions' sanctioned and shadow-fleet vessels (sanctions.py)
         self.events = None              # events.AreaEvents (backlog 342)
         self.tracks = None              # tracks.TrackBook, the instance's (backlog 348)
         # ⛔ Item 246: at most one listener pass per window. Instance
@@ -475,6 +477,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     hass.async_create_background_task(_check_list(), f"{DOMAIN}_vessel_list")
     entry.async_on_unload(async_track_time_interval(hass, _check_list, LIST_TICK))
+    # ! SANCTIONED AND SHADOW-FLEET VESSELS (sanctions.py): one reader per instance, cached at
+    # .storage/saw_sanctions_vessels.sqlite; asked on the same hourly tick, it downloads at most once a week
+    # (a failure waits 6 h). Never blocks setup: until it has a list, no vessel is marked.
+    first_sanc = _sanctions.STORE_KEY not in hass.data
+    feed.sanctions = _sanctions.shared_list(hass.data, hass.config.path(".storage", _sanctions.CACHE_NAME))
+    if first_sanc:
+        await hass.async_add_executor_job(feed.sanctions.load_cache)
+
+    async def _check_sanctions(_now=None) -> None:
+        result = await feed.sanctions.refresh(async_get_clientsession(hass), hass.async_add_executor_job)
+        if result.startswith("failed"):
+            _LOGGER.info("OpenSanctions vessel list not refreshed (%s); %s", result, feed.sanctions.summary)
+
+    hass.async_create_background_task(_check_sanctions(), f"{DOMAIN}_sanctions")
+    entry.async_on_unload(async_track_time_interval(hass, _check_sanctions, LIST_TICK))
     # Vessel photos from Wikidata (backlog 346, photos.py): one book per instance, started by the first entry.
     # Never blocks setup: a failure leaves the map without photos.
     try:

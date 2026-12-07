@@ -49,6 +49,7 @@ from homeassistant.core import callback
 from saw_livetrack import openwaters as _openwaters
 
 from . import enforcement as _enf
+from . import sanctions as _sanc
 from . import photos as _photos
 from .photos import vessel_links
 from . import tracks as _tracks
@@ -73,6 +74,8 @@ _LOGGER = logging.getLogger(__name__)
 OWNERS_KEY = f"{DOMAIN}_owners"
 # entry_id -> how many vessels that entry could show, for the quota (item 253).
 DEMANDS_KEY = f"{DOMAIN}_demands"
+# A sanctions state -> its halo (sanctions.py, icons.HALOS).
+_SANC_LIGHTS = {_sanc.SANCTIONED: icons.LIGHTS_SANCTIONED, _sanc.LISTED_UA: icons.LIGHTS_UA}
 
 # Omitted for anything that is not a vessel (sources/base.py object_kind);
 # objects that do not move have no course, speed or turn, and no rotation.
@@ -150,7 +153,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             seen.add(identity)
             existing = known.get(identity)
             if existing is None:
-                entity = ShipEvent(obs, distance, feed.attribution, feed.vessel_reader)
+                entity = ShipEvent(obs, distance, feed.attribution, feed.vessel_reader, feed.sanctions)
                 known[identity] = entity
                 new.append(entity)
             elif existing.update_from(obs, distance):
@@ -246,7 +249,7 @@ class ShipEvent(GeolocationEvent):
     _unrecorded_attributes = frozenset({"marker_photo", "marker_links", "marker_track"})
 
     def __init__(self, obs: Observation, distance_km: float,
-                 attribution: str | None = None, reader=None):
+                 attribution: str | None = None, reader=None, sanctions=None):
         # ⚠ NO unique_id - see the module docstring. Identity lives in the
         # entity_id (suggested_object_id) and in the `identity` attribute.
         self._obs = obs
@@ -259,6 +262,10 @@ class ShipEvent(GeolocationEvent):
         # each observation, in _refresh_icon, so the picture and the attributes always agree.
         self._reader = reader
         self._listed = None
+        # The instance's OpenSanctions list (sanctions.py), looked up with each observation as the list above is.
+        # The EnforcementVessels list wins: a vessel on it is drawn with that list's look and no halo.
+        self._sanctions = sanctions
+        self._sanctioned = None
         # The angle held while the vessel is at rest (icons.resolve) is kept
         # per vessel in held.HELD, never on this object. Never a heading:
         # heading stays meaningful at rest and is published as it is
@@ -278,6 +285,10 @@ class ShipEvent(GeolocationEvent):
             return
         imo = valid_imo(self._obs.imo)
         links = vessel_links(imo, self._obs.identity)
+        # A marked vessel's OpenSanctions page beside VesselFinder (sanctions.py).
+        extra = _sanc.link(self._sanctioned) if self._sanctioned is not None else None
+        if extra:
+            links = links + [extra]
         if links:
             attrs["marker_links"] = links
         # D4h (backlog 348): where the card fetches this vessel's track, on click. Only while the book runs.
@@ -344,6 +355,11 @@ class ShipEvent(GeolocationEvent):
         # the Coast Guard's fill, with the glow while sourced (enforcement.py).
         listed = _enf.listed(self._reader, o.identity) if kind == "vessel" else None
         self._listed = listed
+        # ! SANCTIONED OR LISTED BY UKRAINE (sanctions.py): a steady halo round this integration's own silhouette,
+        # in its own type's tone. By IMO, else by MMSI when the vessel sends no valid IMO.
+        sanc = (self._sanctions.lookup(o.imo, o.identity)
+                if self._sanctions is not None and kind == "vessel" and listed is None else None)
+        self._sanctioned = sanc
         out: dict = {"icon_key": key}
         if angle is not None:
             out["icon_rotation_deg"] = angle
@@ -373,7 +389,7 @@ class ShipEvent(GeolocationEvent):
             # A pushing tug at 60 m or more: the barge ahead of it (icons.tow_form).
             tow=icons.tow_for(o.ship_type, o.length_m, o.beam_m, o.nav_status)
             if kind == "vessel" and key == "tug" else None,
-            lights=_enf.lights(listed) if listed else None)
+            lights=_enf.lights(listed) if listed else _SANC_LIGHTS[sanc.status] if sanc else None)
         self._icon = out
 
     @property
@@ -533,6 +549,10 @@ class ShipEvent(GeolocationEvent):
         # rule 14), as Live Track SALT publishes them; `name` becomes the list's.
         if self._listed is not None:
             attrs.update(_enf.attributes(self._listed, o.name))
+        # Sanctioned or listed by Ukraine (sanctions.py): the state, the lists, the OpenSanctions page, and the
+        # hover's second part (D4b rule 14: "<name> · Sanctioned").
+        elif self._sanctioned is not None:
+            attrs.update(_sanc.attributes(self._sanctioned))
         self._photo_attributes(attrs, kind)
         return attrs
 
@@ -546,6 +566,8 @@ class ShipEvent(GeolocationEvent):
         base = (self._obs.extra or {}).get("attribution") or self._attr_attribution
         if self._listed is not None:
             return _enf.attribution(base)
+        if self._sanctioned is not None:
+            return _sanc.attribution(base)
         return base
 
     @property

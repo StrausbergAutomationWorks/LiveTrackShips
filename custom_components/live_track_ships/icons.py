@@ -1004,6 +1004,29 @@ def _glow(px: float) -> tuple[str, str]:
     return "<defs>" + defs + "</defs>", drawn
 
 
+# ! THE SANCTIONS HALO (sanctions.py): a STEADY ring of colour round the silhouette, drawn under the outlined art
+# the way the list's glow is, so the vessel keeps its own shape and its type's tone. Steady, never flashing: the
+# flashing red/blue belongs to the EnforcementVessels list. Red for a vessel a government has sanctioned; Ukraine's
+# flag yellow for one only Ukraine's War & Sanctions list names.
+LIGHTS_SANCTIONED = "sanctioned"
+LIGHTS_UA = "ua"
+HALOS = {LIGHTS_SANCTIONED: "#E3122C", LIGHTS_UA: "#FFD500"}
+HALO_GROW_PX, HALO_BLUR_PX = 3.0, 1.4
+
+
+def _halo(px: float, colour: str) -> tuple[str, str]:
+    """(defs, drawn) for a steady halo; px is one screen pixel in art units. Holes closed as the glow's are."""
+    defs = ('<defs><filter id="hs" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">'
+            '<feMorphology in="SourceAlpha" operator="dilate" radius="%.4f" result="cd"/>'
+            '<feMorphology in="cd" operator="erode" radius="%.4f" result="closed"/>'
+            '<feMorphology in="SourceAlpha" operator="dilate" radius="%.4f"/>'
+            '<feGaussianBlur stdDeviation="%.4f" result="g"/>'
+            '<feFlood flood-color="%s"/><feComposite in2="g" operator="in" result="h"/>'
+            '<feComposite in="h" in2="closed" operator="out"/></filter></defs>'
+            % (GLOW_CLOSE, GLOW_CLOSE, HALO_GROW_PX * px, HALO_BLUR_PX * px, colour))
+    return defs, '<use href="#art" filter="url(#hs)"/><use href="#art" filter="url(#hs)"/>'
+
+
 def decolour(body: str) -> str:
     body = _PAINT_ATTR.sub(" ", body)
     return _PAINT_STYLE.sub("", body)
@@ -1063,7 +1086,8 @@ def render(path: str, key: str, degrees: int | None, size: int = 64,
                 fx = '<g transform="%s">%s</g>' % (
                     " ".join(parts), fsrc[fm.end():fsrc.rfind("</svg>")])
     glowing = lights == LIGHTS_GLOW and not badge
-    if glowing:
+    halo = None if badge else HALOS.get(lights)
+    if glowing or halo:
         art = art.replace("<g ", '<g id="art" ', 1)
     overlay = "" if glowing and key in _FLASH_KEYS else _overlay(key, k, counter)
     sym = fx + _symbol(SYMBOL_FOR.get(key, ""), k, counter) + overlay
@@ -1071,7 +1095,8 @@ def render(path: str, key: str, degrees: int | None, size: int = 64,
         return (head + '<circle cx="100" cy="100" r="100" fill="%s"/>' % BADGE
                 + art + sym + '</svg>')
     radius = OUTLINE_PX * 200.0 / size
-    gdefs, gdrawn = _glow(200.0 / size) if glowing else ("", "")
+    gdefs, gdrawn = (_glow(200.0 / size) if glowing else _halo(200.0 / size, halo) if halo
+                     else ("", ""))
     return (head + _OUTLINE_FILTER % (radius, EDGE_FOR.get(key, EDGE)) + gdefs + gdrawn
             + '<g filter="url(#e)">' + art + '</g>' + sym + '</svg>')
 

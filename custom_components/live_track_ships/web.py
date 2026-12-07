@@ -56,7 +56,15 @@ def picture_url(key: str, degrees: int | None, tone: str = "default",
     # ARTWORK_VERSION stands (no existing picture changed).
     if lights == icons.LIGHTS_GLOW:
         extra.append("l=g")
+    # The sanctions halo (sanctions.py): likewise only on a marked vessel.
+    elif lights in _HALO_CODE:
+        extra.append("l=" + _HALO_CODE[lights])
     return url + "?" + "&".join(extra)
+
+
+# The query's code for each halo, and back (an unknown code is no halo).
+_HALO_CODE = {icons.LIGHTS_SANCTIONED: "s", icons.LIGHTS_UA: "u"}
+_LIGHTS_FROM = {"g": icons.LIGHTS_GLOW, **{v: k for k, v in _HALO_CODE.items()}}
 
 
 def _render_key(key: str, degrees: int | None, tone: str, weight: float,
@@ -112,7 +120,7 @@ class ShipIconView(HomeAssistantView):
         # The barge: both numbers or neither, whole metres, clamped to what
         # icons.tow_for can send; for the tug only. Anything else: a plain tug.
         moving = q.get("m") == "1"
-        lights = icons.LIGHTS_GLOW if q.get("l") == "g" else None
+        lights = _LIGHTS_FROM.get(q.get("l"))
         tow = None
         if key == "tug" and "tl" in q and "tb" in q:
             try:
