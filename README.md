@@ -8,6 +8,12 @@ use to say where they are) on your Home Assistant map, near you or anywhere in
 the world you choose. It also follows chosen vessels wherever they go, and
 tells your automations when a ship comes into your area or leaves it.
 
+![Ships between Helsinki and Tallinn on a Home Assistant map, each with its own picture and turned to its heading](docs/live-track-ships.png)
+
+*Ships between Helsinki (Finland) and Tallinn (Estonia).
+Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+Vessel data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0.*
+
 > **Live Track Ships is one module of Live Track**, a family of Home Assistant
 > integrations that draw everything that moves, and the weather it moves
 > through, on one shared map: aircraft, ships, trains and weather. Install it
