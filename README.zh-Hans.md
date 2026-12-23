@@ -4,6 +4,10 @@
 
 **Home Assistant 的船只和船艇，显示在一张地图上。** Live Track Ships 把船只、船艇以及其他一切发送 AIS（船只用来报告自己位置的无线电信号）的东西显示在你的 Home Assistant 地图上，可以是你附近，也可以是你选择的世界任何地方。它还能跟踪选定的船只，无论它们去哪里，并在船只进入或离开你的区域时通知你的自动化。
 
+![赫尔辛基（芬兰）与塔林（爱沙尼亚）之间的船只](docs/live-track-ships.png)
+
+*赫尔辛基（芬兰）与塔林（爱沙尼亚）之间的船只。地图 © [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)。船只数据：Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0。*
+
 > **Live Track Ships 是 Live Track 的一个模块**。Live Track 是一组 Home Assistant 集成，把一切移动的东西以及它们穿过的天气画在同一张共享地图上：飞机、船只、火车和天气。可以单独安装，也可以和其他模块一起安装（[见下方列表](#live-track-的组成部分其他模块)）。
 
 > **正在成长，欢迎提出想法。** Live Track Ships 目前覆盖志愿者运行接收机的全世界，芬兰和挪威更详细，还有你自己的接收机。我们正在添加更多数据来源和国家。缺少你那里的吗？[提出建议](#帮助它成长)，或者自己添加：我们会帮你完成。

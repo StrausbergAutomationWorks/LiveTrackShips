@@ -9,6 +9,12 @@ de ti o en cualquier lugar del mundo que elijas. También sigue a los buques
 que elijas, vayan donde vayan, y avisa a tus automatizaciones cuando un buque
 entra en tu zona o sale de ella.
 
+![Barcos entre Helsinki (Finlandia) y Tallin (Estonia)](docs/live-track-ships.png)
+
+*Barcos entre Helsinki (Finlandia) y Tallin (Estonia). Mapa © [colaboradores de
+OpenStreetMap](https://www.openstreetmap.org/copyright). Datos de barcos:
+Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0.*
+
 > **Live Track Ships es un módulo de Live Track**, una familia de
 > integraciones de Home Assistant que dibujan todo lo que se mueve, y el
 > tiempo que atraviesa, en un mapa compartido: aviones, buques, trenes y

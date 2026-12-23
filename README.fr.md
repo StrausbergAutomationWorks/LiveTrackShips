@@ -9,6 +9,13 @@ près de chez vous ou n'importe où dans le monde. Il suit aussi des navires
 choisis où qu'ils aillent, et prévient vos automatisations quand un navire
 entre dans votre zone ou en sort.
 
+![Des navires entre Helsinki (Finlande) et Tallinn (Estonie)](docs/live-track-ships.png)
+
+*Des navires entre Helsinki (Finlande) et Tallinn (Estonie). Carte © [les
+contributeurs d'OpenStreetMap](https://www.openstreetmap.org/copyright). Données
+des navires : Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC
+BY 4.0.*
+
 > **Live Track Ships est un module de Live Track**, une famille
 > d'intégrations Home Assistant qui dessinent tout ce qui bouge, et la météo
 > que cela traverse, sur une carte partagée : avions, navires, trains et

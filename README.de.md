@@ -9,6 +9,13 @@ irgendwo auf der Welt, wo Sie wollen. Es folgt außerdem ausgewählten Schiffen,
 wohin sie auch fahren, und meldet Ihren Automationen, wenn ein Schiff in Ihr
 Gebiet kommt oder es verlässt.
 
+![Schiffe zwischen Helsinki (Finnland) und Tallinn (Estland)](docs/live-track-ships.png)
+
+*Schiffe zwischen Helsinki (Finnland) und Tallinn (Estland). Karte ©
+[OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright).
+Schiffsdaten: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC
+BY 4.0.*
+
 > **Live Track Ships ist ein Modul von Live Track**, einer Familie von
 > Home-Assistant-Integrationen, die alles, was sich bewegt, und das Wetter,
 > durch das es sich bewegt, auf einer gemeinsamen Karte zeigen: Flugzeuge,

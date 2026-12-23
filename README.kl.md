@@ -16,6 +16,12 @@ piviusumik takutinneqarput. Live Track Ships Home Assistant-imut
 ilassutaavoq: umiarsuit AIS-ikkut nassiussaat takutippai, sumiinnerat,
 aqqi, sukkassusaat, sammivii, suussusaat angissusaallu.
 
+![Skibe mellem Helsinki og Tallinn · Ships between Helsinki and Tallinn](docs/live-track-ships.png)
+
+*Skibe mellem Helsinki og Tallinn · Ships between Helsinki and Tallinn. Kort /
+Map © [OpenStreetMap](https://www.openstreetmap.org/copyright). Data: Fintraffic
+/ [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0.*
+
 **Killiffik: 0.1.7, saqqummiussaq.**
 
 > **I vækst, og åben for idéer.** Vi tilføjer flere datakilder og lande.
