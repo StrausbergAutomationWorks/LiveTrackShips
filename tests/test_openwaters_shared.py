@@ -11,6 +11,7 @@ connection's task is captured and never run). What it pins down:
   * the watch entry's list is a VESSELS consumer sent without a box
 Run: python test_openwaters_shared.py
 """
+import ast
 import asyncio
 import datetime as dt
 import importlib
@@ -115,11 +116,11 @@ async def main():
     tw.cancel()
     await w.close()
 
-    init = (HERE / "custom_components" / "live_track_ships" / "__init__.py").read_text(encoding="utf-8")
+    init = ast.unparse(ast.parse((HERE / "custom_components" / "live_track_ships" / "__init__.py").read_text(encoding="utf-8")))
     check("__init__: the holder's cache is the shared client's",
           "self.cache = _openwaters.shared(hass.data).statics" in init)
     check("__init__: the source joins the shared client",
-          "store=self.hass.data," in init and 'consumer=f"{DOMAIN}:{self.entry.entry_id}"' in init)
+          "store=self.hass.data," in init and "consumer=f'{DOMAIN}:{self.entry.entry_id}'" in init)
     check("__init__: no aisstream source is built any more", "AisStreamSource" in init, False)
     check("__init__: the entry connects with its token", "OpenWatersSource(session, self.token" in init)
     print(f"\n{passed} passed, {failed} failed")

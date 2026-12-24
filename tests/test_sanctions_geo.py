@@ -12,6 +12,7 @@ test_listed_geo.py does). What it pins down:
   * the wiring: each entity is given the instance's list; one reader per instance
 Run: python test_sanctions_geo.py   (in the container)
 """
+import ast
 import datetime as dt
 import json
 import pathlib
@@ -133,9 +134,9 @@ check("a badge form ignores the halo", 'id="hs"' in icons.render(p, "tanker", 90
 
 print("\n=== the wiring ===")
 root = pathlib.Path(__file__).resolve().parents[1] / "custom_components/live_track_ships"
-init = (root / "__init__.py").read_text(encoding="utf-8")
+init = ast.unparse(ast.parse((root / "__init__.py").read_text(encoding="utf-8")))
 check("one reader per instance, cached SAW-neutral",
-      '_sanctions.shared_list(hass.data, hass.config.path(".storage", _sanctions.CACHE_NAME))' in init)
+      "_sanctions.shared_list(hass.data, hass.config.path('.storage', _sanctions.CACHE_NAME))" in init)
 check("the cache is read once, by the first entry", "if first_sanc:" in init)
 check("asked on the hourly tick", "async_track_time_interval(hass, _check_sanctions, LIST_TICK)" in init)
 

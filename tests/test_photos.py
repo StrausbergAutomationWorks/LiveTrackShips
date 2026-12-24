@@ -3,6 +3,7 @@
 and its pure helpers, queue, cache, waiters and requests are tested THERE (tests/test_vessel_photos.py). This file
 checks the link out and how this integration asks the book. Invented numbers only.
 Runs inside the HA container: python lts_boxtest_clone.py test_photos.py"""
+import ast
 import pathlib
 import sys
 
@@ -35,11 +36,11 @@ print("=== the library's book ===")
 check("the store key is the library's", STORE_KEY, lib.STORE_KEY)
 check("not this integration's old key", STORE_KEY != "saw_vessel_photos", True)
 
-src = (ROOT / "custom_components" / "live_track_ships" / "photos.py").read_text(encoding="utf-8")
+src = ast.unparse(ast.parse((ROOT / "custom_components" / "live_track_ships" / "photos.py").read_text(encoding="utf-8")))
 check("no lookup code left here", ("wbgetentities" in src, "class PhotoBook" in src), (False, False))
-check("shared() starts the library's book", "await _lib.shared(hass.data, hass.config.path(\".storage\")" in src)
+check("shared() starts the library's book", "await _lib.shared(hass.data, hass.config.path('.storage')" in src)
 
-geo = (ROOT / "custom_components" / "live_track_ships" / "geo_location.py").read_text(encoding="utf-8")
+geo = ast.unparse(ast.parse((ROOT / "custom_components" / "live_track_ships" / "geo_location.py").read_text(encoding="utf-8")))
 check("asks by IMO and MMSI", "book.photo(imo, self._obs.identity, self._photo_arrived)" in geo)
 check("forgets its waiter on removal", "book.forget_waiter(self._photo_arrived)" in geo)
 check("no per-IMO waiter bookkeeping left", "_photo_imo" in geo, False)

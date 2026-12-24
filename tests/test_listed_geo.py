@@ -7,6 +7,7 @@ test_geo_location.py does). What it pins down:
   * web.py: l=g only on a listed picture; the view reads it
 Run: python test_listed_geo.py   (in the container; saw-livetrack 0.2.21 on the path)
 """
+import ast
 import datetime as dt
 import json
 import pathlib
@@ -81,34 +82,35 @@ check("the listing is for vessels only (a non-vessel kind is never listed)",
 check("an entity with no reader is not listed", ShipEvent(obs("338926432"), 1.0, CREDIT)._listed, None)
 
 print("\n=== the claims (backlog 315 task 5) ===")
-src = (pathlib.Path(__file__).resolve().parents[1] / "custom_components/live_track_ships/geo_location.py").read_text(encoding="utf-8")
+# ast.unparse writes the code one standard way, so these checks do not depend on line breaks or quotes.
+src = ast.unparse(ast.parse((pathlib.Path(__file__).resolve().parents[1] / "custom_components/live_track_ships/geo_location.py").read_text(encoding="utf-8")))
 sync = src[src.index("    def _sync():"):src.index("    def _release_all()")]
 check("every drawn vessel claimed, each pass", "client.claim(consumer, seen)" in sync)
 check("each entity is given the instance's reader",
       "ShipEvent(obs, distance, feed.attribution, feed.vessel_reader, feed.sanctions)" in sync)
 check("claimed after the pass decides what it draws", sync.index("owners[identity] = me") < sync.index("client.claim("))
 check("released at unload", "client.release(consumer)" in src[src.index("    def _release_all()"):])
-check("named as the entry's Open Waters consumer", 'consumer = f"{DOMAIN}:{me}"' in src)
+check("named as the entry's Open Waters consumer", "consumer = f'{DOMAIN}:{me}'" in src)
 check("claims on the Open Waters client (backlog 371)", "client = _openwaters.shared(hass.data)" in src)
 rec = Observation(identity="338926432", source="live_track_ships", observed_at=T0, latitude=25.0, longitude=-80.0,
                   extra={"attribution": "Open Waters AIS (https://openwaters.io/ais/). AISHub (https://www.aishub.net)"})
 check("a record's own credit line wins over the entry's",
       ShipEvent(rec, 1.0, CREDIT).attribution, "Open Waters AIS (https://openwaters.io/ais/). AISHub (https://www.aishub.net)")
 check("no record line: the entry's", ShipEvent(obs("338926432"), 1.0, CREDIT).attribution, CREDIT)
-init = (pathlib.Path(__file__).resolve().parents[1] / "custom_components/live_track_ships/__init__.py").read_text(encoding="utf-8")
+init = ast.unparse(ast.parse((pathlib.Path(__file__).resolve().parents[1] / "custom_components/live_track_ships/__init__.py").read_text(encoding="utf-8")))
 check("one reader per instance, the library's",
-      '_ev.shared_list(hass.data, hass.config.path(".storage", _ev.CACHE_NAME))' in init)
+      "_ev.shared_list(hass.data, hass.config.path('.storage', _ev.CACHE_NAME))" in init)
 check("the cache loaded only by the first", "first = _ev.STORE_KEY not in hass.data" in init)
 check("refreshed hourly and at start", "async_track_time_interval(hass, _check_list, LIST_TICK)" in init
-      and 'hass.async_create_background_task(_check_list(), f"{DOMAIN}_vessel_list")' in init)
+      and "hass.async_create_background_task(_check_list(), f'{DOMAIN}_vessel_list')" in init)
 
 print("\n=== web.py ===")
 check("l=g only with the glow", "l=g" in picture_url("military", None, "mil", 0.72, False, lights="glow"))
 check("no l= otherwise", "l=" in picture_url("military", None, "mil", 0.72, False), False)
-web = (pathlib.Path(__file__).resolve().parents[1] / "custom_components/live_track_ships/web.py").read_text(encoding="utf-8")
+web = ast.unparse(ast.parse((pathlib.Path(__file__).resolve().parents[1] / "custom_components/live_track_ships/web.py").read_text(encoding="utf-8")))
 # Since the sanctions halo (l=s, l=u) the view reads l= through one table; checked by behaviour, not by text.
 from live_track_ships import web as _web  # noqa: E402
-check("the view reads l=g", 'lights = _LIGHTS_FROM.get(q.get("l"))' in web
+check("the view reads l=g", "lights = _LIGHTS_FROM.get(q.get('l'))" in web
       and _web._LIGHTS_FROM.get("g") == "glow" and _web._LIGHTS_FROM.get("x") is None)
 check("and passes it to render", "counter, tow, moving, lights)" in web)
 
