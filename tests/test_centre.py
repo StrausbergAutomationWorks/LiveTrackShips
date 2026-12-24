@@ -98,7 +98,7 @@ for label, ui in (
     ("missing longitude", {CONF_LOCATION: {"latitude": 1.0}}),
     ("text", {CONF_LOCATION: {"latitude": "north", "longitude": 0}}),
     ("no location at all", {CONF_RADIUS_KM: 50}),
-    ("location not a dict", {CONF_LOCATION: "41.9,-87.9"}),
+    ("location not a dict", {CONF_LOCATION: "41.88,-87.63"}),
 ):
     check(label, from_form(ui), (None, ERROR_INVALID_LOCATION))
 

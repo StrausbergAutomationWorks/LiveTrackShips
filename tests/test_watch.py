@@ -25,7 +25,7 @@ from live_track_ships.sources.base import Observation  # noqa: E402
 
 passed = failed = 0
 T0 = dt.datetime(2026, 11, 16, 4, 0, 0, tzinfo=dt.timezone.utc)
-HOME = (41.8995, -87.9403)
+CENTRE = (41.8781, -87.6298)
 
 
 def check(label, got, want=True):
@@ -111,14 +111,14 @@ def obs(ident, secs, lat=48.0, lon=-123.0, **kw):
 
 def make(labels=None, drawn=None):
     labels = labels or {"366999999": "Dad's boat", "244650000": ""}
-    store = VesselStore(HOME[0], HOME[1], WORLD_RADIUS_KM, len(labels))
+    store = VesselStore(CENTRE[0], CENTRE[1], WORLD_RADIUS_KM, len(labels))
     fired = []
     ev = WatchEvents(
         store,
         "w1",
         "Watched vessels",
-        HOME[0],
-        HOME[1],
+        CENTRE[0],
+        CENTRE[1],
         labels,
         fire=lambda t, d: fired.append((t, d)),
         drawn=drawn,
@@ -129,7 +129,9 @@ def make(labels=None, drawn=None):
 print("\n=== the world circle keeps a vessel anywhere ===")
 store, ev, fired = make()
 check(
-    "the antipode of home is kept", store.add(obs("366999999", 0, -41.9, 92.06)), True
+    "a vessel on the far side of the world is kept",
+    store.add(obs("366999999", 0, -41.88, 92.37)),
+    True,
 )
 
 print("\n=== the first fix is the baseline: no event ===")

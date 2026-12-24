@@ -39,7 +39,7 @@ KM_PER_DEGREE_LAT = 111.32
 
 # -- what the user may ask for ---------------------------------------------
 MIN_RADIUS_KM = 1.0
-DEFAULT_RADIUS_KM = 50.0  # Elmhurst to the Chicago River is 24-32 km
+DEFAULT_RADIUS_KM = 50.0
 MAX_RADIUS_KM = 500.0  # a 500 km circle is ~785,000 km2; at Solent
 # density that is ~34,000 vessels of INGEST, which
 # is why the vessel ceiling below also exists

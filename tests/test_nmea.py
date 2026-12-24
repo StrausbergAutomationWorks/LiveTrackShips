@@ -340,10 +340,10 @@ check("no record from a half message", dec._static.lookup("368060190"), None)
 # ---------------------------------------------------------------- station figures
 print("=== station figures ===")
 clock = Clock()
-st = StationStats(41.8995, -87.9403, clock=clock)
+st = StationStats(41.8781, -87.6298, clock=clock)
 dec = Decoder(StaticCache())
-near_v = one(dec, enc(msg_type=1, mmsi=366000001, lat=41.95, lon=-87.94))[0]
-far_v = one(dec, enc(msg_type=1, mmsi=366000002, lat=42.40, lon=-87.94))[0]
+near_v = one(dec, enc(msg_type=1, mmsi=366000001, lat=41.93, lon=-87.63))[0]
+far_v = one(dec, enc(msg_type=1, mmsi=366000002, lat=42.38, lon=-87.63))[0]
 aton = one(
     dec, enc(msg_type=21, mmsi=993672002, lat=43.0, lon=-87.9, name="FAR LIGHT")
 )[0]
@@ -378,7 +378,7 @@ async def udp():
     probe.bind(("127.0.0.1", 0))
     port = probe.getsockname()[1]
     probe.close()
-    src = NmeaUdpSource(port, 41.8995, -87.9403, StaticCache(), host="127.0.0.1")
+    src = NmeaUdpSource(port, 41.8781, -87.6298, StaticCache(), host="127.0.0.1")
     got = []
 
     async def read():

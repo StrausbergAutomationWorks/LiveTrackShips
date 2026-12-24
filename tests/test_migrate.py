@@ -97,9 +97,9 @@ async def main():
     )
     nosrc = Entry(
         "old",
-        "aisstream:41.8950:-87.9950",
+        "aisstream:41.8781:-87.6298",
         {k: v for k, v in AREA.items() if k != CONF_SOURCE}
-        | {CONF_LATITUDE: 41.895, CONF_LONGITUDE: -87.995},
+        | {CONF_LATITUDE: 41.8781, CONF_LONGITUDE: -87.6298},
     )
     taken_by = Entry(
         "other",
@@ -164,7 +164,7 @@ async def main():
         nosrc.data[CONF_SOURCE],
         SOURCE_OPENWATERS,
     )
-    check("its unique_id moved too", nosrc.unique_id, "openwaters:41.8950:-87.9950")
+    check("its unique_id moved too", nosrc.unique_id, "openwaters:41.8781:-87.6298")
 
     await L.async_migrate_entry(h, madrid)
     check(

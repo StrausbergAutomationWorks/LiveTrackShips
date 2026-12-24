@@ -54,7 +54,7 @@ def make_flow(existing=()):
     """A flow with hass and current-entries stubbed at the seam."""
     flow = LiveTrackShipsConfigFlow()
     flow.hass = types.SimpleNamespace(
-        config=types.SimpleNamespace(latitude=41.8995, longitude=-87.9403)
+        config=types.SimpleNamespace(latitude=41.8781, longitude=-87.6298)
     )
     flow._async_current_entries = lambda include_ignore=None: list(existing)
     return flow
@@ -100,7 +100,7 @@ check(
 check(
     "the map marker defaults to the HA location",
     defaults.get(CONF_LOCATION),
-    {"latitude": 41.8995, "longitude": -87.9403},
+    {"latitude": 41.8781, "longitude": -87.6298},
 )
 check(
     "no latitude or longitude field: one marker instead (item 268)",
@@ -137,7 +137,7 @@ for bad in (0.0, 0.9, 500.1):
     except RadiusError:
         check(f"radius {bad} rejected", True)
 check("radius 50 accepted", validate_radius(50), 50.0)
-check("centre accepted", validate_centre(41.9, -87.9), (41.9, -87.9))
+check("centre accepted", validate_centre(41.88, -87.63), (41.88, -87.63))
 for lat, lon in ((91.0, 0.0), (0.0, -181.0)):
     try:
         validate_centre(lat, lon)

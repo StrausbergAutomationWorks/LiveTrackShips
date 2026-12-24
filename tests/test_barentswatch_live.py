@@ -1,6 +1,6 @@
 """Test the BarentsWatch adapter against the LIVE feed.
 
-⚠ Centred on Tromsø, not Elmhurst - the feed covers Norwegian waters and a
+⚠ Centred on Tromsø, not Chicago - the feed covers Norwegian waters and a
 Chicago centre would return nothing, which would look like a broken adapter.
 """
 
