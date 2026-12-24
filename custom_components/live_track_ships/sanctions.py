@@ -77,7 +77,8 @@ def valid_imo(value) -> str | None:
         return None
     return (
         s
-        if sum(int(d) * w for d, w in zip(s[:6], (7, 6, 5, 4, 3, 2))) % 10 == int(s[6])
+        if sum(int(d) * w for d, w in zip(s[:6], (7, 6, 5, 4, 3, 2), strict=False)) % 10
+        == int(s[6])
         else None
     )
 

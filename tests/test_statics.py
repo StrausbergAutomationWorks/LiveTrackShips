@@ -6,7 +6,6 @@ Assistant installed (SSOT item 22). Run: python test_statics.py
 """
 
 import importlib
-import json
 import os
 import sqlite3
 import sys

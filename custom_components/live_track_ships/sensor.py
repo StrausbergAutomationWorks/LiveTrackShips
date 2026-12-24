@@ -136,8 +136,8 @@ class WatchedVesselsSensor(SensorEntity):
             events.snapshot()
             if events is not None
             else [
-                {"mmsi": m, **({"label": l} if l else {}), "heard": False}
-                for m, l in self._feed.labels.items()
+                {"mmsi": m, **({"label": label} if label else {}), "heard": False}
+                for m, label in self._feed.labels.items()
             ]
         )
         return {"listed": len(self._feed.labels), "vessels": rows}

@@ -13,7 +13,6 @@ change, a release and a user upgrade. Handle anything; assume nothing.
 
 from __future__ import annotations
 
-import asyncio
 import datetime as _dt
 import logging
 

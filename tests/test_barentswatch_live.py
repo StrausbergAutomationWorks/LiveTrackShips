@@ -5,7 +5,6 @@ Chicago centre would return nothing, which would look like a broken adapter.
 """
 
 import asyncio
-import datetime as dt
 import pathlib
 import sys
 from collections import Counter

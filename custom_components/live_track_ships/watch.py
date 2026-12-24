@@ -154,7 +154,7 @@ class WatchEvents:
                     self._announce("destination", obs, destination_previous=previous)
                 else:
                     s.destination = dest
-        for identity, (reason, last, _outside) in gone.items():
+        for identity, (_reason, last, _outside) in gone.items():
             s = self._state.get(identity)
             if s is not None and s.heard and identity not in present:
                 s.heard = False

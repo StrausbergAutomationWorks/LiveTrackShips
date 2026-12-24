@@ -23,7 +23,6 @@ from live_track_ships.const_flow import (  # noqa: E402
     CONF_LATITUDE,
     CONF_LOCATION,
     CONF_LONGITUDE,
-    CONF_MAX_VESSELS,
     CONF_RADIUS_KM,
     CONF_SOURCE,
     SOURCE_AISSTREAM,
@@ -32,9 +31,7 @@ from live_track_ships.const_flow import (  # noqa: E402
     SOURCE_OPENWATERS,
 )
 from live_track_ships.geo import (  # noqa: E402
-    MAX_RADIUS_KM,
     MAX_VESSELS,
-    MIN_RADIUS_KM,
     RadiusError,
     validate_centre,
     validate_radius,

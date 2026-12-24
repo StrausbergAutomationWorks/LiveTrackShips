@@ -82,7 +82,7 @@ def valid_imo(value) -> str | None:
     s = str(value)
     if not _IMO_RE.fullmatch(s) or s == "0000000":
         return None
-    total = sum(int(d) * w for d, w in zip(s[:6], (7, 6, 5, 4, 3, 2)))
+    total = sum(int(d) * w for d, w in zip(s[:6], (7, 6, 5, 4, 3, 2), strict=False))
     return s if total % 10 == int(s[6]) else None
 
 

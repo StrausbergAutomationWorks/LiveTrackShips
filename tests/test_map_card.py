@@ -205,9 +205,9 @@ for rel in ("strings.json", "translations/en.json"):
         bool(dup.get("title")) and "{urls}" in dup.get("description", ""),
     )
 rules = [
-    l.strip()
-    for l in (REPO / ".gitattributes").read_text(encoding="utf-8").splitlines()
-    if l.strip() and not l.startswith("#")
+    line.strip()
+    for line in (REPO / ".gitattributes").read_text(encoding="utf-8").splitlines()
+    if line.strip() and not line.startswith("#")
 ]
 check(
     ".gitattributes keeps the bundle byte for byte",

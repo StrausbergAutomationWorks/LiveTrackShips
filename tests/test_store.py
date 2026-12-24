@@ -12,7 +12,6 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 from live_track_ships.store import (  # noqa: E402
     VesselStore,
     DEFAULT_BERTHED_STALE_AFTER_S,
-    DEFAULT_STALE_AFTER_S,
 )
 from live_track_ships.sources.base import Observation  # noqa: E402
 

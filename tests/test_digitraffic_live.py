@@ -147,7 +147,7 @@ async def main():
         f"({100 * moving / len(obs):.0f}%)"
     )
 
-    print(f"\n=== sample ===")
+    print("\n=== sample ===")
     for o in obs[:3]:
         print(
             f"  {o.identity}  {o.name!r}  {o.latitude:.4f},{o.longitude:.4f}  "

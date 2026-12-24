@@ -18,7 +18,7 @@ sys.path.insert(
 )
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-from live_track_ships.playback import Track, Segment  # noqa: E402
+from live_track_ships.playback import Track  # noqa: E402
 from live_track_ships.sources.base import Observation  # noqa: E402
 
 passed = failed = 0
