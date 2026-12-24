@@ -30,7 +30,7 @@ DOMAIN = "live_track_ships"
 # LiveTrackCore reference/shared_map_card.py, SHA-256 of its LF text (bin\lt_reference_drift.py)
 REFERENCE_SHA12 = "15251d6fcc54"
 # LiveTrackMapCard release v0.1.15 (tools/vendor_card.py checks the asset's .sha256)
-RELEASE_SHA12, RELEASE_VERSION, RELEASE_SIZE = "0282ab3d035c", "0.1.15+2c5ae3e", 1348017
+RELEASE_SHA12, RELEASE_VERSION, RELEASE_SIZE = "e65992de4165", "0.1.23+e1ca974", 1452013
 
 passed = failed = 0
 

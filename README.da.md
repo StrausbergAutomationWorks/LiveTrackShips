@@ -27,7 +27,7 @@ bidragydere](https://www.openstreetmap.org/copyright). Skibsdata: Fintraffic /
 > [Foreslå det](#hjælp-den-med-at-vokse), eller tilføj det selv: vi hjælper
 > dig med det.
 
-**Status: 0.1.7, udgivet.** I Markedspladsens katalog ([installer det
+**Status: 0.1.8, udgivet.** I Markedspladsens katalog ([installer det
 nedenfor](#installation-trin-for-trin)).
 
 Eget værk af StrausbergAutomationWorks. Ikke tilknyttet eller godkendt af Open

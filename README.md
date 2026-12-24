@@ -26,7 +26,7 @@ Vessel data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC B
 > missing? [Suggest it](#help-it-grow), or add it yourself: we will help you do
 > it.
 
-**Status: 0.1.7, released.** In the Marketplace's catalog ([install it
+**Status: 0.1.8, released.** In the Marketplace's catalog ([install it
 below](#install-it-step-by-step)).
 
 Original work by StrausbergAutomationWorks. Not affiliated with, or endorsed

@@ -22,7 +22,7 @@ aqqi, sukkassusaat, sammivii, suussusaat angissusaallu.
 Map © [OpenStreetMap](https://www.openstreetmap.org/copyright). Data: Fintraffic
 / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0.*
 
-**Killiffik: 0.1.7, saqqummiussaq.**
+**Killiffik: 0.1.8, saqqummiussaq.**
 
 > **I vækst, og åben for idéer.** Vi tilføjer flere datakilder og lande.
 > Mangler dit? [Foreslå det](#forslag-og-hjælp--suggestions-and-help), eller
