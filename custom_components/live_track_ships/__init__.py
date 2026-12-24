@@ -22,17 +22,35 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
-from homeassistant.helpers.aiohttp_client import async_create_clientsession, async_get_clientsession
+from homeassistant.helpers.aiohttp_client import (
+    async_create_clientsession,
+    async_get_clientsession,
+)
 from homeassistant.helpers.event import async_track_time_interval
 
 from .const_flow import (
-    CONF_API_KEY, CONF_CLIENT_ID, CONF_CLIENT_SECRET, CONF_INSTANCE_MAX,
-    CONF_LATITUDE, INSTANCE_MAX_VESSELS, MIN_INSTANCE_MAX_VESSELS,
-    CONF_LONGITUDE, CONF_MAX_VESSELS, CONF_RADIUS_KM, CONF_SOURCE,
-    DEFAULT_MAX_VESSELS, DOMAIN, NOTIFY_WINDOW_S, PLATFORMS,
-    SOURCE_BARENTSWATCH, SOURCE_DIGITRAFFIC,
-    CONF_UDP_PORT, DEFAULT_UDP_PORT, SOURCE_LOCAL,
-    SOURCE_AISSTREAM, SOURCE_OPENWATERS,
+    CONF_API_KEY,
+    CONF_CLIENT_ID,
+    CONF_CLIENT_SECRET,
+    CONF_INSTANCE_MAX,
+    CONF_LATITUDE,
+    INSTANCE_MAX_VESSELS,
+    MIN_INSTANCE_MAX_VESSELS,
+    CONF_LONGITUDE,
+    CONF_MAX_VESSELS,
+    CONF_RADIUS_KM,
+    CONF_SOURCE,
+    DEFAULT_MAX_VESSELS,
+    DOMAIN,
+    NOTIFY_WINDOW_S,
+    PLATFORMS,
+    SOURCE_BARENTSWATCH,
+    SOURCE_DIGITRAFFIC,
+    CONF_UDP_PORT,
+    DEFAULT_UDP_PORT,
+    SOURCE_LOCAL,
+    SOURCE_AISSTREAM,
+    SOURCE_OPENWATERS,
 )
 from .const_flow import attribution_for
 from .geo import DEFAULT_RADIUS_KM, bounding_boxes, listen_margin_km
@@ -69,14 +87,19 @@ def _list_session(hass):
         hass.data[_el.SESSION_KEY] = session
     return session
 
+
 def instance_ceiling(hass) -> int:
     """INSTANCE_MAX_VESSELS as lowered by the users' sliders (item 264): the
     lowest setting on any enabled Ships entry. Cheap enough to read per pass."""
     return effective_ceiling(
-        (e.options.get(CONF_INSTANCE_MAX)
-         for e in hass.config_entries.async_entries(DOMAIN)
-         if e.disabled_by is None),
-        INSTANCE_MAX_VESSELS, MIN_INSTANCE_MAX_VESSELS)
+        (
+            e.options.get(CONF_INSTANCE_MAX)
+            for e in hass.config_entries.async_entries(DOMAIN)
+            if e.disabled_by is None
+        ),
+        INSTANCE_MAX_VESSELS,
+        MIN_INSTANCE_MAX_VESSELS,
+    )
 
 
 # ⚠ NOT under hass.data[DOMAIN], which maps entry ids to feeds.
@@ -96,18 +119,16 @@ class StaticsHolder:
         self.cache = _openwaters.shared(hass.data).statics
         self._loaded: asyncio.Future | None = None
         self._lock = asyncio.Lock()
-        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_FINAL_WRITE,
-                                   self._final_write)
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_FINAL_WRITE, self._final_write)
 
     async def async_load(self):
         if self._loaded is None:
             self._loaded = self.hass.loop.create_future()
             try:
-                rows = await self.hass.async_add_executor_job(
-                    _statics.load, self.path)
+                rows = await self.hass.async_add_executor_job(_statics.load, self.path)
                 taken = self.cache.load_rows(rows)
                 _LOGGER.debug("Vessel statics: %d read back from disk", taken)
-            except Exception as exc:                   # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001
                 # ⚠ Never block setup on the cache: start empty.
                 _LOGGER.warning("Vessel statics not read back: %s", exc)
             finally:
@@ -124,13 +145,18 @@ class StaticsHolder:
                 return
             try:
                 await self.hass.async_add_executor_job(
-                    _statics.save, self.path, rows, deleted)
-            except Exception as exc:                   # noqa: BLE001
+                    _statics.save, self.path, rows, deleted
+                )
+            except Exception as exc:  # noqa: BLE001
                 self.cache.mark_dirty(r[0] for r in rows)
                 _LOGGER.warning("Vessel statics not saved: %s", exc)
                 return
-            _LOGGER.debug("Vessel statics: %d written, %d dropped, %d held",
-                          len(rows), len(deleted), len(self.cache))
+            _LOGGER.debug(
+                "Vessel statics: %d written, %d dropped, %d held",
+                len(rows),
+                len(deleted),
+                len(self.cache),
+            )
 
     async def _final_write(self, _event):
         await self.async_flush()
@@ -151,19 +177,16 @@ class HeldHolder:
         self.path = hass.config.path(".storage", _held.FILE_NAME)
         self._loaded: asyncio.Future | None = None
         self._lock = asyncio.Lock()
-        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_FINAL_WRITE,
-                                   self._final_write)
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_FINAL_WRITE, self._final_write)
 
     async def async_load(self):
         if self._loaded is None:
             self._loaded = self.hass.loop.create_future()
             try:
-                rows = await self.hass.async_add_executor_job(
-                    _held.load, self.path)
+                rows = await self.hass.async_add_executor_job(_held.load, self.path)
                 taken = _held.HELD.load_rows(rows)
-                _LOGGER.debug("Held angles: %d of %d read back", taken,
-                              len(rows))
-            except Exception as exc:                   # noqa: BLE001
+                _LOGGER.debug("Held angles: %d of %d read back", taken, len(rows))
+            except Exception as exc:  # noqa: BLE001
                 # ⚠ Never block setup on a convenience: start empty.
                 _LOGGER.warning("Held angles not read back: %s", exc)
             finally:
@@ -179,13 +202,15 @@ class HeldHolder:
                 return
             try:
                 await self.hass.async_add_executor_job(
-                    _held.save, self.path, upserts, deletes)
-            except Exception as exc:                   # noqa: BLE001
+                    _held.save, self.path, upserts, deletes
+                )
+            except Exception as exc:  # noqa: BLE001
                 _LOGGER.warning("Held angles not saved: %s", exc)
                 return
             _held.HELD.committed(upserts, deletes)
-            _LOGGER.debug("Held angles: %d written, %d dropped",
-                          len(upserts), len(deletes))
+            _LOGGER.debug(
+                "Held angles: %d written, %d dropped", len(upserts), len(deletes)
+            )
 
     async def _final_write(self, _event):
         await self.async_flush()
@@ -221,42 +246,49 @@ class ShipFeed:
             # ⚠ A WORLD CIRCLE round the home: the store keeps every fix of a
             # listed vessel wherever it is, and a vessel's state (its distance)
             # is measured from the home. Only Open Waters, only the list.
-            self.labels = {v["mmsi"]: v.get("label", "")
-                           for v in cfg.get(CONF_VESSELS) or []}
+            self.labels = {
+                v["mmsi"]: v.get("label", "") for v in cfg.get(CONF_VESSELS) or []
+            }
             self.lat = hass.config.latitude
             self.lon = hass.config.longitude
             self.radius = _watch.WORLD_RADIUS_KM
-            self.store = VesselStore(self.lat, self.lon, self.radius,
-                                     max(1, len(self.labels)))
+            self.store = VesselStore(
+                self.lat, self.lon, self.radius, max(1, len(self.labels))
+            )
         else:
             self.lat = cfg[CONF_LATITUDE]
             self.lon = cfg[CONF_LONGITUDE]
             self.radius = cfg.get(CONF_RADIUS_KM, DEFAULT_RADIUS_KM)
             self.store = VesselStore(
-                self.lat, self.lon, self.radius,
-                cfg.get(CONF_MAX_VESSELS, DEFAULT_MAX_VESSELS))
+                self.lat,
+                self.lon,
+                self.radius,
+                cfg.get(CONF_MAX_VESSELS, DEFAULT_MAX_VESSELS),
+            )
         self._cfg = cfg
         # Credit line for everything this entry shows (const_flow.ATTRIBUTION).
         self.attribution = attribution_for(cfg.get(CONF_SOURCE))
         self._task: asyncio.Task | None = None
         self._prune: asyncio.Task | None = None
         self._source = None
-        self._statics: StaticsHolder | None = None   # Open Waters and your own receiver
+        self._statics: StaticsHolder | None = None  # Open Waters and your own receiver
         # The Open Waters token this entry connects with (ow_token.async_token), set before start(); "" is
         # anonymous. Never logged.
         self.token = ""
         self._held: HeldHolder | None = None
         self._listeners: list = []
-        self.held_by_instance_cap = 0   # set by geo_location._sync (item 246)
-        self.vessel_reader = None       # the EnforcementVessels list (backlog 315 task 5)
-        self.sanctions = None           # OpenSanctions' sanctioned and shadow-fleet vessels (sanctions.py)
-        self.events = None              # events.AreaEvents (backlog 342)
-        self.tracks = None              # tracks.TrackBook, the instance's (backlog 348)
+        self.held_by_instance_cap = 0  # set by geo_location._sync (item 246)
+        self.vessel_reader = None  # the EnforcementVessels list (backlog 315 task 5)
+        self.sanctions = (
+            None  # OpenSanctions' sanctioned and shadow-fleet vessels (sanctions.py)
+        )
+        self.events = None  # events.AreaEvents (backlog 342)
+        self.tracks = None  # tracks.TrackBook, the instance's (backlog 348)
         # ⛔ Item 246: at most one listener pass per window. Instance
         # attribute so a test can shorten it.
         self.notify_window_s = NOTIFY_WINDOW_S
         self._pending: asyncio.TimerHandle | None = None
-        self.passes = 0                 # listener passes run; for tests
+        self.passes = 0  # listener passes run; for tests
 
     def add_listener(self, cb):
         self._listeners.append(cb)
@@ -273,8 +305,7 @@ class ShipFeed:
         still happen - at most one window late."""
         if self._pending is not None:
             return
-        self._pending = self.hass.loop.call_later(
-            self.notify_window_s, self._flush)
+        self._pending = self.hass.loop.call_later(self.notify_window_s, self._flush)
 
     def _flush(self):
         self._pending = None
@@ -284,24 +315,29 @@ class ShipFeed:
             # window this propagated into _run and killed the feed.
             try:
                 cb()
-            except Exception:                      # noqa: BLE001
+            except Exception:  # noqa: BLE001
                 _LOGGER.exception("Live Track Ships listener failed")
 
     def _build_source(self):
         session = async_get_clientsession(self.hass)
         if self.kind == KIND_WATCH:
             from .sources.openwaters import OpenWatersSource
+
             # The shared client's VESSELS connection: the union of every list
             # consumer's MMSIs on this token, at most 50 on a personal token
             # (Live Track SALT keeps its own token, so its list is not added).
-            return OpenWatersSource(session, self.token, None,
-                                   statics=(self._statics.cache
-                                            if self._statics else None),
-                                   store=self.hass.data,
-                                   consumer=f"{DOMAIN}:{self.entry.entry_id}",
-                                   create_task=lambda coro, name:
-                                   self.hass.async_create_background_task(coro, name),
-                                   mmsis=sorted(self.labels))
+            return OpenWatersSource(
+                session,
+                self.token,
+                None,
+                statics=(self._statics.cache if self._statics else None),
+                store=self.hass.data,
+                consumer=f"{DOMAIN}:{self.entry.entry_id}",
+                create_task=lambda coro, name: self.hass.async_create_background_task(
+                    coro, name
+                ),
+                mmsis=sorted(self.labels),
+            )
         # ⚠ The LISTENING RING (geo.listen_margin_km, backlog 342): every
         # source is asked a little wider than the user's circle so a vessel
         # leaving is heard outside; the store keeps only the user's circle.
@@ -309,55 +345,69 @@ class ShipFeed:
         listen = self.radius + margin
         if self._cfg[CONF_SOURCE] == SOURCE_LOCAL:
             from .sources.nmea import NmeaUdpSource
+
             # ⚠ The receiver hears what it hears; no ring is asked of it. The
             # store keeps the circle, and the station sensor counts the rest.
-            return NmeaUdpSource(self._cfg.get(CONF_UDP_PORT, DEFAULT_UDP_PORT),
-                                 self.lat, self.lon,
-                                 self._statics.cache if self._statics else None)
+            return NmeaUdpSource(
+                self._cfg.get(CONF_UDP_PORT, DEFAULT_UDP_PORT),
+                self.lat,
+                self.lon,
+                self._statics.cache if self._statics else None,
+            )
         if self._cfg[CONF_SOURCE] == SOURCE_DIGITRAFFIC:
             from .sources.digitraffic import DigitrafficSource
+
             return DigitrafficSource(session, self.lat, self.lon, listen)
         if self._cfg[CONF_SOURCE] == SOURCE_BARENTSWATCH:
             from .sources.barentswatch import BarentsWatchSource
+
             # ⚠ Sends the CIRCLE as a GeoJSON polygon - the only source that
             # can take the shape the user actually asked for, rather than a
             # circumscribing box filtered again locally.
             return BarentsWatchSource(
-                session, self._cfg[CONF_CLIENT_ID],
+                session,
+                self._cfg[CONF_CLIENT_ID],
                 self._cfg[CONF_CLIENT_SECRET],
-                self.lat, self.lon, listen)
+                self.lat,
+                self.lon,
+                listen,
+            )
         from .sources.openwaters import OpenWatersSource
+
         # ⚠ The service takes BOXES; the user asked for a CIRCLE. We request
         # the circumscribing box and the store enforces the circle - a corner
         # is 1.41x the radius out.
         # ⚠ The connection is the instance's shared Open Waters client's
         # (backlog 315, 371): entries on one token share ONE connection. The
         # task is Home Assistant's, not this entry's: the connection outlives it.
-        return OpenWatersSource(session, self.token,
-                               bounding_boxes(self.lat, self.lon, self.radius,
-                                              margin),
-                               statics=(self._statics.cache
-                                        if self._statics else None),
-                               store=self.hass.data,
-                               consumer=f"{DOMAIN}:{self.entry.entry_id}",
-                               create_task=lambda coro, name:
-                               self.hass.async_create_background_task(coro, name))
+        return OpenWatersSource(
+            session,
+            self.token,
+            bounding_boxes(self.lat, self.lon, self.radius, margin),
+            statics=(self._statics.cache if self._statics else None),
+            store=self.hass.data,
+            consumer=f"{DOMAIN}:{self.entry.entry_id}",
+            create_task=lambda coro, name: self.hass.async_create_background_task(
+                coro, name
+            ),
+        )
 
     async def start(self):
         # ⚠ Only Open Waters and your own receiver (344) learn statics from the
         # air, into the one shared cache. BarentsWatch sends
         # them with every position and Digitraffic's server keeps them, so a
         # restart costs those two nothing (SSOT item 262, read 2026-09-26).
-        if self._cfg[CONF_SOURCE] not in (SOURCE_DIGITRAFFIC,
-                                          SOURCE_BARENTSWATCH):
+        if self._cfg[CONF_SOURCE] not in (SOURCE_DIGITRAFFIC, SOURCE_BARENTSWATCH):
             self._statics = await _statics_holder(self.hass)
         # Before the platforms make any entity (item 270).
         self._held = await _held_holder(self.hass)
         self._source = self._build_source()
         self._task = self.entry.async_create_background_task(
-            self.hass, self._run(), f"{DOMAIN}_feed")
+            self.hass, self._run(), f"{DOMAIN}_feed"
+        )
         self._prune = self.entry.async_create_background_task(
-            self.hass, self._prune_loop(), f"{DOMAIN}_prune")
+            self.hass, self._prune_loop(), f"{DOMAIN}_prune"
+        )
 
     async def _run(self):
         try:
@@ -369,7 +419,7 @@ class ShipFeed:
                     self._notify()
         except asyncio.CancelledError:
             raise
-        except Exception:                          # noqa: BLE001
+        except Exception:  # noqa: BLE001
             _LOGGER.exception("Live Track Ships feed stopped unexpectedly")
 
     async def _prune_loop(self):
@@ -425,13 +475,18 @@ def _register_track_action(hass: HomeAssistant) -> None:
         await hass.async_add_executor_job(book.save)
         _LOGGER.info("Vessel tracks now kept for %s hours", hours)
 
-    hass.services.async_register(DOMAIN, SERVICE_SET_TRACK_HOURS, _set,
-                                 schema=vol.Schema({vol.Required("hours"): vol.Coerce(float)}))
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SET_TRACK_HOURS,
+        _set,
+        schema=vol.Schema({vol.Required("hours"): vol.Coerce(float)}),
+    )
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # The vessel icons (SSOT item 254). Registered once per HA run.
     from .web import register as register_views
+
     register_views(hass)
     # LiveTrackMapCard, shipped in frontend/: served once per run, offered, and
     # the one dashboard resource row reconciled (backlog 291). Never raises.
@@ -452,7 +507,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 client._check_cap(feed.token, consumer, set(feed.labels))
             except ValueError as exc:
                 if not feed.token and len(feed.labels) <= _openwaters.PERSONAL["mmsis"]:
-                    raise ConfigEntryNotReady(f"waiting for an Open Waters token: {exc}") from exc
+                    raise ConfigEntryNotReady(
+                        f"waiting for an Open Waters token: {exc}"
+                    ) from exc
                 raise ConfigEntryError(str(exc)) from exc
         else:
             # The service refuses a subscription over the token's area cap and
@@ -460,20 +517,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             mine = _ow.entry_area(feed._cfg)
             used = client.area_in_use(feed.token, except_consumer=consumer)
             if mine + used > cap["area"]:
-                msg = (f"This area asks Open Waters for {mine:.0f} square degrees and the other areas on the same "
-                       f"token {used:.0f}; the limit is {cap['area']:.0f}. Make the radius smaller in its settings.")
+                msg = (
+                    f"This area asks Open Waters for {mine:.0f} square degrees and the other areas on the same "
+                    f"token {used:.0f}; the limit is {cap['area']:.0f}. Make the radius smaller in its settings."
+                )
                 if not feed.token and mine + used <= _openwaters.PERSONAL["area"]:
-                    raise ConfigEntryNotReady("waiting for an Open Waters token. " + msg)
+                    raise ConfigEntryNotReady(
+                        "waiting for an Open Waters token. " + msg
+                    )
                 raise ConfigEntryError(msg)
     # ! THE EnforcementVessels LIST (backlog 315 task 5): a listed vessel is drawn with the list's look
     # (enforcement.py). One reader per instance (saw_livetrack.enforcement_vessels), shared with Live Track SALT.
     first = _ev.STORE_KEY not in hass.data
-    feed.vessel_reader = _ev.shared_list(hass.data, hass.config.path(".storage", _ev.CACHE_NAME))
+    feed.vessel_reader = _ev.shared_list(
+        hass.data, hass.config.path(".storage", _ev.CACHE_NAME)
+    )
     if first:
         await hass.async_add_executor_job(feed.vessel_reader.load_cache)
 
     async def _check_list(_now=None) -> None:
-        await feed.vessel_reader.refresh(_list_session(hass), hass.async_add_executor_job)
+        await feed.vessel_reader.refresh(
+            _list_session(hass), hass.async_add_executor_job
+        )
 
     hass.async_create_background_task(_check_list(), f"{DOMAIN}_vessel_list")
     entry.async_on_unload(async_track_time_interval(hass, _check_list, LIST_TICK))
@@ -481,14 +546,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # .storage/saw_sanctions_vessels.sqlite; asked on the same hourly tick, it downloads at most once a week
     # (a failure waits 6 h). Never blocks setup: until it has a list, no vessel is marked.
     first_sanc = _sanctions.STORE_KEY not in hass.data
-    feed.sanctions = _sanctions.shared_list(hass.data, hass.config.path(".storage", _sanctions.CACHE_NAME))
+    feed.sanctions = _sanctions.shared_list(
+        hass.data, hass.config.path(".storage", _sanctions.CACHE_NAME)
+    )
     if first_sanc:
         await hass.async_add_executor_job(feed.sanctions.load_cache)
 
     async def _check_sanctions(_now=None) -> None:
-        result = await feed.sanctions.refresh(async_get_clientsession(hass), hass.async_add_executor_job)
+        result = await feed.sanctions.refresh(
+            async_get_clientsession(hass), hass.async_add_executor_job
+        )
         if result.startswith("failed"):
-            _LOGGER.info("OpenSanctions vessel list not refreshed (%s); %s", result, feed.sanctions.summary)
+            _LOGGER.info(
+                "OpenSanctions vessel list not refreshed (%s); %s",
+                result,
+                feed.sanctions.summary,
+            )
 
     hass.async_create_background_task(_check_sanctions(), f"{DOMAIN}_sanctions")
     entry.async_on_unload(async_track_time_interval(hass, _check_sanctions, LIST_TICK))
@@ -496,14 +569,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Never blocks setup: a failure leaves the map without photos.
     try:
         await _photos.shared(hass)
-    except Exception:                              # noqa: BLE001
+    except Exception:  # noqa: BLE001
         _LOGGER.warning("Vessel photos unavailable this run", exc_info=True)
     # Vessel tracks (backlog 348, tracks.py): one book per instance, its address and the action. Never blocks
     # setup: a failure leaves the map without tracks.
     try:
         feed.tracks = await _tracks.shared(hass)
         _register_track_action(hass)
-    except Exception:                              # noqa: BLE001
+    except Exception:  # noqa: BLE001
         _LOGGER.warning("Vessel tracks unavailable this run", exc_info=True)
     await feed.start()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = feed
@@ -522,8 +595,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload one area. The map card is NOT withdrawn here: every restart
     and reload unloads, and that is not an uninstall (card SSOT 67.6);
     async_remove_entry does it."""
-    unloaded = await hass.config_entries.async_unload_platforms(
-        entry, PLATFORMS)
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     feed = hass.data[DOMAIN].pop(entry.entry_id, None)
     if feed is not None:
         await feed.stop()
@@ -532,8 +604,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """An area was deleted. The domain's LAST one withdraws the map card."""
-    if not [e for e in hass.config_entries.async_entries(DOMAIN)
-            if e.entry_id != entry.entry_id]:
+    if not [
+        e
+        for e in hass.config_entries.async_entries(DOMAIN)
+        if e.entry_id != entry.entry_id
+    ]:
         await async_withdraw_map_card(hass, DOMAIN)
 
 
@@ -554,7 +629,7 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     `openwaters:<lat>:<lon>`, unless another entry already holds that id (then it keeps the old one, which still
     blocks a duplicate of itself). No token is made here: the first setup makes it (ow_token.async_token)."""
     if entry.version > 2:
-        return False                       # a downgrade: refuse rather than guess
+        return False  # a downgrade: refuse rather than guess
     if entry.version == 2:
         return True
     data = dict(entry.data)
@@ -566,10 +641,19 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         data[CONF_SOURCE] = SOURCE_OPENWATERS
         prefix = f"{SOURCE_AISSTREAM}:"
         if unique_id and unique_id.startswith(prefix):
-            moved = f"{SOURCE_OPENWATERS}:{unique_id[len(prefix):]}"
-            if not any(e.unique_id == moved for e in hass.config_entries.async_entries(DOMAIN)
-                       if e.entry_id != entry.entry_id):
+            moved = f"{SOURCE_OPENWATERS}:{unique_id[len(prefix) :]}"
+            if not any(
+                e.unique_id == moved
+                for e in hass.config_entries.async_entries(DOMAIN)
+                if e.entry_id != entry.entry_id
+            ):
                 unique_id = moved
-    hass.config_entries.async_update_entry(entry, data=data, options=options, unique_id=unique_id, version=2)
-    _LOGGER.info("Live Track Ships: %s moved to version 2 (source %s)", entry.title, data.get(CONF_SOURCE))
+    hass.config_entries.async_update_entry(
+        entry, data=data, options=options, unique_id=unique_id, version=2
+    )
+    _LOGGER.info(
+        "Live Track Ships: %s moved to version 2 (source %s)",
+        entry.title,
+        data.get(CONF_SOURCE),
+    )
     return True

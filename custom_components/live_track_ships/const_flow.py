@@ -50,6 +50,7 @@ def kind_of(cfg) -> str:
     """An entry's kind; one that stores none is an area (every entry before 343)."""
     return cfg.get(CONF_KIND) or KIND_AREA
 
+
 # ⚠ NO ICON OPTIONS (Lee, 2026-09-25). card_rotation and silhouette_only were
 # per-entry options, both default OFF, so an entry created without them drew
 # every vessel pre-rotated on a dark disc. Deleted: every entry draws the same
@@ -101,11 +102,13 @@ ATTRIBUTION = {
     SOURCE_DIGITRAFFIC: (
         "Source: Fintraffic / digitraffic.fi "
         "(https://www.digitraffic.fi/en/marine-traffic/), license CC 4.0 BY "
-        "(https://creativecommons.org/licenses/by/4.0/). " + _CHANGED),
+        "(https://creativecommons.org/licenses/by/4.0/). " + _CHANGED
+    ),
     SOURCE_BARENTSWATCH: (
         "Contains data under the Norwegian licence for Open Government data "
         "(NLOD) (https://data.norge.no/nlod/en/2.0) distributed by BarentsWatch "
-        "(https://www.barentswatch.no). " + _CHANGED),
+        "(https://www.barentswatch.no). " + _CHANGED
+    ),
     # Nobody else's data: what the user's own receiver heard.
     SOURCE_LOCAL: "Data: your own AIS receiver",
 }
@@ -120,10 +123,9 @@ def attribution_for(source) -> str | None:
 
 SOURCES = {
     SOURCE_OPENWATERS: "Open Waters AIS — worldwide, no account",
-    SOURCE_DIGITRAFFIC: "Fintraffic Digitraffic — Finnish and Baltic waters, "
-                        "no key",
+    SOURCE_DIGITRAFFIC: "Fintraffic Digitraffic — Finnish and Baltic waters, no key",
     SOURCE_BARENTSWATCH: "BarentsWatch AIS Live — Norwegian waters, "
-                         "free client registration required",
+    "free client registration required",
     SOURCE_LOCAL: "Your own AIS receiver — NMEA over UDP, no account",
 }
 

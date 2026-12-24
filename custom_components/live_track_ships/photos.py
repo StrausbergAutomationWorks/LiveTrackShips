@@ -39,6 +39,10 @@ async def shared(hass):
     running for the rest of the run. Shared with every other consumer on the same library."""
     from homeassistant.helpers.aiohttp_client import async_get_clientsession  # noqa: PLC0415
 
-    return await _lib.shared(hass.data, hass.config.path(".storage"), hass.async_add_executor_job,
-                             lambda coro: hass.async_create_background_task(coro, "saw_vessel_photo_book"),
-                             async_get_clientsession(hass))
+    return await _lib.shared(
+        hass.data,
+        hass.config.path(".storage"),
+        hass.async_add_executor_job,
+        lambda coro: hass.async_create_background_task(coro, "saw_vessel_photo_book"),
+        async_get_clientsession(hass),
+    )

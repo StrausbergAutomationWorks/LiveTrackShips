@@ -49,8 +49,8 @@ _LOGGER = logging.getLogger(__name__)
 # the same entity. It only ghosts if it leaves the radius entirely without
 # being heard once. Weigh that against deleting a vessel still tied to a dock -
 # "absence of a message is not absence of the thing", B1.
-DEFAULT_STALE_AFTER_S = 1800            # moving, or status unknown
-DEFAULT_BERTHED_STALE_AFTER_S = 21600   # 6 h, for a vessel that DECLARED it
+DEFAULT_STALE_AFTER_S = 1800  # moving, or status unknown
+DEFAULT_BERTHED_STALE_AFTER_S = 21600  # 6 h, for a vessel that DECLARED it
 
 # ITU-R M.1371 navigational status. ⚠ 15 is the UNDEFINED SENTINEL and is
 # already mapped to None upstream - it must NEVER be read as "not moored".
@@ -81,9 +81,15 @@ OUTSIDE_CAP = 50000
 class VesselStore:
     """Tracks per MMSI, pruned by a retention window."""
 
-    def __init__(self, centre_lat, centre_lon, radius_km,
-                 max_vessels, stale_after_s=DEFAULT_STALE_AFTER_S,
-                 berthed_stale_after_s=DEFAULT_BERTHED_STALE_AFTER_S):
+    def __init__(
+        self,
+        centre_lat,
+        centre_lon,
+        radius_km,
+        max_vessels,
+        stale_after_s=DEFAULT_STALE_AFTER_S,
+        berthed_stale_after_s=DEFAULT_BERTHED_STALE_AFTER_S,
+    ):
         self._lat = centre_lat
         self._lon = centre_lon
         self._radius = radius_km
@@ -117,13 +123,11 @@ class VesselStore:
         if obs.nav_status in BERTHED_STATUSES:
             return True
         if obs.nav_status is not None:
-            return False          # it declared something else; believe it
-        return (obs.speed_kmh is not None
-                and obs.speed_kmh < STATIONARY_KMH)
+            return False  # it declared something else; believe it
+        return obs.speed_kmh is not None and obs.speed_kmh < STATIONARY_KMH
 
     def _window_for(self, obs) -> int:
-        return (self._berthed_stale_after if self.is_berthed(obs)
-                else self._stale_after)
+        return self._berthed_stale_after if self.is_berthed(obs) else self._stale_after
 
     # -- ingest ------------------------------------------------------------
     def add(self, obs: Observation) -> bool:
@@ -137,8 +141,9 @@ class VesselStore:
         """
         if obs.latitude is None or obs.longitude is None:
             return False
-        if not within_radius(self._lat, self._lon, self._radius,
-                             obs.latitude, obs.longitude):
+        if not within_radius(
+            self._lat, self._lon, self._radius, obs.latitude, obs.longitude
+        ):
             self._heard_outside(obs)
             return self._left(obs)
         track = self._tracks.get(obs.identity)
@@ -157,9 +162,12 @@ class VesselStore:
             # deep inside, most at anchor). Only a vessel heard OUTSIDE (in
             # the listening ring) shortly before is taken as having come in.
             out_at = self._outside.get(obs.identity)
-            if (out_at is not None
-                    and 0 <= (obs.observed_at - out_at).total_seconds()
-                    <= ARRIVAL_EVIDENCE_S):
+            if (
+                out_at is not None
+                and 0
+                <= (obs.observed_at - out_at).total_seconds()
+                <= ARRIVAL_EVIDENCE_S
+            ):
                 self._arrivals.add(obs.identity)
         return track.add(obs)
 
@@ -168,7 +176,7 @@ class VesselStore:
         was = self._outside.get(obs.identity)
         if was is None or obs.observed_at > was:
             if was is None and len(self._outside) >= OUTSIDE_CAP:
-                self._outside.clear()          # pruned long before, normally
+                self._outside.clear()  # pruned long before, normally
             self._outside[obs.identity] = obs.observed_at
 
     def take_arrivals(self) -> set:
@@ -194,7 +202,7 @@ class VesselStore:
         return True
 
     def _record_gone(self, identity, reason, last, outside) -> None:
-        if len(self._gone) >= GONE_CAP:      # nobody draining: never grow
+        if len(self._gone) >= GONE_CAP:  # nobody draining: never grow
             self._gone.clear()
         self._gone[identity] = (reason, last, outside)
 
@@ -209,8 +217,11 @@ class VesselStore:
         """EVERY vessel inside the circle, by its newest fix: no cap, no
         playback delay. What the area's events are counted on, so the cap and
         the instance quota can never make a vessel 'enter' or 'leave'."""
-        return {k: t.current for k, t in self._tracks.items()
-                if t.current is not None and t.current.latitude is not None}
+        return {
+            k: t.current
+            for k, t in self._tracks.items()
+            if t.current is not None and t.current.latitude is not None
+        }
 
     # -- eviction ----------------------------------------------------------
     def prune(self, now: _dt.datetime | None = None) -> int:
@@ -230,11 +241,15 @@ class VesselStore:
             del self._tracks[k]
         # A departure older than the longest window cannot be relayed back.
         horizon = max(self._stale_after, self._berthed_stale_after)
-        for k in [k for k, at in self._left_at.items()
-                  if (now - at).total_seconds() > horizon]:
+        for k in [
+            k for k, at in self._left_at.items() if (now - at).total_seconds() > horizon
+        ]:
             del self._left_at[k]
-        for k in [k for k, at in self._outside.items()
-                  if (now - at).total_seconds() > ARRIVAL_EVIDENCE_S]:
+        for k in [
+            k
+            for k, at in self._outside.items()
+            if (now - at).total_seconds() > ARRIVAL_EVIDENCE_S
+        ]:
             del self._outside[k]
         return len(dead)
 
@@ -258,8 +273,14 @@ class VesselStore:
                 continue
             rows.append((obs.identity, obs.latitude, obs.longitude, obs))
         total = len(rows)
-        picked = nearest(self._lat, self._lon, rows, self._max,
-                         held=self._held, hold_km=self._hold_km)
+        picked = nearest(
+            self._lat,
+            self._lon,
+            rows,
+            self._max,
+            held=self._held,
+            hold_km=self._hold_km,
+        )
         self._held = frozenset(k for _d, k, _la, _lo, _p in picked)
         self.truncated_from = total if total > self._max else None
         return [payload for _d, _k, _la, _lo, payload in picked]

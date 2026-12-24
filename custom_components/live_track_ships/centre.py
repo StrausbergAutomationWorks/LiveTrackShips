@@ -31,8 +31,9 @@ from .const_flow import CONF_LATITUDE, CONF_LOCATION, CONF_LONGITUDE
 ERROR_INVALID_LOCATION = "invalid_location"
 
 
-def to_form(cfg: dict[str, Any], home_latitude: float,
-            home_longitude: float) -> dict[str, float]:
+def to_form(
+    cfg: dict[str, Any], home_latitude: float, home_longitude: float
+) -> dict[str, float]:
     """The marker's starting point: the given centre, else HA's home."""
     return {
         "latitude": float(cfg.get(CONF_LATITUDE, home_latitude)),

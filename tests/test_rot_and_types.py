@@ -8,6 +8,7 @@ The ROT sentinel list lived in four places in three different states and
 published +127 as "degrees per second"; the type table did not exist and type 0
 was being counted as a real type. Edges, not the happy path, are the point.
 """
+
 import importlib.util
 import sys
 import pathlib
@@ -21,7 +22,11 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 # has it). So every other test file in this repo currently fails at the import
 # line before running a single check. Both modules under test import nothing
 # but the standard library, so they load standalone.
-_PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "live_track_ships"
+_PKG = (
+    pathlib.Path(__file__).resolve().parents[1]
+    / "custom_components"
+    / "live_track_ships"
+)
 
 
 def _load(name, path):
@@ -45,8 +50,10 @@ def check(label, got, want):
     global passed, failed
     ok = got == want
     passed, failed = passed + ok, failed + (not ok)
-    print(f"  {'ok  ' if ok else 'FAIL'} {label}"
-          + ("" if ok else f"\n         got {got!r}\n         want {want!r}"))
+    print(
+        f"  {'ok  ' if ok else 'FAIL'} {label}"
+        + ("" if ok else f"\n         got {got!r}\n         want {want!r}")
+    )
 
 
 print("=== rate of turn: the three sentinels, SYMMETRICALLY ===")
@@ -97,16 +104,29 @@ check("100 out of range -> None", label_for(100), None)
 check("-1 out of range -> None", label_for(-1), None)
 
 print("\n=== ITU type: the standalone codes 30-59 ===")
-for code, want in ((30, "Fishing"), (31, "Towing"), (36, "Sailing"),
-                   (37, "Pleasure craft"), (50, "Pilot vessel"),
-                   (51, "Search and rescue"), (52, "Tug"),
-                   (55, "Law enforcement")):
+for code, want in (
+    (30, "Fishing"),
+    (31, "Towing"),
+    (36, "Sailing"),
+    (37, "Pleasure craft"),
+    (50, "Pilot vessel"),
+    (51, "Search and rescue"),
+    (52, "Tug"),
+    (55, "Law enforcement"),
+):
     check(f"{code} -> {want}", label_for(code), want)
 
 print("\n=== ITU type: the decade rule, unit digit NOT decoded ===")
-for code, want in ((20, "Wing in ground effect"), (49, "High speed craft"),
-                   (60, "Passenger"), (69, "Passenger"), (70, "Cargo"),
-                   (74, "Cargo"), (80, "Tanker"), (99, "Other")):
+for code, want in (
+    (20, "Wing in ground effect"),
+    (49, "High speed craft"),
+    (60, "Passenger"),
+    (69, "Passenger"),
+    (70, "Cargo"),
+    (74, "Cargo"),
+    (80, "Tanker"),
+    (99, "Other"),
+):
     check(f"{code} -> {want}", label_for(code), want)
 check("a string code still resolves", label_for("70"), "Cargo")
 
@@ -114,8 +134,9 @@ print("\n=== every type MEASURED on real traffic resolves ===")
 # The ten real types seen over five days, 291 vessels. If any of these come
 # back None the table has a hole where the traffic actually is.
 measured = [60, 36, 37, 70, 99, 69, 31, 52, 50, 51]
-check("all ten measured types labelled",
-      [c for c in measured if label_for(c) is None], [])
+check(
+    "all ten measured types labelled", [c for c in measured if label_for(c) is None], []
+)
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

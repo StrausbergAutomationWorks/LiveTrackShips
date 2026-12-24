@@ -49,7 +49,7 @@ SANCTIONED = "sanctioned"
 LISTED_UA = "listed_by_ukraine"
 UA_DATASET = "ua_war_sanctions"
 
-REFRESH_S = 7 * 24 * 3600       # weekly (decided 2026-12-07)
+REFRESH_S = 7 * 24 * 3600  # weekly (decided 2026-12-07)
 RETRY_S = 6 * 3600
 TIMEOUT_S = 120
 MAX_BYTES = 64 * 1024 * 1024
@@ -75,7 +75,11 @@ def valid_imo(value) -> str | None:
         s = s[3:].strip()
     if not re.fullmatch(r"\d{7}", s) or s == "0000000":
         return None
-    return s if sum(int(d) * w for d, w in zip(s[:6], (7, 6, 5, 4, 3, 2))) % 10 == int(s[6]) else None
+    return (
+        s
+        if sum(int(d) * w for d, w in zip(s[:6], (7, 6, 5, 4, 3, 2))) % 10 == int(s[6])
+        else None
+    )
 
 
 def norm_mmsi(value) -> str | None:
@@ -103,12 +107,16 @@ def parse(text: str) -> tuple[dict[str, Vessel], dict[str, str]]:
     reader = csv.DictReader(io.StringIO(text))
     need = {"type", "caption", "imo", "risk", "mmsi", "url", "datasets"}
     if not reader.fieldnames or not need <= set(reader.fieldnames):
-        raise ValueError("not OpenSanctions' maritime.csv (columns %r)" % (reader.fieldnames,))
+        raise ValueError(
+            "not OpenSanctions' maritime.csv (columns %r)" % (reader.fieldnames,)
+        )
     groups: dict[str, dict] = {}
     for row in reader:
         if (row.get("type") or "").upper() != "VESSEL":
             continue
-        imos = [m for m in (valid_imo(x) for x in _IMO7.findall(row.get("imo") or "")) if m]
+        imos = [
+            m for m in (valid_imo(x) for x in _IMO7.findall(row.get("imo") or "")) if m
+        ]
         if not imos:
             continue
         g = groups.setdefault(imos[0], {"san": [], "ua": [], "mmsi": set()})
@@ -126,15 +134,34 @@ def parse(text: str) -> tuple[dict[str, Vessel], dict[str, str]]:
             holders.setdefault(m, set()).add(imo)
     vessels: dict[str, Vessel] = {}
     for imo, g in groups.items():
-        rows, status = (g["san"], SANCTIONED) if g["san"] else (g["ua"], LISTED_UA) if g["ua"] else ((), None)
+        rows, status = (
+            (g["san"], SANCTIONED)
+            if g["san"]
+            else (g["ua"], LISTED_UA)
+            if g["ua"]
+            else ((), None)
+        )
         if status is None:
             continue
         first = rows[0][0]
-        sources = sorted({d for _, ds in rows for d in ds}) if status == SANCTIONED else [UA_DATASET]
+        sources = (
+            sorted({d for _, ds in rows for d in ds})
+            if status == SANCTIONED
+            else [UA_DATASET]
+        )
         url = first.get("url") or ""
-        vessels[imo] = Vessel(imo, status, (first.get("caption") or "").strip() or None,
-                              url if url.startswith("https://www.opensanctions.org/") else None, tuple(sources))
-    mmsis = {m: next(iter(i)) for m, i in holders.items() if len(i) == 1 and next(iter(i)) in vessels}
+        vessels[imo] = Vessel(
+            imo,
+            status,
+            (first.get("caption") or "").strip() or None,
+            url if url.startswith("https://www.opensanctions.org/") else None,
+            tuple(sources),
+        )
+    mmsis = {
+        m: next(iter(i))
+        for m, i in holders.items()
+        if len(i) == 1 and next(iter(i)) in vessels
+    }
     return vessels, mmsis
 
 
@@ -143,7 +170,9 @@ def parse_bytes(raw: bytes) -> tuple[dict[str, Vessel], dict[str, str]]:
     return parse(raw.decode("utf-8-sig"))
 
 
-def _write_db(path: str, vessels: dict[str, Vessel], mmsis: dict[str, str], meta: dict) -> None:
+def _write_db(
+    path: str, vessels: dict[str, Vessel], mmsis: dict[str, str], meta: dict
+) -> None:
     """SYNC. Built beside the cache and swapped in, so a reader never sees half a file."""
     tmp = path + ".new"
     if os.path.exists(tmp):
@@ -151,12 +180,21 @@ def _write_db(path: str, vessels: dict[str, Vessel], mmsis: dict[str, str], meta
     con = sqlite3.connect(tmp)
     try:
         con.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
-        con.execute("CREATE TABLE vessel (imo TEXT PRIMARY KEY, status TEXT NOT NULL, name TEXT, url TEXT, "
-                    "sources TEXT)")
+        con.execute(
+            "CREATE TABLE vessel (imo TEXT PRIMARY KEY, status TEXT NOT NULL, name TEXT, url TEXT, "
+            "sources TEXT)"
+        )
         con.execute("CREATE TABLE mmsi (mmsi TEXT PRIMARY KEY, imo TEXT NOT NULL)")
-        con.executemany("INSERT INTO meta VALUES (?, ?)", [(k, str(v)) for k, v in meta.items()])
-        con.executemany("INSERT INTO vessel VALUES (?, ?, ?, ?, ?)",
-                        [(v.imo, v.status, v.name, v.url, ";".join(v.sources)) for v in vessels.values()])
+        con.executemany(
+            "INSERT INTO meta VALUES (?, ?)", [(k, str(v)) for k, v in meta.items()]
+        )
+        con.executemany(
+            "INSERT INTO vessel VALUES (?, ?, ?, ?, ?)",
+            [
+                (v.imo, v.status, v.name, v.url, ";".join(v.sources))
+                for v in vessels.values()
+            ],
+        )
         con.executemany("INSERT INTO mmsi VALUES (?, ?)", list(mmsis.items()))
         con.commit()
     finally:
@@ -168,7 +206,10 @@ def _set_meta(path: str, items: dict) -> None:
     """SYNC: a cached file's meta only (a check that found the same version)."""
     con = sqlite3.connect(path)
     try:
-        con.executemany("INSERT OR REPLACE INTO meta VALUES (?, ?)", [(k, str(v)) for k, v in items.items()])
+        con.executemany(
+            "INSERT OR REPLACE INTO meta VALUES (?, ?)",
+            [(k, str(v)) for k, v in items.items()],
+        )
         con.commit()
     finally:
         con.close()
@@ -184,8 +225,12 @@ def _read_db(path: str) -> tuple[dict[str, Vessel], dict[str, str], dict] | None
             meta = dict(con.execute("SELECT key, value FROM meta"))
             if meta.get("schema") != SCHEMA:
                 return None
-            vessels = {r[0]: Vessel(r[0], r[1], r[2], r[3], tuple(_split(r[4])))
-                       for r in con.execute("SELECT imo, status, name, url, sources FROM vessel")}
+            vessels = {
+                r[0]: Vessel(r[0], r[1], r[2], r[3], tuple(_split(r[4])))
+                for r in con.execute(
+                    "SELECT imo, status, name, url, sources FROM vessel"
+                )
+            }
             mmsis = dict(con.execute("SELECT mmsi, imo FROM mmsi"))
         finally:
             con.close()
@@ -226,8 +271,8 @@ class SanctionsList:
         self.vessels: dict[str, Vessel] = {}
         self.mmsis: dict[str, str] = {}
         self.version: str | None = None
-        self.checked_at: float | None = None      # last good check (persisted)
-        self.failed_at: float | None = None       # last failure (this run only)
+        self.checked_at: float | None = None  # last good check (persisted)
+        self.failed_at: float | None = None  # last failure (this run only)
         self.last_result = "not checked"
 
     def lookup(self, imo, mmsi) -> Vessel | None:
@@ -241,8 +286,12 @@ class SanctionsList:
     @property
     def summary(self) -> str:
         n = sum(1 for v in self.vessels.values() if v.status == SANCTIONED)
-        line = ("%d sanctioned, %d listed by Ukraine, version %s" % (n, len(self.vessels) - n, self.version)
-                if self.vessels else "no list")
+        line = (
+            "%d sanctioned, %d listed by Ukraine, version %s"
+            % (n, len(self.vessels) - n, self.version)
+            if self.vessels
+            else "no list"
+        )
         return line if self.failed_at is None else line + " (%s)" % self.last_result
 
     def load_cache(self) -> bool:
@@ -265,7 +314,7 @@ class SanctionsList:
         return self.checked_at is None or now - self.checked_at >= REFRESH_S
 
     async def refresh(self, session, run_sync=None, force: bool = False) -> str:
-        """"fresh", "unchanged", "updated" or "failed: <why>". Never raises for a network or file fault."""
+        """ "fresh", "unchanged", "updated" or "failed: <why>". Never raises for a network or file fault."""
         run_sync = run_sync or _default_run_sync
         async with self._lock:
             if not force and not self.due():
@@ -289,6 +338,7 @@ class SanctionsList:
 
     async def _check(self, session, run_sync) -> str:
         import json  # noqa: PLC0415
+
         try:
             index = json.loads(await _get(session, INDEX_URL))
         except ValueError as err:
@@ -301,8 +351,14 @@ class SanctionsList:
             await run_sync(_set_meta, self.cache_path, {"checked_at": now})
             self.checked_at = now
             return "unchanged"
-        url = next((r.get("url") for r in index.get("resources") or []
-                    if isinstance(r, dict) and r.get("name") == CSV_NAME and r.get("url")), CSV_FALLBACK)
+        url = next(
+            (
+                r.get("url")
+                for r in index.get("resources") or []
+                if isinstance(r, dict) and r.get("name") == CSV_NAME and r.get("url")
+            ),
+            CSV_FALLBACK,
+        )
         raw = await _get(session, url)
         try:
             vessels, mmsis = await run_sync(parse_bytes, raw)
@@ -310,9 +366,19 @@ class SanctionsList:
             raise _Fault("bad file: %s" % err) from err
         if not vessels:
             raise _Fault("no sanctioned vessels in the file")
-        await run_sync(_write_db, self.cache_path, vessels, mmsis,
-                       {"schema": SCHEMA, "version": version, "checked_at": now, "source": url})
-        self.vessels, self.mmsis, self.version, self.checked_at = vessels, mmsis, version, now
+        await run_sync(
+            _write_db,
+            self.cache_path,
+            vessels,
+            mmsis,
+            {"schema": SCHEMA, "version": version, "checked_at": now, "source": url},
+        )
+        self.vessels, self.mmsis, self.version, self.checked_at = (
+            vessels,
+            mmsis,
+            version,
+            now,
+        )
         return "updated"
 
 
@@ -325,6 +391,7 @@ def shared_list(store: dict, cache_path: str) -> SanctionsList:
 
 
 # --- what a marked vessel publishes -------------------------------------------------------------------------------
+
 
 def attributes(v: Vessel) -> dict:
     """The entity's sanctions fields; the hover's `operator_short` (D4b rules 12 and 14). Unknown values omitted."""

@@ -147,22 +147,55 @@ GROUPS = {
     "base_station": ("Base stations", 12),
     "sar_aircraft": ("SAR aircraft", 13),
 }
-_KIND_GROUP = {"net_buoy": "fishing_gear", "aton": "aton",
-               "base_station": "base_station", "sar_aircraft": "sar_aircraft"}
+_KIND_GROUP = {
+    "net_buoy": "fishing_gear",
+    "aton": "aton",
+    "base_station": "base_station",
+    "sar_aircraft": "sar_aircraft",
+}
 _CODE_GROUP = {
     # fishing
-    30: "fishing", 38: "fishing", 12: "fishing", 13: "fishing",
+    30: "fishing",
+    38: "fishing",
+    12: "fishing",
+    13: "fishing",
     # pleasure
-    36: "pleasure", 37: "pleasure",
+    36: "pleasure",
+    37: "pleasure",
     # tugs, pilots, port and offshore service: working craft
-    31: "service", 32: "service", 33: "service", 34: "service", 50: "service",
-    52: "service", 53: "service", 54: "service", 5: "service", 6: "service",
-    7: "service", 14: "service", 17: "service", 18: "service", 19: "service",
+    31: "service",
+    32: "service",
+    33: "service",
+    34: "service",
+    50: "service",
+    52: "service",
+    53: "service",
+    54: "service",
+    5: "service",
+    6: "service",
+    7: "service",
+    14: "service",
+    17: "service",
+    18: "service",
+    19: "service",
     # government, search and rescue, law enforcement
-    3: "government", 4: "government", 35: "government", 39: "government",
-    51: "government", 55: "government", 58: "government", 59: "government",
+    3: "government",
+    4: "government",
+    35: "government",
+    39: "government",
+    51: "government",
+    55: "government",
+    58: "government",
+    59: "government",
 }
-_DECADE_GROUP = {6: "passenger", 7: "cargo", 8: "tanker", 2: "other", 4: "other", 9: "other"}
+_DECADE_GROUP = {
+    6: "passenger",
+    7: "cargo",
+    8: "tanker",
+    2: "other",
+    4: "other",
+    9: "other",
+}
 
 
 def group_for(kind, code):

@@ -1,20 +1,31 @@
 """Entry and exit events (backlog 342), with the real VesselStore.
 Runs inside the HA container (the package imports homeassistant):
 python lts_boxtest_clone.py test_events.py"""
+
 import datetime as dt
 import sys
 import pathlib
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "custom_components"))
+sys.path.insert(
+    0, str(pathlib.Path(__file__).resolve().parents[1] / "custom_components")
+)
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-from live_track_ships.events import (                       # noqa: E402
-    AreaEvents, EVENT_ENTRY, EVENT_EXIT, EXIT_GRACE_S, bearing_deg)
-from live_track_ships.geo import (                          # noqa: E402
-    RadiusError, bounding_boxes, listen_margin_km)
-from live_track_ships.store import VesselStore              # noqa: E402
-from live_track_ships.sources.base import Observation       # noqa: E402
-from live_track_ships.ship_types import label_for           # noqa: E402
+from live_track_ships.events import (  # noqa: E402
+    AreaEvents,
+    EVENT_ENTRY,
+    EVENT_EXIT,
+    EXIT_GRACE_S,
+    bearing_deg,
+)
+from live_track_ships.geo import (  # noqa: E402
+    RadiusError,
+    bounding_boxes,
+    listen_margin_km,
+)
+from live_track_ships.store import VesselStore  # noqa: E402
+from live_track_ships.sources.base import Observation  # noqa: E402
+from live_track_ships.ship_types import label_for  # noqa: E402
 
 passed = failed = 0
 T0 = dt.datetime(2026, 11, 15, 22, 0, 0, tzinfo=dt.timezone.utc)
@@ -25,14 +36,21 @@ def check(label, got, want=True):
     global passed, failed
     ok = got == want
     passed, failed = passed + ok, failed + (not ok)
-    print(f"  {'ok  ' if ok else 'FAIL'} {label}"
-          + ("" if ok else f"\n         got {got!r}\n         want {want!r}"))
+    print(
+        f"  {'ok  ' if ok else 'FAIL'} {label}"
+        + ("" if ok else f"\n         got {got!r}\n         want {want!r}")
+    )
 
 
 def obs(ident, dlat, secs=0, **kw):
-    return Observation(identity=ident, source="live_track_ships",
-                       observed_at=T0 + dt.timedelta(seconds=secs),
-                       latitude=LAT + dlat, longitude=LON, **kw)
+    return Observation(
+        identity=ident,
+        source="live_track_ships",
+        observed_at=T0 + dt.timedelta(seconds=secs),
+        latitude=LAT + dlat,
+        longitude=LON,
+        **kw,
+    )
 
 
 class Clock:
@@ -57,6 +75,7 @@ class Timers:
                 self.cancelled = True
                 if self in t.live:
                     t.live.remove(self)
+
         h = H()
         h.delay, h.cb = delay, cb
         self.live.append(h)
@@ -67,9 +86,17 @@ def make(radius=50, cap=1000, drawn=None):
     store = VesselStore(LAT, LON, radius, cap)
     fired = []
     clock, timers = Clock(), Timers()
-    ev = AreaEvents(store, "entry1", "Ships near 41.900, -87.940", LAT, LON,
-                    fire=lambda t, d: fired.append((t, d)),
-                    call_later=timers, clock=clock, drawn=drawn)
+    ev = AreaEvents(
+        store,
+        "entry1",
+        "Ships near 41.900, -87.940",
+        LAT,
+        LON,
+        fire=lambda t, d: fired.append((t, d)),
+        call_later=timers,
+        clock=clock,
+        drawn=drawn,
+    )
     return store, ev, fired, clock, timers
 
 
@@ -107,8 +134,19 @@ store.add(obs("367000002", RING, 10, name=" FINNBREEZE  ", ship_type=70))
 ev.run()
 check("the ring alone is no entry", fired, [])
 check("and not in the store", "367000002" in store.present(), False)
-store.add(obs("367000002", IN, 40, name=" FINNBREEZE  ", ship_type=70,
-              length_m=217.0, speed_kmh=30.0, course_deg=180.0, imo=9543756))
+store.add(
+    obs(
+        "367000002",
+        IN,
+        40,
+        name=" FINNBREEZE  ",
+        ship_type=70,
+        length_m=217.0,
+        speed_kmh=30.0,
+        course_deg=180.0,
+        imo=9543756,
+    )
+)
 ev.run()
 check("one event", len(fired), 1)
 t, d = fired[-1]
@@ -136,21 +174,28 @@ store.add(obs("367000009", IN, 1860))
 ev.run()
 check("no entry", len(fired), 1)
 
-print("\n=== heard OUTSIDE again: it leaves the store at once, exits after the grace ===")
-check("an older fix outside does nothing",
-      store.add(obs("367000002", RING, 45)), False)
+print(
+    "\n=== heard OUTSIDE again: it leaves the store at once, exits after the grace ==="
+)
+check("an older fix outside does nothing", store.add(obs("367000002", RING, 45)), False)
 check("still in the store", "367000002" in store.present())
-check("a newer fix outside removes it",
-      store.add(obs("367000002", RING, 60, speed_kmh=28.0, course_deg=0.0)), True)
+check(
+    "a newer fix outside removes it",
+    store.add(obs("367000002", RING, 60, speed_kmh=28.0, course_deg=0.0)),
+    True,
+)
 check("gone from the store", "367000002" in store.present(), False)
 ev.run()
 check("no exit yet: the grace", len(fired), 1)
 check("a timer waits for the grace", len(timers.live), 1)
 check("timer delay covers the grace", timers.live[0].delay >= EXIT_GRACE_S)
-check("a late relay from inside cannot revive it",
-      store.add(obs("367000002", IN, 55)), False)
+check(
+    "a late relay from inside cannot revive it",
+    store.add(obs("367000002", IN, 55)),
+    False,
+)
 clock.t += EXIT_GRACE_S + 1
-timers.live.pop(0).cb()       # the loop drops a handle once it has run
+timers.live.pop(0).cb()  # the loop drops a handle once it has run
 check("now the exit", fired[-1][0], EVENT_EXIT)
 t, d = fired[-1]
 check("event name", EVENT_EXIT, "live_track_ships_exit")
@@ -167,8 +212,11 @@ ev.run()
 clock.t += EXIT_GRACE_S + 1
 ev.run()
 check("one more event", len(fired), n + 1)
-check("the exit, reason left", (fired[-1][0], fired[-1][1]["reason"]),
-      (EVENT_EXIT, "left"))
+check(
+    "the exit, reason left",
+    (fired[-1][0], fired[-1][1]["reason"]),
+    (EVENT_EXIT, "left"),
+)
 check("its name", fired[-1][1]["name"], "ANCHORED ONE")
 
 print("\n=== back inside within the grace: nothing announced ===")
@@ -210,8 +258,11 @@ store3.add(obs("367000005", 0.1, 0))
 store3.add(obs("367000006", 0.2, 0))
 check("the cap shows one", len(store3.published()), 1)
 ev3.run()
-check("both entered", sorted(d["identity"] for _t, d in fired3),
-      ["367000005", "367000006"])
+check(
+    "both entered",
+    sorted(d["identity"] for _t, d in fired3),
+    ["367000005", "367000006"],
+)
 
 print("\n=== entity_id while drawn ===")
 store4, ev4, fired4, clock4, _t4 = make(drawn=lambda i: i == "367000007")

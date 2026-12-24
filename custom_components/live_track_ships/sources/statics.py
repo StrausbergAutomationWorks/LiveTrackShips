@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 _META = {
     "schema_version": SCHEMA_VERSION,
     "content": "AIS static data as broadcast by the vessels themselves, "
-               "learned from the air. Hull fields only; no voyage data.",
+    "learned from the air. Hull fields only; no voyage data.",
     "written_by": "Live Track Ships (StrausbergAutomationWorks)",
 }
 _UPSERT = f"""
@@ -98,11 +98,12 @@ def _connect(path: str) -> sqlite3.Connection:
     con = sqlite3.connect(path, timeout=30)
     try:
         con.executescript(_CREATE)
-        con.executemany("INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)",
-                        list(_META.items()))
+        con.executemany(
+            "INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)", list(_META.items())
+        )
         con.commit()
     except BaseException:
-        con.close()          # release the file, so an unreadable one can move
+        con.close()  # release the file, so an unreadable one can move
         raise
     return con
 
@@ -117,7 +118,8 @@ def load(path: str) -> list[tuple]:
         try:
             return con.execute(
                 f"SELECT mmsi, {', '.join(PERSISTED)}, first_seen, last_seen "
-                "FROM vessel_static").fetchall()
+                "FROM vessel_static"
+            ).fetchall()
         finally:
             con.close()
     except sqlite3.DatabaseError as exc:
@@ -126,8 +128,9 @@ def load(path: str) -> list[tuple]:
             os.replace(path, aside)
         except OSError:
             aside = None
-        _LOGGER.warning("Vessel statics unreadable (%s); moved to %s and "
-                        "starting empty", exc, aside)
+        _LOGGER.warning(
+            "Vessel statics unreadable (%s); moved to %s and starting empty", exc, aside
+        )
         return []
 
 
@@ -139,7 +142,8 @@ def save(path: str, rows: list[tuple], deleted: list[str]) -> None:
             if rows:
                 con.executemany(_UPSERT, rows)
             if deleted:
-                con.executemany("DELETE FROM vessel_static WHERE mmsi = ?",
-                                [(m,) for m in deleted])
+                con.executemany(
+                    "DELETE FROM vessel_static WHERE mmsi = ?", [(m,) for m in deleted]
+                )
     finally:
         con.close()

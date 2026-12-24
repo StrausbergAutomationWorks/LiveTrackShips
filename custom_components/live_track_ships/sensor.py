@@ -54,8 +54,9 @@ class StationSensor(SensorEntity):
     _attr_should_poll = True
     _attr_icon = "mdi:radio-tower"
     # Change with nearly every poll; kept out of the recorder.
-    _unrecorded_attributes = frozenset({"last_message", "farthest_mmsi",
-                                        "invalid_sentences", "dropped_datagrams"})
+    _unrecorded_attributes = frozenset(
+        {"last_message", "farthest_mmsi", "invalid_sentences", "dropped_datagrams"}
+    )
     _attr_native_unit_of_measurement = "messages/min"
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_has_entity_name = False
@@ -86,7 +87,9 @@ class StationSensor(SensorEntity):
             "vessels_heard": s["vessels_heard"],
             "farthest_km": s["farthest_km"],
             "farthest_mmsi": s["farthest_mmsi"],
-            "last_message": s["last_message"].isoformat() if s["last_message"] else None,
+            "last_message": s["last_message"].isoformat()
+            if s["last_message"]
+            else None,
             "invalid_sentences": src.decoder.counts["invalid"],
         }
         if src.stats.dropped:
@@ -129,9 +132,14 @@ class WatchedVesselsSensor(SensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         events = getattr(self._feed, "events", None)
-        rows = events.snapshot() if events is not None else [
-            {"mmsi": m, **({"label": l} if l else {}), "heard": False}
-            for m, l in self._feed.labels.items()]
+        rows = (
+            events.snapshot()
+            if events is not None
+            else [
+                {"mmsi": m, **({"label": l} if l else {}), "heard": False}
+                for m, l in self._feed.labels.items()
+            ]
+        )
         return {"listed": len(self._feed.labels), "vessels": rows}
 
 

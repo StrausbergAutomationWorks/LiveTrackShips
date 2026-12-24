@@ -47,7 +47,7 @@ from .base import KNOTS_TO_KMH, Observation
 _LOGGER = logging.getLogger(__name__)
 
 # The port itself is const_flow.DEFAULT_UDP_PORT (10110, the one OpenCPN and most guides use).
-FRAGMENT_TTL_S = 10.0             # parts of one message arrive together; older halves are dropped
+FRAGMENT_TTL_S = 10.0  # parts of one message arrive together; older halves are dropped
 RATE_WINDOW_S = 60.0
 HEARD_WINDOW_S = 600.0
 
@@ -61,12 +61,19 @@ SHIP_TYPE_UNAVAILABLE = 0
 SAR_SPEED_UNAVAILABLE = 1023
 MAX_PLAUSIBLE_LENGTH_M = 500.0
 
-POSITION_TYPES = {1: "PositionReport", 2: "PositionReport", 3: "PositionReport",
-                  18: "StandardClassBPositionReport",
-                  19: "ExtendedClassBPositionReport",
-                  27: "LongRangeAisBroadcastMessage"}
-OBJECT_TYPES = {21: "AidsToNavigationReport", 4: "BaseStationReport",
-                9: "StandardSearchAndRescueAircraftReport"}
+POSITION_TYPES = {
+    1: "PositionReport",
+    2: "PositionReport",
+    3: "PositionReport",
+    18: "StandardClassBPositionReport",
+    19: "ExtendedClassBPositionReport",
+    27: "LongRangeAisBroadcastMessage",
+}
+OBJECT_TYPES = {
+    21: "AidsToNavigationReport",
+    4: "BaseStationReport",
+    9: "StandardSearchAndRescueAircraftReport",
+}
 
 
 def _clean(value, unavailable):
@@ -117,12 +124,15 @@ class Decoder:
     statics into the shared StaticCache, and counts what it saw."""
 
     def __init__(self, statics, domain="live_track_ships", clock=time.monotonic):
-        from pyais import NMEAMessage     # imported here: the requirement installs on first load
+        from pyais import (
+            NMEAMessage,
+        )  # imported here: the requirement installs on first load
+
         self._nmea = NMEAMessage
         self._static = statics
         self.domain = domain
         self._clock = clock
-        self._parts: dict = {}            # (seq_id, channel, count) -> (first_seen, {frag_num: msg})
+        self._parts: dict = {}  # (seq_id, channel, count) -> (first_seen, {frag_num: msg})
         self.counts = collections.Counter()
 
     def feed(self, data: bytes, now=None) -> list:
@@ -141,15 +151,15 @@ class Decoder:
         mono = self._clock()
         try:
             msg = self._nmea(raw)
-        except Exception:                          # noqa: BLE001 - malformed is counted, never fatal
+        except Exception:  # noqa: BLE001 - malformed is counted, never fatal
             self.counts["invalid"] += 1
             return None
         if not getattr(msg, "is_valid", True):
-            self.counts["invalid"] += 1            # checksum failed
+            self.counts["invalid"] += 1  # checksum failed
             return None
         self.counts["sentences"] += 1
         if self._parts:
-            self._expire(mono)          # a half whose other half never came
+            self._expire(mono)  # a half whose other half never came
         if not msg.is_single:
             key = (msg.seq_id, msg.channel, msg.frag_cnt)
             first, parts = self._parts.get(key, (mono, {}))
@@ -162,21 +172,23 @@ class Decoder:
             del self._parts[key]
             try:
                 msg = self._nmea.assemble_from_iterable(
-                    [parts[i] for i in sorted(parts)])
-            except Exception:                      # noqa: BLE001
+                    [parts[i] for i in sorted(parts)]
+                )
+            except Exception:  # noqa: BLE001
                 self.counts["invalid"] += 1
                 return None
         try:
             d = msg.decode().asdict()
-        except Exception:                          # noqa: BLE001
+        except Exception:  # noqa: BLE001
             self.counts["undecodable"] += 1
             return None
         self.counts["messages"] += 1
         return self.message(d, now)
 
     def _expire(self, mono) -> None:
-        for key in [k for k, (first, _p) in self._parts.items()
-                    if mono - first > FRAGMENT_TTL_S]:
+        for key in [
+            k for k, (first, _p) in self._parts.items() if mono - first > FRAGMENT_TTL_S
+        ]:
             del self._parts[key]
             self.counts["fragments_dropped"] += 1
 
@@ -189,12 +201,14 @@ class Decoder:
         mmsi = f"{int(mmsi):09d}"
         now = now or _dt.datetime.now(_dt.timezone.utc)
         if mt == 5:
-            fields = {"name": _text(d.get("shipname")),
-                      "type": _clean(_int(d.get("ship_type")), SHIP_TYPE_UNAVAILABLE),
-                      "call_sign": _text(d.get("callsign")),
-                      "destination": _text(d.get("destination")),
-                      "imo": _int(d.get("imo")) or None,
-                      "draught_m": d.get("draught") or None}
+            fields = {
+                "name": _text(d.get("shipname")),
+                "type": _clean(_int(d.get("ship_type")), SHIP_TYPE_UNAVAILABLE),
+                "call_sign": _text(d.get("callsign")),
+                "destination": _text(d.get("destination")),
+                "imo": _int(d.get("imo")) or None,
+                "draught_m": d.get("draught") or None,
+            }
             fields.update(_dimensions(d))
             self._static.update(mmsi, fields)
             return None
@@ -230,25 +244,35 @@ class Decoder:
             fields.update(_dimensions(d))
             if name:
                 fields["name"] = name
-            self._static.update(mmsi, {k: v for k, v in fields.items() if v is not None})
+            self._static.update(
+                mmsi, {k: v for k, v in fields.items() if v is not None}
+            )
         rec = self._static.lookup(mmsi, name)
-        st = ({k: getattr(rec, k) for k in rec.__slots__} if rec is not None else {})
+        st = {k: getattr(rec, k) for k in rec.__slots__} if rec is not None else {}
         sog = _clean(d.get("speed"), SOG_UNAVAILABLE)
         return Observation(
-            identity=mmsi, source=self.domain, observed_at=now,
-            latitude=lat, longitude=lon,
+            identity=mmsi,
+            source=self.domain,
+            observed_at=now,
+            latitude=lat,
+            longitude=lon,
             course_deg=_clean(d.get("course"), COG_UNAVAILABLE),
             heading_deg=_clean(_int(d.get("heading")), HEADING_UNAVAILABLE),
             speed_kmh=None if sog is None else float(sog) * KNOTS_TO_KMH,
             rate_of_turn_dps=None,
             name=name or st.get("name"),
-            ship_type=st.get("type"), call_sign=st.get("call_sign"),
-            destination=st.get("destination"), imo=st.get("imo"),
-            length_m=st.get("length_m"), beam_m=st.get("beam_m"),
+            ship_type=st.get("type"),
+            call_sign=st.get("call_sign"),
+            destination=st.get("destination"),
+            imo=st.get("imo"),
+            length_m=st.get("length_m"),
+            beam_m=st.get("beam_m"),
             draught_m=st.get("draught_m"),
             nav_status=_clean(_int(d.get("status")), NAV_STATUS_UNDEFINED),
-            position_source="observed", max_extrapolation_s=None,
-            raw_message_type=POSITION_TYPES[mt])
+            position_source="observed",
+            max_extrapolation_s=None,
+            raw_message_type=POSITION_TYPES[mt],
+        )
 
     def _object(self, mt, d, mmsi, now):
         lat, lon = _position(d)
@@ -260,11 +284,18 @@ class Decoder:
             speed = None if s is None else float(s) * KNOTS_TO_KMH
             course = _clean(d.get("course"), COG_UNAVAILABLE)
         return Observation(
-            identity=mmsi, source=self.domain, observed_at=now,
-            latitude=lat, longitude=lon, speed_kmh=speed, course_deg=course,
+            identity=mmsi,
+            source=self.domain,
+            observed_at=now,
+            latitude=lat,
+            longitude=lon,
+            speed_kmh=speed,
+            course_deg=course,
             name=_text(d.get("name")) if mt == 21 else None,
-            position_source="observed", max_extrapolation_s=None,
-            raw_message_type=OBJECT_TYPES[mt])
+            position_source="observed",
+            max_extrapolation_s=None,
+            raw_message_type=OBJECT_TYPES[mt],
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -276,12 +307,13 @@ class StationStats:
 
     def __init__(self, centre_lat, centre_lon, clock=time.monotonic):
         from ..geo import distance_km
+
         self._distance = distance_km
         self._lat, self._lon = centre_lat, centre_lon
         self._clock = clock
-        self._arrivals = collections.deque()          # monotonic times of decoded messages
-        self._heard: dict[str, tuple] = {}            # mmsi -> (monotonic, distance_km)
-        self.last_message = None                      # UTC datetime
+        self._arrivals = collections.deque()  # monotonic times of decoded messages
+        self._heard: dict[str, tuple] = {}  # mmsi -> (monotonic, distance_km)
+        self.last_message = None  # UTC datetime
         self.datagrams = 0
         self.dropped = 0
 
@@ -295,14 +327,18 @@ class StationStats:
     def saw(self, obs):
         if obs.kind != "vessel":
             return
-        self._heard[obs.identity] = (self._clock(), self._distance(
-            self._lat, self._lon, obs.latitude, obs.longitude))
+        self._heard[obs.identity] = (
+            self._clock(),
+            self._distance(self._lat, self._lon, obs.latitude, obs.longitude),
+        )
 
     def _trim(self):
         t = self._clock()
         while self._arrivals and t - self._arrivals[0] > RATE_WINDOW_S:
             self._arrivals.popleft()
-        for m in [m for m, (seen, _d) in self._heard.items() if t - seen > HEARD_WINDOW_S]:
+        for m in [
+            m for m, (seen, _d) in self._heard.items() if t - seen > HEARD_WINDOW_S
+        ]:
             del self._heard[m]
 
     def snapshot(self) -> dict:
@@ -345,10 +381,11 @@ class NmeaUdpSource:
         self.host = host
         if statics is None:
             from saw_livetrack.ais import StaticCache
+
             statics = StaticCache()
         self.decoder = Decoder(statics, self.domain)
         self.stats = StationStats(centre_lat, centre_lon)
-        self.bind_error = None        # the last failure to open the port, for the sensor
+        self.bind_error = None  # the last failure to open the port, for the sensor
         self._transport = None
 
     async def _open(self, queue):
@@ -358,14 +395,20 @@ class NmeaUdpSource:
             try:
                 transport, _p = await loop.create_datagram_endpoint(
                     lambda: _Protocol(queue, self.stats),
-                    local_addr=(self.host, self.port))
+                    local_addr=(self.host, self.port),
+                )
             except OSError as exc:
                 # ⚠ Another program (or another entry) holds the port. Keep
                 # trying: the other one may let go. Logged once, not every try.
                 self.bind_error = str(exc)
                 if not warned:
-                    _LOGGER.error("Live Track Ships cannot listen on UDP port %s: %s; "
-                                  "retrying every %ds", self.port, exc, BIND_RETRY_S)
+                    _LOGGER.error(
+                        "Live Track Ships cannot listen on UDP port %s: %s; "
+                        "retrying every %ds",
+                        self.port,
+                        exc,
+                        BIND_RETRY_S,
+                    )
                     warned = True
                 await asyncio.sleep(BIND_RETRY_S)
                 continue

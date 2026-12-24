@@ -1,0 +1,12 @@
+# Formatting and checks for the Python code: `ruff format` and `ruff check`.
+# GitHub runs both on every push (.github/workflows/tests.yml).
+target-version = "py313"
+# One copy per Live Track integration, kept identical in all of them.
+extend-exclude = ["custom_components/live_track_ships/shared_map_card.py"]
+
+[lint]
+# Real mistakes only: undefined and unused names, syntax errors, likely bugs.
+select = ["B", "E7", "E9", "F"]
+
+[lint.per-file-ignores]
+"tests/*" = ["E731"] # short lambdas are fine as test helpers

@@ -24,8 +24,17 @@ import time
 from saw_livetrack import openwaters as _lib
 
 from .const_flow import (
-    CONF_LATITUDE, CONF_LONGITUDE, CONF_OW_MINTED, CONF_OW_SEED, CONF_OW_TOKEN, CONF_RADIUS_KM, CONF_SOURCE,
-    DOMAIN, KIND_AREA, SOURCE_OPENWATERS, kind_of,
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    CONF_OW_MINTED,
+    CONF_OW_SEED,
+    CONF_OW_TOKEN,
+    CONF_RADIUS_KM,
+    CONF_SOURCE,
+    DOMAIN,
+    KIND_AREA,
+    SOURCE_OPENWATERS,
+    kind_of,
 )
 from .geo import DEFAULT_RADIUS_KM, bounding_boxes, listen_margin_km
 
@@ -34,7 +43,7 @@ _LOGGER = logging.getLogger(__name__)
 LOCK_KEY = f"{DOMAIN}_ow_lock"
 FAILED_KEY = f"{DOMAIN}_ow_mint_failed"
 RETRY_AFTER_S = 600.0
-INSTANCE = "instance"       # the area group of every entry without its own token
+INSTANCE = "instance"  # the area group of every entry without its own token
 
 
 def own_token(cfg) -> str:
@@ -49,7 +58,9 @@ def group_of(cfg) -> str:
 def entry_boxes(cfg) -> list:
     """The boxes an area entry asks for: the circle plus the listening ring (geo.listen_margin_km), as built."""
     radius = cfg.get(CONF_RADIUS_KM, DEFAULT_RADIUS_KM)
-    return bounding_boxes(cfg[CONF_LATITUDE], cfg[CONF_LONGITUDE], radius, listen_margin_km(radius))
+    return bounding_boxes(
+        cfg[CONF_LATITUDE], cfg[CONF_LONGITUDE], radius, listen_margin_km(radius)
+    )
 
 
 def entry_area(cfg) -> float:
@@ -64,8 +75,11 @@ def area_of_others(hass, cfg, own_entry_id=None) -> float:
         if e.entry_id == own_entry_id or e.disabled_by is not None:
             continue
         other = {**e.data, **e.options}
-        if (other.get(CONF_SOURCE) == SOURCE_OPENWATERS and kind_of(other) == KIND_AREA
-                and group_of(other) == group):
+        if (
+            other.get(CONF_SOURCE) == SOURCE_OPENWATERS
+            and kind_of(other) == KIND_AREA
+            and group_of(other) == group
+        ):
             try:
                 total += entry_area(other)
             except (KeyError, ValueError):
@@ -80,11 +94,15 @@ def area_error(hass, cfg, own_entry_id=None):
     try:
         mine = entry_area(cfg)
     except (KeyError, ValueError):
-        return None, None          # the radius and centre have their own errors
+        return None, None  # the radius and centre have their own errors
     used = area_of_others(hass, cfg, own_entry_id)
     if mine + used <= cap:
         return None, None
-    return "area_too_large", {"area": str(round(mine)), "used": str(round(used)), "limit": str(int(cap))}
+    return "area_too_large", {
+        "area": str(round(mine)),
+        "used": str(round(used)),
+        "limit": str(int(cap)),
+    }
 
 
 async def async_token(hass, entry) -> str:
@@ -102,21 +120,34 @@ async def async_token(hass, entry) -> str:
             if token:
                 if e.entry_id != entry.entry_id:
                     hass.config_entries.async_update_entry(
-                        entry, data={**entry.data, CONF_OW_MINTED: token, CONF_OW_SEED: e.data.get(CONF_OW_SEED)})
+                        entry,
+                        data={
+                            **entry.data,
+                            CONF_OW_MINTED: token,
+                            CONF_OW_SEED: e.data.get(CONF_OW_SEED),
+                        },
+                    )
                 return token
         failed = hass.data.get(FAILED_KEY)
         if failed is not None and time.monotonic() - failed < RETRY_AFTER_S:
             return ""
         from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
         try:
             seed = await hass.async_add_executor_job(_lib.new_key_seed)
             token = await _lib.mint_token(async_get_clientsession(hass), seed)
         except (_lib.MintError, ImportError) as exc:
             hass.data[FAILED_KEY] = time.monotonic()
-            _LOGGER.warning("Open Waters: no personal token yet (%s); connecting anonymously until one is made", exc)
+            _LOGGER.warning(
+                "Open Waters: no personal token yet (%s); connecting anonymously until one is made",
+                exc,
+            )
             return ""
         hass.data.pop(FAILED_KEY, None)
         hass.config_entries.async_update_entry(
-            entry, data={**entry.data, CONF_OW_MINTED: token, CONF_OW_SEED: seed})
-        _LOGGER.info("Open Waters: a free personal token was made for this Home Assistant")
+            entry, data={**entry.data, CONF_OW_MINTED: token, CONF_OW_SEED: seed}
+        )
+        _LOGGER.info(
+            "Open Waters: a free personal token was made for this Home Assistant"
+        )
         return token

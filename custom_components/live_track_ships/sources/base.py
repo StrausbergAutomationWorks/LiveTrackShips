@@ -61,7 +61,7 @@ def map_layer(kind, identity) -> str:
         return "water"
     if kind == "sar_aircraft":
         return "air" if sar_airframe(identity) == "fixed_wing" else "air_low"
-    return "fixed"      # net_buoy, aton, base_station, distress_beacon
+    return "fixed"  # net_buoy, aton, base_station, distress_beacon
 
 
 # 06_MAP_CONTRACT.md D11: object_ids. Only values the source states AS that
@@ -109,5 +109,4 @@ class Source(Protocol):
         """Yield Observation objects until cancelled."""
         ...
 
-    async def close(self) -> None:
-        ...
+    async def close(self) -> None: ...

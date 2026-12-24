@@ -27,18 +27,24 @@ URL_BASE = "/api/live_track_ships/icon"
 ARTWORK_VERSION = "22"
 
 
-def picture_url(key: str, degrees: int | None, tone: str = "default",
-                weight: float | None = None, badge: bool = True,
-                counter: int | None = None, tow=None, moving: bool = False,
-                lights: str | None = None) -> str:
+def picture_url(
+    key: str,
+    degrees: int | None,
+    tone: str = "default",
+    weight: float | None = None,
+    badge: bool = True,
+    counter: int | None = None,
+    tow=None,
+    moving: bool = False,
+    lights: str | None = None,
+) -> str:
     """The entity_picture for one icon. `tow` = (length, beam), whole metres,
     from icons.tow_for: the tug pushing a barge.
 
     ! Tone, weight, badge and the symbol's counter-rotation ride as QUERY
     parameters and only when not the default, so the query is part of the
     cache key and a plain vessel's URL stays short."""
-    url = "%s/%s/%s.svg" % (URL_BASE, key,
-                            "fixed" if degrees is None else degrees)
+    url = "%s/%s/%s.svg" % (URL_BASE, key, "fixed" if degrees is None else degrees)
     extra = ["v=%s" % ARTWORK_VERSION]
     if tone and tone != "default":
         extra.append("t=%s" % tone)
@@ -67,16 +73,25 @@ _HALO_CODE = {icons.LIGHTS_SANCTIONED: "s", icons.LIGHTS_UA: "u"}
 _LIGHTS_FROM = {"g": icons.LIGHTS_GLOW, **{v: k for k, v in _HALO_CODE.items()}}
 
 
-def _render_key(key: str, degrees: int | None, tone: str, weight: float,
-                badge: bool, counter: int | None, tow, moving: bool,
-                lights: str | None) -> str | None:
+def _render_key(
+    key: str,
+    degrees: int | None,
+    tone: str,
+    weight: float,
+    badge: bool,
+    counter: int | None,
+    tow,
+    moving: bool,
+    lights: str | None,
+) -> str | None:
     """In the executor: the icon file's lookup (a stat) and the render, both
     off the event loop. None when the key names no file."""
     path = icons.icon_path(key)
     if path is None:
         return None
-    return icons.render(path, key, degrees, 64, tone, weight, badge, counter,
-                        tow, moving, lights)
+    return icons.render(
+        path, key, degrees, 64, tone, weight, badge, counter, tow, moving, lights
+    )
 
 
 class ShipIconView(HomeAssistantView):
@@ -90,8 +105,7 @@ class ShipIconView(HomeAssistantView):
     # data in it; the URL says only that a vessel of some type exists.
     requires_auth = False
 
-    async def get(self, request: web.Request, key: str,
-                  angle: str) -> web.Response:
+    async def get(self, request: web.Request, key: str, angle: str) -> web.Response:
         # ! No disk on the event loop (hacs/default#14499): valid_key() is a
         # regex and a set; the file lookup runs with the render, in _render_key.
         if not icons.valid_key(key):
@@ -126,15 +140,23 @@ class ShipIconView(HomeAssistantView):
             try:
                 lo, hi = icons.TOW_LENGTH_LIMITS
                 blo, bhi = icons.TOW_BEAM_LIMITS
-                tow = (max(lo, min(hi, int(q["tl"]))),
-                       max(blo, min(bhi, int(q["tb"]))))
+                tow = (max(lo, min(hi, int(q["tl"]))), max(blo, min(bhi, int(q["tb"]))))
             except (TypeError, ValueError):
                 tow = None
 
         try:
             svg = await request.app["hass"].async_add_executor_job(
-                _render_key, key, degrees, tone, weight, badge,
-                counter, tow, moving, lights)
+                _render_key,
+                key,
+                degrees,
+                tone,
+                weight,
+                badge,
+                counter,
+                tow,
+                moving,
+                lights,
+            )
         except Exception:  # noqa: BLE001
             _LOGGER.exception("Could not render %s at %s", key, angle)
             return web.Response(status=500, text="render failed")

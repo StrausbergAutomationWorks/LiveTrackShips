@@ -30,22 +30,91 @@ import os
 import re
 
 # --- which silhouette ------------------------------------------------------
-ICON_KEYS = frozenset((
-    "generic", "cargo", "tanker", "passenger", "fishing", "tug", "sailing",
-    "pleasure", "highspeed", "workboat", "military", "container", "bulk",
-    "carcarrier", "cruise", "ferry", "dredger", "offshore", "police",
-    "medical", "atb", "sar", "netbuoy", "sarheli", "sarplane",
-    "dannebrog", "norge", "savarona", "oman", "qatar", "indonesia",
-    "philippines", "saudi", "uae", "bahrain", "morocco", "russia",
-    "turkmenistan", "croatia",
-    "islandtime", "shorelinetaxi", "cwttaxi", "wendella", "odyssey",
-    "elite", "seadogyr",
-    "cityview", "shorelinetour", "firstlady", "classiclady", "emeraldlady",
-    "fairlady", "littlelady", "anitadee2", "anitadee", "innisfree", "ftdearborn",
-    "marquette",
-    "capstreeter", "starofchicago", "skyview", "fireboat", "fireinflatable", "versluis", "summerofgeorge", "ouilmette", "lakeexpress", "viking", "vikingtender", "paddlewheel", "victory", "windy", "detroitprincess",
-    # Batch 4, 2026-10-20 (Lee)
-    "nauticaqueen", "paddlewheelgreen", "ladycaroline", "drummond46", "drummond30", "neebish", "sugarislander"))
+ICON_KEYS = frozenset(
+    (
+        "generic",
+        "cargo",
+        "tanker",
+        "passenger",
+        "fishing",
+        "tug",
+        "sailing",
+        "pleasure",
+        "highspeed",
+        "workboat",
+        "military",
+        "container",
+        "bulk",
+        "carcarrier",
+        "cruise",
+        "ferry",
+        "dredger",
+        "offshore",
+        "police",
+        "medical",
+        "atb",
+        "sar",
+        "netbuoy",
+        "sarheli",
+        "sarplane",
+        "dannebrog",
+        "norge",
+        "savarona",
+        "oman",
+        "qatar",
+        "indonesia",
+        "philippines",
+        "saudi",
+        "uae",
+        "bahrain",
+        "morocco",
+        "russia",
+        "turkmenistan",
+        "croatia",
+        "islandtime",
+        "shorelinetaxi",
+        "cwttaxi",
+        "wendella",
+        "odyssey",
+        "elite",
+        "seadogyr",
+        "cityview",
+        "shorelinetour",
+        "firstlady",
+        "classiclady",
+        "emeraldlady",
+        "fairlady",
+        "littlelady",
+        "anitadee2",
+        "anitadee",
+        "innisfree",
+        "ftdearborn",
+        "marquette",
+        "capstreeter",
+        "starofchicago",
+        "skyview",
+        "fireboat",
+        "fireinflatable",
+        "versluis",
+        "summerofgeorge",
+        "ouilmette",
+        "lakeexpress",
+        "viking",
+        "vikingtender",
+        "paddlewheel",
+        "victory",
+        "windy",
+        "detroitprincess",
+        # Batch 4, 2026-10-20 (Lee)
+        "nauticaqueen",
+        "paddlewheelgreen",
+        "ladycaroline",
+        "drummond46",
+        "drummond30",
+        "neebish",
+        "sugarislander",
+    )
+)
 
 # ! NOT A VESSEL: a fishing-gear buoy (sources/base.py object_kind). A salmon
 # seen from the side, mouth north, drawn IN ITS OWN COLOURS - salmon body,
@@ -54,10 +123,25 @@ ICON_KEYS = frozenset((
 # Live Track Aircraft's light-aircraft icons at weight 0.62 span 31 px of a
 # 64 px image (bin\ship_icons\make_fish.txt, 2026-09-24), and so does this.
 # The state-vessel icons below are painted too: their colours ARE the icon.
-PAINTED = frozenset(("netbuoy", "dannebrog", "norge", "savarona", "oman",
-                     "qatar", "indonesia", "philippines", "saudi", "uae",
-                     "bahrain", "morocco", "russia", "turkmenistan",
-                     "croatia"))
+PAINTED = frozenset(
+    (
+        "netbuoy",
+        "dannebrog",
+        "norge",
+        "savarona",
+        "oman",
+        "qatar",
+        "indonesia",
+        "philippines",
+        "saudi",
+        "uae",
+        "bahrain",
+        "morocco",
+        "russia",
+        "turkmenistan",
+        "croatia",
+    )
+)
 # ! THE VESSEL PALETTE (Lee, 2026-09-28): soft colours, never primaries,
 # the real-world colours where a type has them (red tanker decks, yellow
 # dredgers, white cruise ships), and no colour shared with another icon
@@ -65,36 +149,101 @@ PAINTED = frozenset(("netbuoy", "dannebrog", "norge", "savarona", "oman",
 # paint; the tint vocabulary (TONES) stays for generic, military, medical
 # and sar, whose colour carries meaning. Drafts and the check:
 # bin\ship_icons\draft_palette\, SSOT item 254.
-VESSEL_PAINTED = frozenset((
-    "tanker", "atb", "tug", "dredger", "offshore", "fishing", "cargo",
-    "bulk", "container", "carcarrier", "cruise", "ferry", "passenger",
-    "highspeed", "workboat", "pleasure", "police", "sailing"))
+VESSEL_PAINTED = frozenset(
+    (
+        "tanker",
+        "atb",
+        "tug",
+        "dredger",
+        "offshore",
+        "fishing",
+        "cargo",
+        "bulk",
+        "container",
+        "carcarrier",
+        "cruise",
+        "ferry",
+        "passenger",
+        "highspeed",
+        "workboat",
+        "pleasure",
+        "police",
+        "sailing",
+    )
+)
 # ! NAMED BOATS (Lee, 2026-09-29/30): one boat, or one fleet, drawn in its
 # own colours from photographs - Chicago's party boat, water taxis, tour
 # boats and City Cruises. Which boat gets which: NAMED_BY_MMSI below.
-NAMED_KEYS = frozenset((
-    "islandtime", "shorelinetaxi", "cwttaxi", "wendella", "odyssey",
-    "elite", "seadogyr",
-    "cityview", "shorelinetour", "firstlady", "classiclady", "emeraldlady",
-    "fairlady", "littlelady", "anitadee2", "anitadee", "innisfree", "ftdearborn",
-    "marquette",
-    # Batch 3, 2026-10-03 (Lee, Ships 20_Research/MMSI.docx)
-    "capstreeter", "starofchicago", "skyview", "fireboat", "fireinflatable", "versluis", "summerofgeorge", "ouilmette", "lakeexpress", "viking", "vikingtender", "paddlewheel", "victory", "windy", "detroitprincess",
-    # Batch 4, 2026-10-20 (Lee)
-    "nauticaqueen", "paddlewheelgreen", "ladycaroline", "drummond46", "drummond30", "neebish", "sugarislander"))
+NAMED_KEYS = frozenset(
+    (
+        "islandtime",
+        "shorelinetaxi",
+        "cwttaxi",
+        "wendella",
+        "odyssey",
+        "elite",
+        "seadogyr",
+        "cityview",
+        "shorelinetour",
+        "firstlady",
+        "classiclady",
+        "emeraldlady",
+        "fairlady",
+        "littlelady",
+        "anitadee2",
+        "anitadee",
+        "innisfree",
+        "ftdearborn",
+        "marquette",
+        # Batch 3, 2026-10-03 (Lee, Ships 20_Research/MMSI.docx)
+        "capstreeter",
+        "starofchicago",
+        "skyview",
+        "fireboat",
+        "fireinflatable",
+        "versluis",
+        "summerofgeorge",
+        "ouilmette",
+        "lakeexpress",
+        "viking",
+        "vikingtender",
+        "paddlewheel",
+        "victory",
+        "windy",
+        "detroitprincess",
+        # Batch 4, 2026-10-20 (Lee)
+        "nauticaqueen",
+        "paddlewheelgreen",
+        "ladycaroline",
+        "drummond46",
+        "drummond30",
+        "neebish",
+        "sugarislander",
+    )
+)
 PAINTED = PAINTED | VESSEL_PAINTED | NAMED_KEYS
 # ! "Same company, same color" (Lee, 2026-09-30): the no-shared-colour rule
 # (test_icons.py) holds only BETWEEN companies. A key not listed is its own
 # company. Seadog is City Cruises; Wendella runs Chicago Water Taxi.
 COMPANY_FOR = {
-    "odyssey": "citycruises", "elite": "citycruises",
+    "odyssey": "citycruises",
+    "elite": "citycruises",
     "seadogyr": "citycruises",
-    "wendella": "wendella", "cwttaxi": "wendella",
-    "shorelinetaxi": "shoreline", "cityview": "shoreline", "shorelinetour": "shoreline",
-    "firstlady": "firstlady", "classiclady": "firstlady", "emeraldlady": "firstlady",
-    "fairlady": "firstlady", "littlelady": "firstlady",
-    "anitadee": "anitadee", "anitadee2": "anitadee",
-    "innisfree": "chicagoline", "ftdearborn": "chicagoline", "marquette": "chicagoline",
+    "wendella": "wendella",
+    "cwttaxi": "wendella",
+    "shorelinetaxi": "shoreline",
+    "cityview": "shoreline",
+    "shorelinetour": "shoreline",
+    "firstlady": "firstlady",
+    "classiclady": "firstlady",
+    "emeraldlady": "firstlady",
+    "fairlady": "firstlady",
+    "littlelady": "firstlady",
+    "anitadee": "anitadee",
+    "anitadee2": "anitadee",
+    "innisfree": "chicagoline",
+    "ftdearborn": "chicagoline",
+    "marquette": "chicagoline",
     # Batch 3 (2026-10-03). "fire": Lee's scheme for any US fireboat; "chicago": the City.
     "capstreeter": "shoreline",
     "starofchicago": "shoreline",
@@ -172,50 +321,50 @@ def pick_sar(airframe) -> str:
 # An MMSI not heard for years is left out and the ship listed by IMO only:
 # a dead MMSI can be reissued to another ship (OLYMPIA, CHAYKA).
 STATE_BY_IMO = {
-    "4537661": "dannebrog",   # Kongeskibet DANNEBROG, Denmark, 78.43 m
-    "4603343": "norge",       # KS NORGE, Norway, 80.6 m (IMO measured live)
-    "5314810": "savarona",    # SAVARONA, Turkey, 136 m
-    "9463774": "oman",        # AL SAID, Oman Royal Yacht Squadron, 155 m
-    "9714460": "oman",        # FULK AL SALAMAH, Oman, 164 m
-    "1004572": "oman",        # ZINAT AL BIHAAR, Oman, royal sailing dhow
-    "9772929": "qatar",       # AL LUSAIL, the reigning Emir of Qatar, 123 m
-    "4772326": "indonesia",   # KRI BUNG KARNO (369), presidential corvette
-    "4608410": "philippines", # BRP ANG PANGULO (AT-25); no MMSI published
-    "1007043": "saudi",       # AL SALAMAH, Saudi Arabia Govt Finance, 139 m
-    "9234240": "oman",        # AL NOORES, Royal Yachts Squadron tug
-    "9803601": "morocco",     # BADIS 1, King Mohammed VI
-    "6915946": "morocco",     # EL BOUGHAZ I, King Mohammed VI
-    "1006324": "uae",         # DUBAI, the Ruler of Dubai, 162 m
-    "1006336": "uae",         # TATOOSH, UAE President; Cayman flag
-    "9693367": "uae",         # AZZAM, Dept of the President's Affairs, 180 m
-    "9526758": "bahrain",     # AL RAYA, Royal Family of Bahrain; Cayman flag
-    "1011551": "russia",      # GRACEFUL (KOSATKA), US Treasury: Putin's, 82 m
-    "1006960": "russia",      # OLYMPIA, US Treasury: Putin's; Cayman flag
-    "9544619": "russia",      # CHAYKA ex SIRIUS, bought for the President 2011
-    "1009663": "russia",      # VICTORIA, 71 m, linked to Putin (Maritime Executive)
+    "4537661": "dannebrog",  # Kongeskibet DANNEBROG, Denmark, 78.43 m
+    "4603343": "norge",  # KS NORGE, Norway, 80.6 m (IMO measured live)
+    "5314810": "savarona",  # SAVARONA, Turkey, 136 m
+    "9463774": "oman",  # AL SAID, Oman Royal Yacht Squadron, 155 m
+    "9714460": "oman",  # FULK AL SALAMAH, Oman, 164 m
+    "1004572": "oman",  # ZINAT AL BIHAAR, Oman, royal sailing dhow
+    "9772929": "qatar",  # AL LUSAIL, the reigning Emir of Qatar, 123 m
+    "4772326": "indonesia",  # KRI BUNG KARNO (369), presidential corvette
+    "4608410": "philippines",  # BRP ANG PANGULO (AT-25); no MMSI published
+    "1007043": "saudi",  # AL SALAMAH, Saudi Arabia Govt Finance, 139 m
+    "9234240": "oman",  # AL NOORES, Royal Yachts Squadron tug
+    "9803601": "morocco",  # BADIS 1, King Mohammed VI
+    "6915946": "morocco",  # EL BOUGHAZ I, King Mohammed VI
+    "1006324": "uae",  # DUBAI, the Ruler of Dubai, 162 m
+    "1006336": "uae",  # TATOOSH, UAE President; Cayman flag
+    "9693367": "uae",  # AZZAM, Dept of the President's Affairs, 180 m
+    "9526758": "bahrain",  # AL RAYA, Royal Family of Bahrain; Cayman flag
+    "1011551": "russia",  # GRACEFUL (KOSATKA), US Treasury: Putin's, 82 m
+    "1006960": "russia",  # OLYMPIA, US Treasury: Putin's; Cayman flag
+    "9544619": "russia",  # CHAYKA ex SIRIUS, bought for the President 2011
+    "1009663": "russia",  # VICTORIA, 71 m, linked to Putin (Maritime Executive)
     "9445435": "turkmenistan",  # GALKYNYSH ex WIND, presidential; IMO only (MMSI
-                                # 434113600 last update 2025-08-23)
+    # 434113600 last update 2025-08-23)
 }
 STATE_BY_MMSI = {
     "219517000": "dannebrog",  # call sign OUDA
-    "257001000": "norge",      # call sign LAMA; measured live 2026-09-26
-    "271035111": "savarona",   # as TCG SAVARONA since the 2024 refit
-    "461001000": "oman",       # AL SAID
-    "461002000": "oman",       # FULK AL SALAMAH
-    "461003000": "oman",       # ZINAT AL BIHAAR
-    "466443000": "qatar",      # AL LUSAIL
+    "257001000": "norge",  # call sign LAMA; measured live 2026-09-26
+    "271035111": "savarona",  # as TCG SAVARONA since the 2024 refit
+    "461001000": "oman",  # AL SAID
+    "461002000": "oman",  # FULK AL SALAMAH
+    "461003000": "oman",  # ZINAT AL BIHAAR
+    "466443000": "qatar",  # AL LUSAIL
     "525114116": "indonesia",  # KRI BUNG KARNO
-    "403003000": "saudi",      # AL SALAMAH (NOT 403007000: resolves to nothing)
-    "461006000": "oman",       # AL NOORES
-    "242822300": "morocco",    # BADIS 1
-    "242890000": "morocco",    # EL BOUGHAZ I
-    "470886000": "uae",        # DUBAI
-    "319801000": "uae",        # TATOOSH
-    "470992000": "uae",        # AZZAM
-    "319150300": "bahrain",    # AL RAYA (NOT 319526000: her MMSI as DILBAR)
-    "273294110": "russia",     # GRACEFUL (NOT 378374000: her BVI MMSI to 2021)
-    "273216780": "russia",     # VICTORIA, call sign UBZU3
-    "238122040": "croatia",    # UCKA ex PODGORKA, Croatian Navy state yacht; no IMO
+    "403003000": "saudi",  # AL SALAMAH (NOT 403007000: resolves to nothing)
+    "461006000": "oman",  # AL NOORES
+    "242822300": "morocco",  # BADIS 1
+    "242890000": "morocco",  # EL BOUGHAZ I
+    "470886000": "uae",  # DUBAI
+    "319801000": "uae",  # TATOOSH
+    "470992000": "uae",  # AZZAM
+    "319150300": "bahrain",  # AL RAYA (NOT 319526000: her MMSI as DILBAR)
+    "273294110": "russia",  # GRACEFUL (NOT 378374000: her BVI MMSI to 2021)
+    "273216780": "russia",  # VICTORIA, call sign UBZU3
+    "238122040": "croatia",  # UCKA ex PODGORKA, Croatian Navy state yacht; no IMO
 }
 
 
@@ -230,6 +379,7 @@ def special_for(identity, imo=None) -> str | None:
         return None
     return STATE_BY_MMSI.get(str(identity).strip())
 
+
 # ! NAMED BOATS, BY MMSI ALONE (Lee, 2026-09-30 04:21: "Just match on mmsi").
 # No name check, no IMO: a boat on this list draws its icon whatever it
 # broadcasts as name, type or length, and at a FIXED size, because the
@@ -242,7 +392,7 @@ def special_for(identity, imo=None) -> str | None:
 # Research and sources: 20_Research/WATER_TAXIS_20260930.md; decisions in
 # bin\ship_icons\draft_*\CHOSEN.md; SSOT item 254.
 NAMED_BY_MMSI = {
-    "367776910": ("islandtime", 0.59),     # ISLAND TIME; the ramp at 20 m
+    "367776910": ("islandtime", 0.59),  # ISLAND TIME; the ramp at 20 m
     "367496450": ("shorelinetaxi", 0.70),  # ASAP
     "367531970": ("shorelinetaxi", 0.70),  # GOTTA GO NOW
     "367576980": ("shorelinetaxi", 0.70),  # SKEDADDLE
@@ -250,72 +400,105 @@ NAMED_BY_MMSI = {
     "367454470": ("shorelinetaxi", 0.70),  # LICKETY SPLIT
     "367364840": ("shorelinetaxi", 0.70),  # SHAKE A LEG (not yet heard by us)
     "367023080": ("shorelinetaxi", 0.70),  # BLUE DOG (not yet heard by us)
-    "366825870": ("cwttaxi", 0.70),        # BRAVO
-    "367170850": ("cwttaxi", 0.70),        # SUNLINER
-    "367152790": ("cwttaxi", 0.70),        # WENDELLA LTD (not yet heard by us)
-    "367162320": ("wendella", 0.75),       # WENDELLA
-    "367648960": ("wendella", 0.75),       # LUCIA
-    "367442380": ("wendella", 0.75),       # LINNEA
-    "367521420": ("wendella", 0.75),       # LILA
-    "367360260": ("odyssey", 0.90),        # ODYSSEY LAKE MI_IGAN
-    "368039870": ("odyssey", 0.85),        # ODYSSEY CHICAGO_IVER
-    "367409940": ("elite", 0.85),          # CHICAGO ELITE
-    "367148850": ("elite", 0.90),          # SPIRIT OF CHICAGO
-    "367350360": ("elite", 0.85),          # SPIRIT OF NAVY PIER
+    "366825870": ("cwttaxi", 0.70),  # BRAVO
+    "367170850": ("cwttaxi", 0.70),  # SUNLINER
+    "367152790": ("cwttaxi", 0.70),  # WENDELLA LTD (not yet heard by us)
+    "367162320": ("wendella", 0.75),  # WENDELLA
+    "367648960": ("wendella", 0.75),  # LUCIA
+    "367442380": ("wendella", 0.75),  # LINNEA
+    "367521420": ("wendella", 0.75),  # LILA
+    "367360260": ("odyssey", 0.90),  # ODYSSEY LAKE MI_IGAN
+    "368039870": ("odyssey", 0.85),  # ODYSSEY CHICAGO_IVER
+    "367409940": ("elite", 0.85),  # CHICAGO ELITE
+    "367148850": ("elite", 0.90),  # SPIRIT OF CHICAGO
+    "367350360": ("elite", 0.85),  # SPIRIT OF NAVY PIER
     # Lee 2026-10-20: SEADOG III, IV and V all draw the yellow-deck Seadog; seadogry retired.
-    "367401440": ("seadogyr", 0.70),       # SEADOG III
-    "366848350": ("seadogyr", 0.70),       # SEADOG IV
-    "367350620": ("seadogyr", 0.70),       # SEADOG V (SEADOG EXTREME)
+    "367401440": ("seadogyr", 0.70),  # SEADOG III
+    "366848350": ("seadogyr", 0.70),  # SEADOG IV
+    "367350620": ("seadogyr", 0.70),  # SEADOG V (SEADOG EXTREME)
     # Batch 2, 2026-09-30 evening (Lee): Shoreline's tour boats, the First Lady fleet,
     # Anita Dee, Chicago Line Cruises, one more water taxi, and a sailboat that broadcasts
     # no statics. A row may name a TYPE icon (sailing): it then keeps that icon's behaviour.
-    "367627830": ("cityview", 0.8),           # CITYVIEW (tug and barge)
-    "366897080": ("shorelinetour", 0.78),     # BRIGHT STAR
-    "366853070": ("shorelinetour", 0.78),     # EVENING STAR
-    "367107750": ("firstlady", 0.78),         # CHICAGO'S FIRST LADY
-    "367608260": ("classiclady", 0.78),       # CLASSIC LADY
-    "367495590": ("classiclady", 0.78),       # LEADING LADY (one design with CLASSIC LADY)
-    "368156510": ("emeraldlady", 0.78),       # EMERALD LADY
-    "367116070": ("fairlady", 0.74),          # FAIR LADY
-    "367398450": ("littlelady", 0.74),        # LITTLE LADY
-    "367688370": ("anitadee2", 0.82),         # THE ANITA DEE II
-    "367060580": ("anitadee", 0.75),          # ANITA DEE
-    "366912650": ("innisfree", 0.72),         # INNISFREE
-    "367197480": ("ftdearborn", 0.7),         # FT DEARBORN
-    "366982270": ("marquette", 0.68),         # MARQUETTE; trackers list this MMSI as the tug CASPIAN DAWN
-    "368088860": ("cwttaxi", 0.7),            # ROBERT H (Lee 2026-09-30: a Chicago Water Taxi)
-    "338503254": ("sailing", 0.45),           # no statics broadcast; an 8 x 3 m sailboat (Lee), the 8 m ramp
+    "367627830": ("cityview", 0.8),  # CITYVIEW (tug and barge)
+    "366897080": ("shorelinetour", 0.78),  # BRIGHT STAR
+    "366853070": ("shorelinetour", 0.78),  # EVENING STAR
+    "367107750": ("firstlady", 0.78),  # CHICAGO'S FIRST LADY
+    "367608260": ("classiclady", 0.78),  # CLASSIC LADY
+    "367495590": ("classiclady", 0.78),  # LEADING LADY (one design with CLASSIC LADY)
+    "368156510": ("emeraldlady", 0.78),  # EMERALD LADY
+    "367116070": ("fairlady", 0.74),  # FAIR LADY
+    "367398450": ("littlelady", 0.74),  # LITTLE LADY
+    "367688370": ("anitadee2", 0.82),  # THE ANITA DEE II
+    "367060580": ("anitadee", 0.75),  # ANITA DEE
+    "366912650": ("innisfree", 0.72),  # INNISFREE
+    "367197480": ("ftdearborn", 0.7),  # FT DEARBORN
+    "366982270": (
+        "marquette",
+        0.68,
+    ),  # MARQUETTE; trackers list this MMSI as the tug CASPIAN DAWN
+    "368088860": ("cwttaxi", 0.7),  # ROBERT H (Lee 2026-09-30: a Chicago Water Taxi)
+    "338503254": (
+        "sailing",
+        0.45,
+    ),  # no statics broadcast; an 8 x 3 m sailboat (Lee), the 8 m ramp
     # Batch 3, 2026-10-03 (Lee, Ships 20_Research/MMSI.docx; drafts bin\ship_icons\draft_mmsi\).
-    "367164050": ("capstreeter", 0.75),     # CAP STREETER
-    "366936590": ("capstreeter", 0.75),     # MARLYN
-    "367396720": ("starofchicago", 0.75),   # STAR OF CHICAGO
-    "367745090": ("skyview", 0.8),          # SKYVIEW
-    "367575550": ("fireboat", 0.8),         # FRED A BUSSE
-    "338237135": ("fireboat", 0.8),         # CFD Boat 3 (Chicago Fire Department; several fireboats use it)
+    "367164050": ("capstreeter", 0.75),  # CAP STREETER
+    "366936590": ("capstreeter", 0.75),  # MARLYN
+    "367396720": ("starofchicago", 0.75),  # STAR OF CHICAGO
+    "367745090": ("skyview", 0.8),  # SKYVIEW
+    "367575550": ("fireboat", 0.8),  # FRED A BUSSE
+    "338237135": (
+        "fireboat",
+        0.8,
+    ),  # CFD Boat 3 (Chicago Fire Department; several fireboats use it)
     "338173767": ("fireinflatable", 0.45),  # CFD Zodiac 17
     "338173771": ("fireinflatable", 0.45),  # CFD Zodiac 9
-    "367073840": ("versluis", 0.8),         # JAMES J. VERSLUIS (City of Chicago)
-    "366951920": ("summerofgeorge", 0.85),  # SUMMER OF GEORGE (Chicago Lakefront Cruises)
-    "366877570": ("ouilmette", 0.75),       # OUILMETTE (Wendella)
-    "366941210": ("lakeexpress", 0.9),      # LAKE EXPRESS
-    "259070000": ("viking", 1.0),           # VIKING OCTANTIS, IMO 9863194
-    "982570174": ("vikingtender", 0.5),     # OCTANTIS TENDER 1
-    "982570175": ("vikingtender", 0.5),     # OCTANTIS TENDER 2
-    "368081650": ("paddlewheel", 0.75),     # STAR OF SAUGATUCK, a sternwheeler, 80 ft (name from our statics, 2026-10-20)
-    "311050400": ("victory", 0.95),         # Victory Cruise Lines, IMO 9213129
-    "311050300": ("victory", 0.95),         # Victory Cruise Lines, IMO 9213131
-    "367505190": ("windy", 0.9),            # WINDY (side view, mirrors)
+    "367073840": ("versluis", 0.8),  # JAMES J. VERSLUIS (City of Chicago)
+    "366951920": (
+        "summerofgeorge",
+        0.85,
+    ),  # SUMMER OF GEORGE (Chicago Lakefront Cruises)
+    "366877570": ("ouilmette", 0.75),  # OUILMETTE (Wendella)
+    "366941210": ("lakeexpress", 0.9),  # LAKE EXPRESS
+    "259070000": ("viking", 1.0),  # VIKING OCTANTIS, IMO 9863194
+    "982570174": ("vikingtender", 0.5),  # OCTANTIS TENDER 1
+    "982570175": ("vikingtender", 0.5),  # OCTANTIS TENDER 2
+    "368081650": (
+        "paddlewheel",
+        0.75,
+    ),  # STAR OF SAUGATUCK, a sternwheeler, 80 ft (name from our statics, 2026-10-20)
+    "311050400": ("victory", 0.95),  # Victory Cruise Lines, IMO 9213129
+    "311050300": ("victory", 0.95),  # Victory Cruise Lines, IMO 9213131
+    "367505190": ("windy", 0.9),  # WINDY (side view, mirrors)
     "366964380": ("detroitprincess", 0.9),
     # Batch 4, 2026-10-20 (Lee; drafts bin\ship_icons\draft_nautica\).
-    "367164090": ("nauticaqueen", 0.80),    # NAUTICA QUEEN, 32 x 9 m, Cleveland (draft b)
-    "367578130": ("cityview", 0.8),         # RIVER VIEW (Lee: same icon as CITYVIEW; broadcasts 7 x 5 m)
+    "367164090": ("nauticaqueen", 0.80),  # NAUTICA QUEEN, 32 x 9 m, Cleveland (draft b)
+    "367578130": (
+        "cityview",
+        0.8,
+    ),  # RIVER VIEW (Lee: same icon as CITYVIEW; broadcasts 7 x 5 m)
     "367107610": ("paddlewheelgreen", 0.80),  # 26 x 8 m passenger, not yet heard by us
-    "368285150": ("ladycaroline", 0.80),    # LADY CAROLINE, 29 x 10 m, Cleveland (Lee's picture, no letters)
-    "367349450": ("drummond46", 0.88),      # DRUMMOND ISLANDER IV, 46 x 12 m Ro-Ro
-    "367065250": ("drummond30", 0.80),      # DRUMMOND ISLANDER III, 30 x 11 m Ro-Ro, EUPTA's reserve (Lee, MarineTraffic; not in our statics)
-    "368280810": ("neebish", 0.80),         # NEEBISH ISLANDER III, 28 x 10 m (broadcasts 89 x 33: feet)
-    "367063240": ("sugarislander", 0.80),   # SUGAR ISLANDER II, 32 x 12 m (Lee; not in our statics)
-    "338236842": ("tug", 0.45),           # a 7 x 4 m towing vessel that rarely broadcasts its type (Lee); the 7 m ramp  # DETROIT PRINCESS
+    "368285150": (
+        "ladycaroline",
+        0.80,
+    ),  # LADY CAROLINE, 29 x 10 m, Cleveland (Lee's picture, no letters)
+    "367349450": ("drummond46", 0.88),  # DRUMMOND ISLANDER IV, 46 x 12 m Ro-Ro
+    "367065250": (
+        "drummond30",
+        0.80,
+    ),  # DRUMMOND ISLANDER III, 30 x 11 m Ro-Ro, EUPTA's reserve (Lee, MarineTraffic; not in our statics)
+    "368280810": (
+        "neebish",
+        0.80,
+    ),  # NEEBISH ISLANDER III, 28 x 10 m (broadcasts 89 x 33: feet)
+    "367063240": (
+        "sugarislander",
+        0.80,
+    ),  # SUGAR ISLANDER II, 32 x 12 m (Lee; not in our statics)
+    "338236842": (
+        "tug",
+        0.45,
+    ),  # a 7 x 4 m towing vessel that rarely broadcasts its type (Lee); the 7 m ramp  # DETROIT PRINCESS
 }
 
 
@@ -326,8 +509,9 @@ def named_for(identity) -> tuple[str, float] | None:
     return NAMED_BY_MMSI.get(str(identity).strip())
 
 
-def choose(identity, imo, ship_type, length_m, beam_m=None,
-           nav_status=None) -> tuple[str, float]:
+def choose(
+    identity, imo, ship_type, length_m, beam_m=None, nav_status=None
+) -> tuple[str, float]:
     """(icon key, weight) for an object of kind `vessel`: a state vessel
     (sized by its length), else a named boat (its fixed size), else the
     declared type (sized by its length). `imo` must already be validated.
@@ -345,57 +529,62 @@ def choose(identity, imo, ship_type, length_m, beam_m=None,
 # Codes that name ONE thing. 01-19 and x5-x8 are the USCG extension (reserved
 # in ITU); 30-59 are ITU's own standalone block.
 _EXACT = {
-    1: "workboat",      # science / research vessel
-    2: "generic",       # training vessel
-    3: "generic",       # government-owned or operated - drawn in amber
-    4: "generic",       # ice breaker
-    5: "workboat",      # buoy (AtoN) tender
-    6: "offshore",      # cable layer
-    7: "offshore",      # pipe layer
-    9: "generic",       # special purpose, no additional information
-    11: "offshore",     # FPSO
-    12: "fishing",      # fish factory ship
-    13: "workboat",     # fish farm support vessel
-    14: "offshore",     # offshore support vessel
-    17: "offshore",     # construction vessel
-    18: "workboat",     # crew boat
-    19: "workboat",     # support vessel, no additional information
+    1: "workboat",  # science / research vessel
+    2: "generic",  # training vessel
+    3: "generic",  # government-owned or operated - drawn in amber
+    4: "generic",  # ice breaker
+    5: "workboat",  # buoy (AtoN) tender
+    6: "offshore",  # cable layer
+    7: "offshore",  # pipe layer
+    9: "generic",  # special purpose, no additional information
+    11: "offshore",  # FPSO
+    12: "fishing",  # fish factory ship
+    13: "workboat",  # fish farm support vessel
+    14: "offshore",  # offshore support vessel
+    17: "offshore",  # construction vessel
+    18: "workboat",  # crew boat
+    19: "workboat",  # support vessel, no additional information
     30: "fishing",
-    31: "tug",          # towing
-    32: "tug",          # towing, tow > 200 m or > 25 m wide
-    33: "dredger",      # dredging or underwater operations
-    34: "workboat",     # diving operations
-    35: "military",     # warship or naval auxiliary
+    31: "tug",  # towing
+    32: "tug",  # towing, tow > 200 m or > 25 m wide
+    33: "dredger",  # dredging or underwater operations
+    34: "workboat",  # diving operations
+    35: "military",  # warship or naval auxiliary
     36: "sailing",
     37: "pleasure",
-    38: "fishing",      # trawler (USCG)
-    39: "military",     # patrol vessel (USCG) - drawn in olive
-    45: "highspeed",    # HSC carrying passengers (USCG)
-    46: "highspeed",    # HSC ro-ro (USCG)
-    50: "workboat",     # pilot vessel
-    51: "sar",          # search and rescue
+    38: "fishing",  # trawler (USCG)
+    39: "military",  # patrol vessel (USCG) - drawn in olive
+    45: "highspeed",  # HSC carrying passengers (USCG)
+    46: "highspeed",  # HSC ro-ro (USCG)
+    50: "workboat",  # pilot vessel
+    51: "sar",  # search and rescue
     52: "tug",
-    53: "workboat",     # port or fish tender
-    54: "workboat",     # anti-pollution or firefighting
-    55: "police",       # law enforcement
-    56: "generic",      # spare, local vessels
-    57: "tug",          # a push vessel whose dimensions include its tow (USCG) - tow_form
-    58: "medical",      # medical transport, 1949 Geneva Conventions
-    59: "generic",      # ships of states not party to an armed conflict
-    65: "cruise",       # passenger (cruise) ship (USCG)
-    66: "ferry",        # passenger (ferry) ship (USCG)
-    67: "passenger",    # passenger (excursion) ship (USCG)
-    75: "bulk",         # bulk carrier (USCG)
-    76: "container",    # container ship (USCG)
-    77: "carcarrier",   # roll-on roll-off carrier (USCG)
-    78: "cargo",        # landing craft (USCG)
-    85: "tanker",       # non-hazardous tanker (USCG)
-    86: "tug",          # integrated / articulated tug and barge (USCG) - tow_form
+    53: "workboat",  # port or fish tender
+    54: "workboat",  # anti-pollution or firefighting
+    55: "police",  # law enforcement
+    56: "generic",  # spare, local vessels
+    57: "tug",  # a push vessel whose dimensions include its tow (USCG) - tow_form
+    58: "medical",  # medical transport, 1949 Geneva Conventions
+    59: "generic",  # ships of states not party to an armed conflict
+    65: "cruise",  # passenger (cruise) ship (USCG)
+    66: "ferry",  # passenger (ferry) ship (USCG)
+    67: "passenger",  # passenger (excursion) ship (USCG)
+    75: "bulk",  # bulk carrier (USCG)
+    76: "container",  # container ship (USCG)
+    77: "carcarrier",  # roll-on roll-off carrier (USCG)
+    78: "cargo",  # landing craft (USCG)
+    85: "tanker",  # non-hazardous tanker (USCG)
+    86: "tug",  # integrated / articulated tug and barge (USCG) - tow_form
 }
 
 # Everything else in a decade takes the decade's icon, hazard digits included.
-_DECADE = {2: "highspeed",      # WIG: nearest shape we have (Lee, 2026-09-24)
-           4: "highspeed", 6: "passenger", 7: "cargo", 8: "tanker"}
+_DECADE = {
+    2: "highspeed",  # WIG: nearest shape we have (Lee, 2026-09-24)
+    4: "highspeed",
+    6: "passenger",
+    7: "cargo",
+    8: "tanker",
+}
 
 # ! A TOWING VESSEL (Lee, 2026-09-30; Ships 30_Correspondence/
 # BRIEF_tug_barge_20260930.md). The towing codes are 31 and 32 (towing), 52
@@ -416,7 +605,7 @@ _DECADE = {2: "highspeed",      # WIG: nearest shape we have (Lee, 2026-09-24)
 # tell it from an ATB (Lee 22:17, the lifelike choice of the two offered).
 TOWING_TYPES = frozenset((31, 32, 52, 57, 86))
 TOW_MIN_LENGTH_M = 60.0
-ATB_BEAM_M = (15.0, 25.0)        # [low, high): an ATB's one wide barge
+ATB_BEAM_M = (15.0, 25.0)  # [low, high): an ATB's one wide barge
 NAV_TOWING_ASTERN = 11
 # What the picture URL may carry (web.py clamps to these as well).
 TOW_LENGTH_LIMITS = (60, 400)
@@ -457,8 +646,10 @@ def tow_for(ship_type, length_m=None, beam_m=None, nav_status=None):
         return None
     lo, hi = TOW_LENGTH_LIMITS
     blo, bhi = TOW_BEAM_LIMITS
-    return (max(lo, min(hi, int(round(_positive(length_m))))),
-            max(blo, min(bhi, int(round(_positive(beam_m))))))
+    return (
+        max(lo, min(hi, int(round(_positive(length_m))))),
+        max(blo, min(bhi, int(round(_positive(beam_m))))),
+    )
 
 
 def pick(ship_type, length_m=None, beam_m=None, nav_status=None) -> str:
@@ -479,12 +670,12 @@ def pick(ship_type, length_m=None, beam_m=None, nav_status=None) -> str:
 # --- what colour -----------------------------------------------------------
 # ! COLOUR CARRIES MEANING, NEVER IDENTITY. Identity is marker_label's job.
 TONES = {
-    "default": "#EDEAE2",   # cream
-    "police": "#3D8BFF",    # blue: police across Europe and most of the world
-    "gov": "#EF9F27",       # amber: Live Track Aircraft's government tone
+    "default": "#EDEAE2",  # cream
+    "police": "#3D8BFF",  # blue: police across Europe and most of the world
+    "gov": "#EF9F27",  # amber: Live Track Aircraft's government tone
     "military": "#8C9A4B",  # olive; haze grey read as "disabled" on a map
-    "white": "#FFFFFF",     # the medical hull, under the red cross
-    "sar": "#F26A1B",       # SAR orange: SAR aircraft, and 51's Star of Life
+    "white": "#FFFFFF",  # the medical hull, under the red cross
+    "sar": "#F26A1B",  # SAR orange: SAR aircraft, and 51's Star of Life
     # ! The EnforcementVessels list's look (backlog 315 task 5, enforcement.py): saw_livetrack.aircraft_icons'
     # army green for the military and the Coast Guard. NOT "military" (olive, a vessel's own AIS type).
     "mil": "#5C6B32",
@@ -520,16 +711,42 @@ RAMP_MIN_W, RAMP_MIN_L, RAMP_MAX_L = 0.45, 8.0, 300.0
 # Where no length is broadcast - Class B Part B goes missing far more often
 # than Part A (SSOT section 6), so this is the common case for small craft.
 _DEFAULT_WEIGHT = {
-    "pleasure": 0.50, "sailing": 0.50, "workboat": 0.55, "police": 0.55,
-    "medical": 0.55, "sar": 0.55, "highspeed": 0.60, "tug": 0.60,
-    "fishing": 0.60, "generic": 0.70, "dredger": 0.75, "offshore": 0.75,
-    "military": 0.80, "ferry": 0.85, "passenger": 0.85, "atb": 0.85,
-    "cargo": 0.90, "tanker": 0.90, "container": 0.92, "bulk": 0.92,
-    "carcarrier": 0.92, "cruise": 0.95, "dannebrog": 0.80,
-    "norge": 0.80, "savarona": 0.95, "oman": 0.95, "qatar": 0.90,
-    "indonesia": 0.80, "philippines": 0.80, "saudi": 0.95, "uae": 0.95,
-    "bahrain": 0.90, "morocco": 0.80, "russia": 0.85,
-    "turkmenistan": 0.80, "croatia": 0.75,
+    "pleasure": 0.50,
+    "sailing": 0.50,
+    "workboat": 0.55,
+    "police": 0.55,
+    "medical": 0.55,
+    "sar": 0.55,
+    "highspeed": 0.60,
+    "tug": 0.60,
+    "fishing": 0.60,
+    "generic": 0.70,
+    "dredger": 0.75,
+    "offshore": 0.75,
+    "military": 0.80,
+    "ferry": 0.85,
+    "passenger": 0.85,
+    "atb": 0.85,
+    "cargo": 0.90,
+    "tanker": 0.90,
+    "container": 0.92,
+    "bulk": 0.92,
+    "carcarrier": 0.92,
+    "cruise": 0.95,
+    "dannebrog": 0.80,
+    "norge": 0.80,
+    "savarona": 0.95,
+    "oman": 0.95,
+    "qatar": 0.90,
+    "indonesia": 0.80,
+    "philippines": 0.80,
+    "saudi": 0.95,
+    "uae": 0.95,
+    "bahrain": 0.90,
+    "morocco": 0.80,
+    "russia": 0.85,
+    "turkmenistan": 0.80,
+    "croatia": 0.75,
 }
 
 
@@ -566,11 +783,15 @@ def arrival_bearing(prev_lat, prev_lon, lat, lon):
     one, degrees 0..360, or None: no previous fix, or a move under
     ARRIVAL_MIN_M (jitter has no direction)."""
     try:
-        p1, l1, p2, l2 = (math.radians(float(v)) for v in (prev_lat, prev_lon, lat, lon))
+        p1, l1, p2, l2 = (
+            math.radians(float(v)) for v in (prev_lat, prev_lon, lat, lon)
+        )
     except (TypeError, ValueError):
         return None
-    h = (math.sin((p2 - p1) / 2) ** 2
-         + math.cos(p1) * math.cos(p2) * math.sin((l2 - l1) / 2) ** 2)
+    h = (
+        math.sin((p2 - p1) / 2) ** 2
+        + math.cos(p1) * math.cos(p2) * math.sin((l2 - l1) / 2) ** 2
+    )
     if 2 * _EARTH_M * math.asin(min(1.0, math.sqrt(h))) < ARRIVAL_MIN_M:
         return None
     y = math.sin(l2 - l1) * math.cos(p2)
@@ -633,8 +854,13 @@ def bearing(heading_deg, course_deg, speed_kmh, held, arrival=None):
     range), its reported course, which the caller then holds. A held boat
     must point the right way, never snap north (Lee, 2026-09-29).
     With none of these there is nothing to show."""
-    b, basis, _held = resolve(heading_deg, course_deg, speed_kmh,
-                              None if held is None else (held, True), arrival)
+    b, basis, _held = resolve(
+        heading_deg,
+        course_deg,
+        speed_kmh,
+        None if held is None else (held, True),
+        arrival,
+    )
     return b, basis
 
 
@@ -690,7 +916,9 @@ UPRIGHT = frozenset(SYMBOL_FOR) | {"sailing"} | SIDEVIEW
 # ! EFFECTS LAYER (Lee, 2026-10-03): <key>_fx.svg - wakes, glow - drawn at the
 # art's scale but OUTSIDE the outline filter, so it stays soft, as the police
 # flash does. Not servable on its own: "_fx" fails valid_key().
-FX_KEYS = frozenset({"lakeexpress", "paddlewheel", "detroitprincess", "paddlewheelgreen"})
+FX_KEYS = frozenset(
+    {"lakeexpress", "paddlewheel", "detroitprincess", "paddlewheelgreen"}
+)
 # ! A WAKE shows only while the boat is moving (Lee, 2026-10-03 03:18): at or
 # above SLOW_KMH, the line below which course is noise. The URL carries m=1.
 # Detroit Princess's glow is not a wake: it shows at rest too.
@@ -702,16 +930,29 @@ def is_moving(speed_kmh) -> bool:
         return speed_kmh is not None and float(speed_kmh) >= SLOW_KMH
     except (TypeError, ValueError):
         return False
+
+
 CROSS_RED = "#D7263D"
-SOL_ORANGE = "#F26A1B"   # the SAR variant; blue now means police
+SOL_ORANGE = "#F26A1B"  # the SAR variant; blue now means police
 
 
 def _cross(cx, cy, arm, half) -> str:
     """ONE polygon. Two crossing rectangles fill back in where they overlap
     under evenodd."""
-    p = [(-half, -arm), (half, -arm), (half, -half), (arm, -half),
-         (arm, half), (half, half), (half, arm), (-half, arm), (-half, half),
-         (-arm, half), (-arm, -half), (-half, -half)]
+    p = [
+        (-half, -arm),
+        (half, -arm),
+        (half, -half),
+        (arm, -half),
+        (arm, half),
+        (half, half),
+        (half, arm),
+        (-half, arm),
+        (-half, half),
+        (-arm, half),
+        (-arm, -half),
+        (-half, -half),
+    ]
     return "M" + " L".join("%g %g" % (cx + x, cy + y) for x, y in p) + " Z"
 
 
@@ -724,8 +965,9 @@ def _sol_paths() -> dict[str, str]:
     facts in SSOT item 254. The leading underscore keeps valid_key() from
     ever serving it as an icon."""
     if not _SOL_CACHE:
-        with open(os.path.join(icon_dir(), "_star_of_life.svg"),
-                  encoding="utf-8") as fh:
+        with open(
+            os.path.join(icon_dir(), "_star_of_life.svg"), encoding="utf-8"
+        ) as fh:
             src = fh.read()
         for pid in ("star", "rod", "snake"):
             m = re.search(r'id="%s"\s+d="([^"]+)"' % pid, src)
@@ -738,18 +980,32 @@ def _symbol(kind: str, k: float, counter: int | None) -> str:
     it. `counter` turns it back by the card's rotation (the card does the rotating)."""
     rot = " rotate(%d 100 100)" % (-counter % 360) if counter else ""
     if kind == "cross":
-        t = "translate(%.4f %.4f) scale(%.6f)%s" % (100 - 100 * k, 100 - 100 * k, k, rot)
+        t = "translate(%.4f %.4f) scale(%.6f)%s" % (
+            100 - 100 * k,
+            100 - 100 * k,
+            k,
+            rot,
+        )
         return '<g transform="%s" fill="%s"><path d="%s"/></g>' % (
-            t, CROSS_RED, _cross(100, 100, 17, 6))
+            t,
+            CROSS_RED,
+            _cross(100, 100, 17, 6),
+        )
     if kind == "sol":
         p = _sol_paths()
-        s = 0.36 * k   # the source is a 192-unit box
+        s = 0.36 * k  # the source is a 192-unit box
         t = "%s translate(%.4f %.4f) scale(%.5f)" % (
-            rot.strip(), 100 - 96 * s, 100 - 96 * s, s)
-        return ('<g transform="%s"><path d="%s" fill="%s" stroke="#FFFFFF" '
-                'stroke-width="8"/><path d="%s" fill="#FFFFFF"/>'
-                '<path d="%s" fill="#FFFFFF"/></g>'
-                % (t.strip(), p["star"], SOL_ORANGE, p["rod"], p["snake"]))
+            rot.strip(),
+            100 - 96 * s,
+            100 - 96 * s,
+            s,
+        )
+        return (
+            '<g transform="%s"><path d="%s" fill="%s" stroke="#FFFFFF" '
+            'stroke-width="8"/><path d="%s" fill="#FFFFFF"/>'
+            '<path d="%s" fill="#FFFFFF"/></g>'
+            % (t.strip(), p["star"], SOL_ORANGE, p["rod"], p["snake"])
+        )
     return ""
 
 
@@ -768,9 +1024,10 @@ POLICE_BLUE, POLICE_HOT = "#3D8BFF", "#EEF6FF"
 def _flash_reach(r: float) -> float:
     """Farthest point of one flash ellipse from the centre, art units."""
     cx = 85 - 0.25 * r
-    return max(math.hypot(cx + r * math.cos(a) - 100,
-                          _LY + 0.72 * r * math.sin(a) - 100)
-               for a in (i * math.pi / 360 for i in range(720)))
+    return max(
+        math.hypot(cx + r * math.cos(a) - 100, _LY + 0.72 * r * math.sin(a) - 100)
+        for a in (i * math.pi / 360 for i in range(720))
+    )
 
 
 _FLASH_CACHE: dict[float, float] = {}
@@ -787,16 +1044,22 @@ def police_flash_r(k: float) -> float:
             lo, hi = 0.0, POLICE_FLASH_R
             for _ in range(40):
                 mid = (lo + hi) / 2
-                lo, hi = (mid, hi) if k * _flash_reach(mid) <= REACH_LIMIT else (lo, mid)
+                lo, hi = (
+                    (mid, hi) if k * _flash_reach(mid) <= REACH_LIMIT else (lo, mid)
+                )
             _FLASH_CACHE[k] = math.floor(lo * 10) / 10
     return _FLASH_CACHE[k]
 
 
-FIRE_RED, FIRE_HOT = "#FF002F", "#FFE9EC"   # Lee 2026-10-03: any US fireboat
+FIRE_RED, FIRE_HOT = "#FF002F", "#FFE9EC"  # Lee 2026-10-03: any US fireboat
 
 
-def _police_flash(k: float, colour: str = POLICE_BLUE, hot: str = POLICE_HOT,
-                  ids: tuple = ("pfa", "pfb")) -> str:
+def _police_flash(
+    k: float,
+    colour: str = POLICE_BLUE,
+    hot: str = POLICE_HOT,
+    ids: tuple = ("pfa", "pfb"),
+) -> str:
     r = police_flash_r(k)
     kt = 'keyTimes="0;0.06;0.38;0.48;1"'
     out = []
@@ -810,10 +1073,14 @@ def _police_flash(k: float, colour: str = POLICE_BLUE, hot: str = POLICE_HOT,
             '<ellipse cx="%.1f" cy="%d" rx="%.1f" ry="%.1f" fill="url(#%s)" opacity="0">'
             '<animate attributeName="opacity" values="0;1;1;0;0" %s dur="0.8s" '
             'begin="%s" repeatCount="indefinite"/></ellipse>'
-            % (g, hot, colour, colour, colour,
-               cx, _LY, r, 0.72 * r, g, kt, begin))
-    return ('<g transform="translate(%.4f %.4f) scale(%.6f)">%s</g>'
-            % (100 - 100 * k, 100 - 100 * k, k, "".join(out)))
+            % (g, hot, colour, colour, colour, cx, _LY, r, 0.72 * r, g, kt, begin)
+        )
+    return '<g transform="translate(%.4f %.4f) scale(%.6f)">%s</g>' % (
+        100 - 100 * k,
+        100 - 100 * k,
+        k,
+        "".join(out),
+    )
 
 
 # ! SAILBOAT (Lee, 2026-09-28): seen from shore - a tall mast, a white
@@ -832,7 +1099,7 @@ def _rig(counter: int | None) -> str:
     jh, clew = top + 10 + drop, 99 - gap
     rot = ' transform="rotate(%d 100 100)"' % (-counter % 360) if counter else ""
     return (
-        '<g%s><defs>'
+        "<g%s><defs>"
         '<linearGradient id="rgm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="%s"/>'
         '<stop offset="0.35" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
         '<linearGradient id="rgj" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="%s"/>'
@@ -844,11 +1111,38 @@ def _rig(counter: int | None) -> str:
         '<path fill="url(#rgj)" d="M%d %d Q%d %d %d %d L%d %d Z"/>'
         '<rect x="99.5" y="%d" width="3" height="%d" rx="1.2" fill="%s"/>'
         '<rect x="102" y="%d" width="%d" height="2.4" rx="1" fill="%s"/>'
-        '</g></g>'
-        % (rot, RIG_MAIN[1], RIG_MAIN[0], RIG_MAIN[0], RIG_JIB[1], RIG_JIB[0], RIG_JIB[0], EDGE,
-           top, boom - 6, (top + foot) // 2 + 8, boom, foot, foot + 2,
-           clew - 1, jh, tack + 12, (jh + foot) // 2 + 10, tack, foot - 2, clew, foot - 2,
-           top - 2, 104 - top, RIG_SPAR, foot - 1, boom - 101, RIG_SPAR))
+        "</g></g>"
+        % (
+            rot,
+            RIG_MAIN[1],
+            RIG_MAIN[0],
+            RIG_MAIN[0],
+            RIG_JIB[1],
+            RIG_JIB[0],
+            RIG_JIB[0],
+            EDGE,
+            top,
+            boom - 6,
+            (top + foot) // 2 + 8,
+            boom,
+            foot,
+            foot + 2,
+            clew - 1,
+            jh,
+            tack + 12,
+            (jh + foot) // 2 + 10,
+            tack,
+            foot - 2,
+            clew,
+            foot - 2,
+            top - 2,
+            104 - top,
+            RIG_SPAR,
+            foot - 1,
+            boom - 101,
+            RIG_SPAR,
+        )
+    )
 
 
 def _overlay(key: str, k: float, counter: int | None) -> str:
@@ -914,19 +1208,20 @@ _OUTLINE_FILTER = (
     '<feFlood flood-color="%s" result="c"/>'
     '<feComposite in="c" in2="d" operator="in" result="edge"/>'
     '<feMerge><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>'
-    '</filter></defs>')
+    "</filter></defs>"
+)
 
 
 # --- the barge ahead of a pushing tug (tow_form "barge") --------------------
 # Colours of company `barge`, checked against every shipped icon (look_tow.py's
 # settle, 2026-09-30; test_icons.py keeps them out of every icon file).
 BARGE, BARGE_HATCH, BARGE_COAMING = "#7F868C", "#5F666C", "#A3A9AE"
-HOPPER_L_M, HOPPER_B_M = 59.5, 10.7     # a 195 x 35 ft jumbo hopper barge
-TUG_LEN_M = 30.0                        # the pushing boat's assumed length
-TUG_MIN_UNITS = 30.0                    # never drawn shorter than this
-TUG_ART = (64.0, 38.0, 136.0, 166.0)    # tug.svg's hull, x0 y0 x1 y1
+HOPPER_L_M, HOPPER_B_M = 59.5, 10.7  # a 195 x 35 ft jumbo hopper barge
+TUG_LEN_M = 30.0  # the pushing boat's assumed length
+TUG_MIN_UNITS = 30.0  # never drawn shorter than this
+TUG_ART = (64.0, 38.0, 136.0, 166.0)  # tug.svg's hull, x0 y0 x1 y1
 # Half-width that keeps the barge's bow corners (y 10) within REACH_LIMIT.
-TOW_HALF_MAX = math.floor(math.sqrt(REACH_LIMIT ** 2 - 90.0 ** 2))
+TOW_HALF_MAX = math.floor(math.sqrt(REACH_LIMIT**2 - 90.0**2))
 
 
 def tow_layout(length_m: float, beam_m: float) -> dict:
@@ -941,10 +1236,16 @@ def tow_layout(length_m: float, beam_m: float) -> dict:
     f = tug_u / (TUG_ART[3] - TUG_ART[1])
     tug_w = (TUG_ART[2] - TUG_ART[0]) * f
     bw = min(2 * TOW_HALF_MAX, max(B * s, tug_w))
-    return {"f": f, "tug_w": tug_w, "bow": 190.0 - tug_u,
-            "tx": 100.0 - 100.0 * f, "ty": 190.0 - TUG_ART[3] * f,
-            "bw": bw, "across": max(1, round(B / HOPPER_B_M)),
-            "long": max(1, round((L - TUG_LEN_M) / HOPPER_L_M))}
+    return {
+        "f": f,
+        "tug_w": tug_w,
+        "bow": 190.0 - tug_u,
+        "tx": 100.0 - 100.0 * f,
+        "ty": 190.0 - TUG_ART[3] * f,
+        "bw": bw,
+        "across": max(1, round(B / HOPPER_B_M)),
+        "long": max(1, round((L - TUG_LEN_M) / HOPPER_L_M)),
+    }
 
 
 def _tow_body(tug_body: str, length_m: float, beam_m: float) -> str:
@@ -956,16 +1257,27 @@ def _tow_body(tug_body: str, length_m: float, beam_m: float) -> str:
     for i in range(g["across"]):
         for j in range(g["long"]):
             x, y = x0 + i * cw, top + j * cl
-            out.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="1.2" '
-                       'fill="%s" stroke="%s" stroke-width="0.8"/>'
-                       % (x + 0.5, y + 0.5, cw - 1, cl - 1, BARGE, BARGE_COAMING))
+            out.append(
+                '<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="1.2" '
+                'fill="%s" stroke="%s" stroke-width="0.8"/>'
+                % (x + 0.5, y + 0.5, cw - 1, cl - 1, BARGE, BARGE_COAMING)
+            )
             nh = max(2, int(cl / 7))
             for h in range(nh):
-                out.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="0.6" fill="%s"/>'
-                           % (x + 2.5, y + 3 + h * (cl - 6) / nh, max(0.5, cw - 5),
-                              (cl - 6) / nh - 1.2, BARGE_HATCH))
-    out.append('<g transform="translate(%.3f %.3f) scale(%.5f)">%s</g>'
-               % (g["tx"], g["ty"], g["f"], tug_body))
+                out.append(
+                    '<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="0.6" fill="%s"/>'
+                    % (
+                        x + 2.5,
+                        y + 3 + h * (cl - 6) / nh,
+                        max(0.5, cw - 5),
+                        (cl - 6) / nh - 1.2,
+                        BARGE_HATCH,
+                    )
+                )
+    out.append(
+        '<g transform="translate(%.3f %.3f) scale(%.5f)">%s</g>'
+        % (g["tx"], g["ty"], g["f"], tug_body)
+    )
     return "".join(out)
 
 
@@ -988,19 +1300,29 @@ def _glow(px: float) -> tuple[str, str]:
     """(defs, drawn) for the glow; px is one screen pixel in art units."""
     defs = ""
     for fid, colour in (("lr", GLOW_RED), ("lb", GLOW_BLUE)):
-        defs += ('<filter id="%s" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">'
-                 '<feMorphology in="SourceAlpha" operator="dilate" radius="%.4f" result="cd"/>'
-                 '<feMorphology in="cd" operator="erode" radius="%.4f" result="closed"/>'
-                 '<feMorphology in="SourceAlpha" operator="dilate" radius="%.4f"/>'
-                 '<feGaussianBlur stdDeviation="%.4f" result="g"/>'
-                 '<feFlood flood-color="%s"/><feComposite in2="g" operator="in" result="h"/>'
-                 '<feComposite in="h" in2="closed" operator="out"/></filter>'
-                 % (fid, GLOW_CLOSE, GLOW_CLOSE, GLOW_GROW_PX * px, GLOW_BLUR_PX * px, colour))
+        defs += (
+            '<filter id="%s" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">'
+            '<feMorphology in="SourceAlpha" operator="dilate" radius="%.4f" result="cd"/>'
+            '<feMorphology in="cd" operator="erode" radius="%.4f" result="closed"/>'
+            '<feMorphology in="SourceAlpha" operator="dilate" radius="%.4f"/>'
+            '<feGaussianBlur stdDeviation="%.4f" result="g"/>'
+            '<feFlood flood-color="%s"/><feComposite in2="g" operator="in" result="h"/>'
+            '<feComposite in="h" in2="closed" operator="out"/></filter>'
+            % (
+                fid,
+                GLOW_CLOSE,
+                GLOW_CLOSE,
+                GLOW_GROW_PX * px,
+                GLOW_BLUR_PX * px,
+                colour,
+            )
+        )
     drawn = "".join(
         '<g opacity="%s"><use href="#art" filter="url(#%s)"/><use href="#art" filter="url(#%s)"/>'
         '<animate attributeName="opacity" values="%s" dur="%gs" calcMode="discrete" '
         'repeatCount="indefinite"/></g>' % (values[0], fid, fid, values, GLOW_PERIOD_S)
-        for fid, values in (("lr", "1;0"), ("lb", "0;1")))
+        for fid, values in (("lr", "1;0"), ("lb", "0;1"))
+    )
     return "<defs>" + defs + "</defs>", drawn
 
 
@@ -1016,15 +1338,20 @@ HALO_GROW_PX, HALO_BLUR_PX = 3.0, 1.4
 
 def _halo(px: float, colour: str) -> tuple[str, str]:
     """(defs, drawn) for a steady halo; px is one screen pixel in art units. Holes closed as the glow's are."""
-    defs = ('<defs><filter id="hs" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">'
-            '<feMorphology in="SourceAlpha" operator="dilate" radius="%.4f" result="cd"/>'
-            '<feMorphology in="cd" operator="erode" radius="%.4f" result="closed"/>'
-            '<feMorphology in="SourceAlpha" operator="dilate" radius="%.4f"/>'
-            '<feGaussianBlur stdDeviation="%.4f" result="g"/>'
-            '<feFlood flood-color="%s"/><feComposite in2="g" operator="in" result="h"/>'
-            '<feComposite in="h" in2="closed" operator="out"/></filter></defs>'
-            % (GLOW_CLOSE, GLOW_CLOSE, HALO_GROW_PX * px, HALO_BLUR_PX * px, colour))
-    return defs, '<use href="#art" filter="url(#hs)"/><use href="#art" filter="url(#hs)"/>'
+    defs = (
+        '<defs><filter id="hs" filterUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">'
+        '<feMorphology in="SourceAlpha" operator="dilate" radius="%.4f" result="cd"/>'
+        '<feMorphology in="cd" operator="erode" radius="%.4f" result="closed"/>'
+        '<feMorphology in="SourceAlpha" operator="dilate" radius="%.4f"/>'
+        '<feGaussianBlur stdDeviation="%.4f" result="g"/>'
+        '<feFlood flood-color="%s"/><feComposite in2="g" operator="in" result="h"/>'
+        '<feComposite in="h" in2="closed" operator="out"/></filter></defs>'
+        % (GLOW_CLOSE, GLOW_CLOSE, HALO_GROW_PX * px, HALO_BLUR_PX * px, colour)
+    )
+    return (
+        defs,
+        '<use href="#art" filter="url(#hs)"/><use href="#art" filter="url(#hs)"/>',
+    )
 
 
 def decolour(body: str) -> str:
@@ -1032,10 +1359,19 @@ def decolour(body: str) -> str:
     return _PAINT_STYLE.sub("", body)
 
 
-def render(path: str, key: str, degrees: int | None, size: int = 64,
-           tone: str = "default", weight: float = 0.70, badge: bool = True,
-           counter: int | None = None, tow=None, moving: bool = False,
-           lights: str | None = None) -> str:
+def render(
+    path: str,
+    key: str,
+    degrees: int | None,
+    size: int = 64,
+    tone: str = "default",
+    weight: float = 0.70,
+    badge: bool = True,
+    counter: int | None = None,
+    tow=None,
+    moving: bool = False,
+    lights: str | None = None,
+) -> str:
     """One icon: coloured, sized, rotated, and its symbol upright.
 
     `lights` LIGHTS_GLOW draws the list's red/blue glow (outlined form only; a badge ignores it).
@@ -1051,12 +1387,11 @@ def render(path: str, key: str, degrees: int | None, size: int = 64,
     m = _SVG_OPEN.search(src)
     if not m:
         raise ValueError("no <svg> element")
-    body = src[m.end():src.rfind("</svg>")]
+    body = src[m.end() : src.rfind("</svg>")]
     if tow and key == "tug":
         body = _tow_body(body, *tow)
     k = max(0.1, min(1.0, weight))
-    parts = ["translate(%.4f %.4f)" % (100 - 100 * k, 100 - 100 * k),
-             "scale(%.6f)" % k]
+    parts = ["translate(%.4f %.4f)" % (100 - 100 * k, 100 - 100 * k), "scale(%.6f)" % k]
     if degrees:
         parts.append("rotate(%d 100 100)" % degrees)
     if key in SIDEVIEW:
@@ -1064,8 +1399,10 @@ def render(path: str, key: str, degrees: int | None, size: int = 64,
             parts.append("rotate(%d 100 100)" % (-counter % 360))
         if not counter or counter % 360 >= 180:
             parts.append("matrix(-1 0 0 1 200 0)")
-    head = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" '
-            'viewBox="0 0 200 200">' % (size, size))
+    head = (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" '
+        'viewBox="0 0 200 200">' % (size, size)
+    )
     # ! The list's tone ("mil", enforcement.py) is used ONLY for a listed vessel and decolours even a PAINTED hull
     # (police is painted white): Ships' own shape in the Coast Guard's fill (backlog 315 task 5, decision B; the
     # look sheet drew a listed type-55 cutter white before this).
@@ -1074,7 +1411,10 @@ def render(path: str, key: str, degrees: int | None, size: int = 64,
     else:
         fill = TONES.get(tone, TONES["default"])
         art = '<g transform="%s" fill="%s">%s</g>' % (
-            " ".join(parts), fill, decolour(body))
+            " ".join(parts),
+            fill,
+            decolour(body),
+        )
     fx = ""
     if key in FX_KEYS and (moving or key not in WAKE_KEYS):
         fp = os.path.join(os.path.dirname(path), key + "_fx.svg")
@@ -1084,7 +1424,9 @@ def render(path: str, key: str, degrees: int | None, size: int = 64,
             fm = _SVG_OPEN.search(fsrc)
             if fm:
                 fx = '<g transform="%s">%s</g>' % (
-                    " ".join(parts), fsrc[fm.end():fsrc.rfind("</svg>")])
+                    " ".join(parts),
+                    fsrc[fm.end() : fsrc.rfind("</svg>")],
+                )
     glowing = lights == LIGHTS_GLOW and not badge
     halo = None if badge else HALOS.get(lights)
     if glowing or halo:
@@ -1092,13 +1434,32 @@ def render(path: str, key: str, degrees: int | None, size: int = 64,
     overlay = "" if glowing and key in _FLASH_KEYS else _overlay(key, k, counter)
     sym = fx + _symbol(SYMBOL_FOR.get(key, ""), k, counter) + overlay
     if badge:
-        return (head + '<circle cx="100" cy="100" r="100" fill="%s"/>' % BADGE
-                + art + sym + '</svg>')
+        return (
+            head
+            + '<circle cx="100" cy="100" r="100" fill="%s"/>' % BADGE
+            + art
+            + sym
+            + "</svg>"
+        )
     radius = OUTLINE_PX * 200.0 / size
-    gdefs, gdrawn = (_glow(200.0 / size) if glowing else _halo(200.0 / size, halo) if halo
-                     else ("", ""))
-    return (head + _OUTLINE_FILTER % (radius, EDGE_FOR.get(key, EDGE)) + gdefs + gdrawn
-            + '<g filter="url(#e)">' + art + '</g>' + sym + '</svg>')
+    gdefs, gdrawn = (
+        _glow(200.0 / size)
+        if glowing
+        else _halo(200.0 / size, halo)
+        if halo
+        else ("", "")
+    )
+    return (
+        head
+        + _OUTLINE_FILTER % (radius, EDGE_FOR.get(key, EDGE))
+        + gdefs
+        + gdrawn
+        + '<g filter="url(#e)">'
+        + art
+        + "</g>"
+        + sym
+        + "</svg>"
+    )
 
 
 def icon_dir() -> str:

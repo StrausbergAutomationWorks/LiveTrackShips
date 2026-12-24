@@ -62,8 +62,7 @@ from .geo import hold_rank
 from .quota import allocate
 from .ship_types import label_for as ship_type_label
 from .ship_types import GROUPS as SHIP_GROUPS, group_for as ship_group_for
-from .sources.base import (Observation, map_layer, object_ids, sar_airframe,
-                           valid_imo)
+from .sources.base import Observation, map_layer, object_ids, sar_airframe, valid_imo
 from .web import picture_url
 
 _LOGGER = logging.getLogger(__name__)
@@ -75,7 +74,10 @@ OWNERS_KEY = f"{DOMAIN}_owners"
 # entry_id -> how many vessels that entry could show, for the quota (item 253).
 DEMANDS_KEY = f"{DOMAIN}_demands"
 # A sanctions state -> its halo (sanctions.py, icons.HALOS).
-_SANC_LIGHTS = {_sanc.SANCTIONED: icons.LIGHTS_SANCTIONED, _sanc.LISTED_UA: icons.LIGHTS_UA}
+_SANC_LIGHTS = {
+    _sanc.SANCTIONED: icons.LIGHTS_SANCTIONED,
+    _sanc.LISTED_UA: icons.LIGHTS_UA,
+}
 
 # Omitted for anything that is not a vessel (sources/base.py object_kind);
 # objects that do not move have no course, speed or turn, and no rotation.
@@ -103,6 +105,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         def _release() -> None:
             if owners.get(identity) == me:
                 del owners[identity]
+
         return _release
 
     @callback
@@ -115,8 +118,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         # ⚠ ONE vessel, ONE entity, across ALL config entries. Two entries
         # over the same water both hear it; the first to publish owns it
         # until it departs from that entry. See the module docstring.
-        candidates = [o for o in published
-                      if owners.get(o.identity) in (None, me)]
+        candidates = [o for o in published if owners.get(o.identity) in (None, me)]
         # ⛔ THE INSTANCE CEILING IS SHARED BY QUOTA (item 253, Lee
         # 2026-09-24), no longer first-come (item 246). Each entry reports
         # how many it could show; quota.allocate() gives each an equal share,
@@ -132,8 +134,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
         hold = feed.store.hold_km
         ranked = sorted(
             ((feed.store.distance_to(o), o) for o in candidates),
-            key=lambda t: (hold_rank(t[0], t[1].identity, known, hold),
-                           t[1].identity))
+            key=lambda t: (hold_rank(t[0], t[1].identity, known, hold), t[1].identity),
+        )
         demands[me] = len(candidates)
         # The users' slider can only LOWER the constant (item 264).
         ceiling = instance_ceiling(hass)
@@ -153,7 +155,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
             seen.add(identity)
             existing = known.get(identity)
             if existing is None:
-                entity = ShipEvent(obs, distance, feed.attribution, feed.vessel_reader, feed.sanctions)
+                entity = ShipEvent(
+                    obs, distance, feed.attribution, feed.vessel_reader, feed.sanctions
+                )
                 known[identity] = entity
                 new.append(entity)
             elif existing.update_from(obs, distance):
@@ -166,8 +170,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         gone = [k for k in known if k not in seen]
         for identity in gone:
             entity = known.pop(identity)
-            hass.async_create_task(
-                _remove_vessel(entity, _releaser(identity)))
+            hass.async_create_task(_remove_vessel(entity, _releaser(identity)))
 
         if new:
             async_add_entities(new)
@@ -178,16 +181,24 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
         # Item 246: one line per pass, at debug, so the pass rate and the
         # write count can be read off the log without a code change.
-        _LOGGER.debug("pass: %d published, %d new, %d written, %d removed, "
-                      "%d held", len(published), len(new), written,
-                      len(gone), held)
+        _LOGGER.debug(
+            "pass: %d published, %d new, %d written, %d removed, %d held",
+            len(published),
+            len(new),
+            written,
+            len(gone),
+            held,
+        )
 
         # ⚠ SAY SO when the cap bites. A quietly clipped list looks exactly
         # like missing coverage - measured: 50 truncated 36% of samples on
         # ordinary water, peak 106.
         if feed.store.truncated_from:
-            _LOGGER.debug("showing the nearest %d of %d vessels",
-                          len(published), feed.store.truncated_from)
+            _LOGGER.debug(
+                "showing the nearest %d of %d vessels",
+                len(published),
+                feed.store.truncated_from,
+            )
 
     @callback
     def _release_all() -> None:
@@ -248,8 +259,14 @@ class ShipEvent(GeolocationEvent):
     # So is the track's address (backlog 348, D4h).
     _unrecorded_attributes = frozenset({"marker_photo", "marker_links", "marker_track"})
 
-    def __init__(self, obs: Observation, distance_km: float,
-                 attribution: str | None = None, reader=None, sanctions=None):
+    def __init__(
+        self,
+        obs: Observation,
+        distance_km: float,
+        attribution: str | None = None,
+        reader=None,
+        sanctions=None,
+    ):
         # ⚠ NO unique_id - see the module docstring. Identity lives in the
         # entity_id (suggested_object_id) and in the `identity` attribute.
         self._obs = obs
@@ -328,24 +345,34 @@ class ShipEvent(GeolocationEvent):
         else:
             # A royal or presidential ship, then a named boat (by MMSI
             # alone, at its fixed size), draw their own icon (icons.choose).
-            key, weight = icons.choose(o.identity, valid_imo(o.imo),
-                                       o.ship_type, o.length_m, o.beam_m,
-                                       o.nav_status)
+            key, weight = icons.choose(
+                o.identity,
+                valid_imo(o.imo),
+                o.ship_type,
+                o.length_m,
+                o.beam_m,
+                o.nav_status,
+            )
         if kind in _FIXED_KINDS:
             bearing, basis = None, None
         elif kind == "net_buoy":
             # Any heading or course, at any speed; none -> west (icons.py).
             # A course of 0 at rest is none (Lee, 2026-09-29).
-            bearing, basis = icons.buoy_bearing(o.heading_deg, o.course_deg,
-                                                o.speed_kmh)
+            bearing, basis = icons.buoy_bearing(
+                o.heading_deg, o.course_deg, o.speed_kmh
+            )
         else:
             prev = o.extra or {}
-            arrival = icons.arrival_bearing(prev.get("previous_latitude"),
-                                            prev.get("previous_longitude"),
-                                            o.latitude, o.longitude)
+            arrival = icons.arrival_bearing(
+                prev.get("previous_latitude"),
+                prev.get("previous_longitude"),
+                o.latitude,
+                o.longitude,
+            )
             was = HELD.get(o.identity)
-            bearing, basis, now = icons.resolve(o.heading_deg, o.course_deg,
-                                                o.speed_kmh, was, arrival)
+            bearing, basis, now = icons.resolve(
+                o.heading_deg, o.course_deg, o.speed_kmh, was, arrival
+            )
             if now != was:
                 HELD.put(o.identity, *now)
             elif basis == "held":
@@ -357,8 +384,11 @@ class ShipEvent(GeolocationEvent):
         self._listed = listed
         # ! SANCTIONED OR LISTED BY UKRAINE (sanctions.py): a steady halo round this integration's own silhouette,
         # in its own type's tone. By IMO, else by MMSI when the vessel sends no valid IMO.
-        sanc = (self._sanctions.lookup(o.imo, o.identity)
-                if self._sanctions is not None and kind == "vessel" and listed is None else None)
+        sanc = (
+            self._sanctions.lookup(o.imo, o.identity)
+            if self._sanctions is not None and kind == "vessel" and listed is None
+            else None
+        )
         self._sanctioned = sanc
         out: dict = {"icon_key": key}
         if angle is not None:
@@ -379,7 +409,10 @@ class ShipEvent(GeolocationEvent):
         out["entity_picture"] = picture_url(
             key,
             baked,
-            _enf.LIST_TONE if listed else icons.tone_for(o.ship_type) if kind == "vessel"
+            _enf.LIST_TONE
+            if listed
+            else icons.tone_for(o.ship_type)
+            if kind == "vessel"
             else icons.tone_for_kind(kind),
             icons.weight_for(key, o.length_m) if weight is None else weight,
             badge=False,
@@ -388,8 +421,14 @@ class ShipEvent(GeolocationEvent):
             moving=key in icons.WAKE_KEYS and icons.is_moving(o.speed_kmh),
             # A pushing tug at 60 m or more: the barge ahead of it (icons.tow_form).
             tow=icons.tow_for(o.ship_type, o.length_m, o.beam_m, o.nav_status)
-            if kind == "vessel" and key == "tug" else None,
-            lights=_enf.lights(listed) if listed else _SANC_LIGHTS[sanc.status] if sanc else None)
+            if kind == "vessel" and key == "tug"
+            else None,
+            lights=_enf.lights(listed)
+            if listed
+            else _SANC_LIGHTS[sanc.status]
+            if sanc
+            else None,
+        )
         self._icon = out
 
     @property
@@ -517,8 +556,7 @@ class ShipEvent(GeolocationEvent):
         # The previous fix, so a consumer can animate between two OBSERVED
         # points. Absent on a first sighting - a consumer must read that as
         # "place it and do not move it".
-        for key in ("previous_latitude", "previous_longitude",
-                    "segment_duration_s"):
+        for key in ("previous_latitude", "previous_longitude", "segment_duration_s"):
             if key in o.extra:
                 attrs[key] = o.extra[key]
         prev_at = o.extra.get("previous_observed_at")
@@ -541,8 +579,7 @@ class ShipEvent(GeolocationEvent):
         # now the silhouette drawn (SSOT item 254). Nothing on the dashboard
         # filtered on it (read that day, lts_dash_read.txt).
         attrs["icon_category"] = self._icon["icon_key"]
-        for key in ("icon_rotation_deg", "icon_rotation_basis",
-                    "icon_counter_rotated"):
+        for key in ("icon_rotation_deg", "icon_rotation_basis", "icon_counter_rotated"):
             if key in self._icon:
                 attrs[key] = self._icon[key]
         # A listed vessel: the list's status, agency, entry and hull, and the hover's name and agency (D4b

@@ -37,9 +37,9 @@ _LOGGER = logging.getLogger(__name__)
 
 FILE_NAME = "saw_vessel_held.sqlite"
 SCHEMA_VERSION = 1
-STEP = 5                  # degrees per stored step; icons.ROTATION_STEP
-KEEP_S = 24 * 3600        # a row is kept while held in the last 24 h
-MAX_SAVED = 2500          # the instance ceiling, INSTANCE_MAX_VESSELS
+STEP = 5  # degrees per stored step; icons.ROTATION_STEP
+KEEP_S = 24 * 3600  # a row is kept while held in the last 24 h
+MAX_SAVED = 2500  # the instance ceiling, INSTANCE_MAX_VESSELS
 MAX_MEMORY = 50_000
 _DAY = 86400
 
@@ -56,10 +56,15 @@ def mmsi_key(identity) -> int | None:
 class HeldAngles:
     """identity -> [degrees, strong, last held (epoch s)]."""
 
-    def __init__(self, clock=time.time, keep_s: float = KEEP_S,
-                 max_saved: int = MAX_SAVED, max_memory: int = MAX_MEMORY):
+    def __init__(
+        self,
+        clock=time.time,
+        keep_s: float = KEEP_S,
+        max_saved: int = MAX_SAVED,
+        max_memory: int = MAX_MEMORY,
+    ):
         self._d: dict[str, list] = {}
-        self._disk: dict[int, tuple[int, int]] = {}   # what the file holds
+        self._disk: dict[int, tuple[int, int]] = {}  # what the file holds
         self._clock = clock
         self._keep = keep_s
         self._max_saved = max_saved
@@ -101,7 +106,7 @@ class HeldAngles:
             identity = str(mmsi)
             if identity in self._d:
                 continue
-            at = min(now, (int(day) + 1) * _DAY - 1)   # the end of its day
+            at = min(now, (int(day) + 1) * _DAY - 1)  # the end of its day
             if now - at > self._keep:
                 continue
             self._d[identity] = [(int(step) % (360 // STEP)) * STEP, True, at]
@@ -117,10 +122,11 @@ class HeldAngles:
         for identity, (deg, strong, at) in self._d.items():
             key = mmsi_key(identity)
             if strong and key is not None and now - at <= self._keep:
-                rows.append((at, key, int(round(deg / STEP)) % (360 // STEP),
-                             int(at // _DAY)))
+                rows.append(
+                    (at, key, int(round(deg / STEP)) % (360 // STEP), int(at // _DAY))
+                )
         rows.sort(reverse=True)
-        return {key: (step, day) for _at, key, step, day in rows[:self._max_saved]}
+        return {key: (step, day) for _at, key, step, day in rows[: self._max_saved]}
 
     def changes(self) -> tuple[list[tuple[int, int, int]], list[int]]:
         """(rows to upsert, MMSIs to delete) against what the file holds."""
@@ -128,8 +134,9 @@ class HeldAngles:
         # ⚠ In MMSI order: SQLite fills a page it appends to, and splits one
         # it inserts into half-empty. Measured on 2,500 rows written newest
         # first (MMSIs falling): 75,776 b unsorted.
-        upserts = sorted((k, s, d) for k, (s, d) in want.items()
-                         if self._disk.get(k) != (s, d))
+        upserts = sorted(
+            (k, s, d) for k, (s, d) in want.items() if self._disk.get(k) != (s, d)
+        )
         deletes = sorted(k for k in self._disk if k not in want)
         return upserts, deletes
 
@@ -150,14 +157,16 @@ def _connect(path: str) -> sqlite3.Connection:
         # table exists; on an existing file they are no-ops.
         con.execute("PRAGMA page_size = 1024")
         con.execute("PRAGMA auto_vacuum = FULL")
-        con.execute("CREATE TABLE IF NOT EXISTS held ("
-                    "mmsi INTEGER PRIMARY KEY, "
-                    "step INTEGER NOT NULL, "
-                    "day INTEGER NOT NULL)")
+        con.execute(
+            "CREATE TABLE IF NOT EXISTS held ("
+            "mmsi INTEGER PRIMARY KEY, "
+            "step INTEGER NOT NULL, "
+            "day INTEGER NOT NULL)"
+        )
         con.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         con.commit()
     except BaseException:
-        con.close()          # release the file, so an unreadable one can move
+        con.close()  # release the file, so an unreadable one can move
         raise
     return con
 
@@ -179,8 +188,9 @@ def load(path: str) -> list[tuple]:
             os.replace(path, aside)
         except OSError:
             aside = None
-        _LOGGER.warning("Held angles unreadable (%s); moved to %s and "
-                        "starting empty", exc, aside)
+        _LOGGER.warning(
+            "Held angles unreadable (%s); moved to %s and starting empty", exc, aside
+        )
         return []
 
 
@@ -193,10 +203,13 @@ def save(path: str, upserts: list[tuple], deletes: list[int]) -> None:
                 con.executemany(
                     "INSERT INTO held (mmsi, step, day) VALUES (?, ?, ?) "
                     "ON CONFLICT(mmsi) DO UPDATE SET step = excluded.step, "
-                    "day = excluded.day", upserts)
+                    "day = excluded.day",
+                    upserts,
+                )
             if deletes:
-                con.executemany("DELETE FROM held WHERE mmsi = ?",
-                                [(k,) for k in deletes])
+                con.executemany(
+                    "DELETE FROM held WHERE mmsi = ?", [(k,) for k in deletes]
+                )
     finally:
         con.close()
 

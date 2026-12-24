@@ -15,11 +15,11 @@ STREAM_URL = "wss://stream.aisstream.io/v0/stream"
 # ⚠ The server sends BINARY frames containing UTF-8 JSON. 133 of 133 frames
 # across every probe run were BINARY, zero TEXT. Code written against
 # WSMsgType.TEXT sees an empty stream WITH NO ERROR.
-SUBSCRIBE_WITHIN_SECONDS = 3        # connection closes without a subscription
+SUBSCRIBE_WITHIN_SECONDS = 3  # connection closes without a subscription
 MIN_SECONDS_BETWEEN_SUBSCRIBES = 1  # faster closes the connection
-MAX_MMSI_FILTERS = 200              # nine-character strings
-COMPRESS_WBITS = 15                 # aiohttp compress= ; deflate is required
-                                    # from Sept 2026 or bandwidth is capped
+MAX_MMSI_FILTERS = 200  # nine-character strings
+COMPRESS_WBITS = 15  # aiohttp compress= ; deflate is required
+# from Sept 2026 or bandwidth is capped
 
 # ⚠ Subscriptions REPLACE, never merge. An options flow that re-subscribes per
 # field change is a self-inflicted disconnect.

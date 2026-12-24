@@ -29,8 +29,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-Corner = tuple[float, float]      # (latitude, longitude)
-Box = tuple[Corner, Corner]       # two opposite corners
+Corner = tuple[float, float]  # (latitude, longitude)
+Box = tuple[Corner, Corner]  # two opposite corners
 
 
 @dataclass(frozen=True)
@@ -71,51 +71,57 @@ def register(region: Region) -> Region:
 
 
 # -- the starting region ----------------------------------------------------
-CHICAGOLAND = register(Region(
-    id="chicagoland",
-    name="Chicagoland and southern Lake Michigan",
-    boxes=((( 42.60, -88.40), (41.30, -86.20)),),
-    measured_rate=0.2,
-    tags=("great_lakes", "usa"),
-    notes=(
-        "Waukegan south through Chicago, Gary, Burns Harbor and Michigan City, "
-        "round to St Joseph on the Michigan shore, and inland to Joliet. "
-        "⚠ MEASURED: the Chicago River downtown is well covered. The Chicago "
-        "Sanitary and Ship Canal, the Cal-Sag Channel and the Calumet River "
-        "are NOT - one hour of listening over that corridor returned zero "
-        "vessels. Do not promise inland waterway coverage."
-    ),
-))
+CHICAGOLAND = register(
+    Region(
+        id="chicagoland",
+        name="Chicagoland and southern Lake Michigan",
+        boxes=(((42.60, -88.40), (41.30, -86.20)),),
+        measured_rate=0.2,
+        tags=("great_lakes", "usa"),
+        notes=(
+            "Waukegan south through Chicago, Gary, Burns Harbor and Michigan City, "
+            "round to St Joseph on the Michigan shore, and inland to Joliet. "
+            "⚠ MEASURED: the Chicago River downtown is well covered. The Chicago "
+            "Sanitary and Ship Canal, the Cal-Sag Channel and the Calumet River "
+            "are NOT - one hour of listening over that corridor returned zero "
+            "vessels. Do not promise inland waterway coverage."
+        ),
+    )
+)
 
-GREAT_LAKES = register(Region(
-    id="great_lakes",
-    name="Great Lakes and St Lawrence Seaway",
-    boxes=((( 49.10, -92.30), (41.20, -76.00)),),
-    measured_rate=1.0,
-    tags=("great_lakes", "usa", "canada"),
-    notes=(
-        "All five lakes plus the connecting waters. MEASURED: 100 distinct "
-        "vessels in 120 s, every position inside a lake - the box does not "
-        "drag in ocean or inland noise."
-    ),
-))
+GREAT_LAKES = register(
+    Region(
+        id="great_lakes",
+        name="Great Lakes and St Lawrence Seaway",
+        boxes=(((49.10, -92.30), (41.20, -76.00)),),
+        measured_rate=1.0,
+        tags=("great_lakes", "usa", "canada"),
+        notes=(
+            "All five lakes plus the connecting waters. MEASURED: 100 distinct "
+            "vessels in 120 s, every position inside a lake - the box does not "
+            "drag in ocean or inland noise."
+        ),
+    )
+)
 
 # -- worldwide: supported, deliberately not the default ---------------------
-WORLD = register(Region(
-    id="world",
-    name="Worldwide",
-    boxes=(((85.0, -180.0), (-85.0, 180.0)),),
-    measured_rate=100.3,
-    tags=("global",),
-    notes=(
-        "⚠ MEASURED 2026-09-02: 100.3 messages/second, 6,017/minute, and "
-        "3,846 DISTINCT VESSELS IN 40 SECONDS - and that is a floor, since "
-        "vessel count grows with the observation window. About 100x the "
-        "Great Lakes rate. The bandwidth is manageable; the ENTITY COUNT is "
-        "not. Worldwide scope means 'any region you choose', not 'everything "
-        "at once'. Offer this only behind a clear warning."
-    ),
-))
+WORLD = register(
+    Region(
+        id="world",
+        name="Worldwide",
+        boxes=(((85.0, -180.0), (-85.0, 180.0)),),
+        measured_rate=100.3,
+        tags=("global",),
+        notes=(
+            "⚠ MEASURED 2026-09-02: 100.3 messages/second, 6,017/minute, and "
+            "3,846 DISTINCT VESSELS IN 40 SECONDS - and that is a floor, since "
+            "vessel count grows with the observation window. About 100x the "
+            "Great Lakes rate. The bandwidth is manageable; the ENTITY COUNT is "
+            "not. Worldwide scope means 'any region you choose', not 'everything "
+            "at once'. Offer this only behind a clear warning."
+        ),
+    )
+)
 
 
 # --------------------------------------------------------------------------
@@ -162,11 +168,12 @@ def boxes_for(region_ids) -> list[list[list[float]]]:
             region = REGIONS[rid]
         except KeyError:
             raise KeyError(
-                f"unknown region {rid!r}; known: {sorted(REGIONS)}") from None
+                f"unknown region {rid!r}; known: {sorted(REGIONS)}"
+            ) from None
         for box in region.boxes:
             for (n, w), (s, e) in split_antimeridian(box):
                 key = (n, w, s, e)
-                if key in seen:      # regions may legitimately overlap
+                if key in seen:  # regions may legitimately overlap
                     continue
                 seen.add(key)
                 out.append([[n, w], [s, e]])

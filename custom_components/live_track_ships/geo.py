@@ -39,21 +39,21 @@ KM_PER_DEGREE_LAT = 111.32
 
 # -- what the user may ask for ---------------------------------------------
 MIN_RADIUS_KM = 1.0
-DEFAULT_RADIUS_KM = 50.0     # Elmhurst to the Chicago River is 24-32 km
-MAX_RADIUS_KM = 500.0        # a 500 km circle is ~785,000 km2; at Solent
-                             # density that is ~34,000 vessels of INGEST, which
-                             # is why the vessel ceiling below also exists
+DEFAULT_RADIUS_KM = 50.0  # Elmhurst to the Chicago River is 24-32 km
+MAX_RADIUS_KM = 500.0  # a 500 km circle is ~785,000 km2; at Solent
+# density that is ~34,000 vessels of INGEST, which
+# is why the vessel ceiling below also exists
 
 # -- what we are willing to keep -------------------------------------------
 # ⚠ REVISED 2026-09-08. These bound the STATE MACHINE and the RECORDER, not
 # the map. ha-map-card renders 154 markers comfortably and clustering is a
 # runtime toggle, so display needs no cap at all.
 DEFAULT_MAX_VESSELS = 1000
-MAX_VESSELS = 5000           # ⚠ CEILING for validation. NOT a default, NOT a
-                             # count. Nothing may treat this as "how many
-                             # vessels there are". A 500 km circle at the
-                             # measured Solent density holds ~34,000, so this
-                             # is the backstop against a pathological radius.
+MAX_VESSELS = 5000  # ⚠ CEILING for validation. NOT a default, NOT a
+# count. Nothing may treat this as "how many
+# vessels there are". A 500 km circle at the
+# measured Solent density holds ~34,000, so this
+# is the backstop against a pathological radius.
 
 
 class RadiusError(ValueError):
@@ -63,7 +63,8 @@ class RadiusError(ValueError):
 def validate_radius(radius_km: float) -> float:
     if not MIN_RADIUS_KM <= radius_km <= MAX_RADIUS_KM:
         raise RadiusError(
-            f"radius {radius_km} km is outside {MIN_RADIUS_KM}-{MAX_RADIUS_KM}")
+            f"radius {radius_km} km is outside {MIN_RADIUS_KM}-{MAX_RADIUS_KM}"
+        )
     return float(radius_km)
 
 
@@ -81,8 +82,7 @@ def distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp = p2 - p1
     dl = math.radians(lon2 - lon1)
-    a = (math.sin(dp / 2) ** 2
-         + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     return EARTH_RADIUS_KM * 2 * math.asin(math.sqrt(a))
 
 
@@ -103,8 +103,9 @@ def listen_margin_km(radius_km: float) -> float:
     return max(LISTEN_MARGIN_FRACTION * radius_km, LISTEN_MARGIN_MIN_KM)
 
 
-def bounding_boxes(lat: float, lon: float, radius_km: float,
-                   margin_km: float = 0.0) -> list[list[list[float]]]:
+def bounding_boxes(
+    lat: float, lon: float, radius_km: float, margin_km: float = 0.0
+) -> list[list[list[float]]]:
     """Boxes covering the circle, ready for the BoundingBoxes payload.
 
     Returns one box normally, two when the circle crosses the antimeridian.
@@ -136,16 +137,21 @@ def bounding_boxes(lat: float, lon: float, radius_km: float,
 
     west, east = lon - dlon, lon + dlon
     if west < -180.0:
-        return [[[north, west + 360.0], [south, 180.0]],
-                [[north, -180.0], [south, east]]]
+        return [
+            [[north, west + 360.0], [south, 180.0]],
+            [[north, -180.0], [south, east]],
+        ]
     if east > 180.0:
-        return [[[north, west], [south, 180.0]],
-                [[north, -180.0], [south, east - 360.0]]]
+        return [
+            [[north, west], [south, 180.0]],
+            [[north, -180.0], [south, east - 360.0]],
+        ]
     return [[[north, west], [south, east]]]
 
 
-def within_radius(centre_lat: float, centre_lon: float, radius_km: float,
-                  lat: float, lon: float) -> bool:
+def within_radius(
+    centre_lat: float, centre_lon: float, radius_km: float, lat: float, lon: float
+) -> bool:
     """True if a position is inside the circle, not merely inside the box."""
     return distance_km(centre_lat, centre_lon, lat, lon) <= radius_km
 
@@ -166,8 +172,14 @@ def hold_rank(distance: float, key, held, hold_km: float) -> float:
     return distance - hold_km if key in held else distance
 
 
-def nearest(centre_lat: float, centre_lon: float, vessels, limit: int,
-            held=(), hold_km: float = 0.0):
+def nearest(
+    centre_lat: float,
+    centre_lon: float,
+    vessels,
+    limit: int,
+    held=(),
+    hold_km: float = 0.0,
+):
     """The `limit` nearest vessels, closest first.
 
     ⚠ When more vessels are in range than the cap allows, WHICH ones we drop

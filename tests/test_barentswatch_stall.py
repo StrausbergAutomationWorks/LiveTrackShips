@@ -12,30 +12,35 @@ A local server stands in for BarentsWatch (token, snapshot and SSE). It pins:
   * MUTATION: with no read timeout (the pre-2026-10-20 code) the dead stream
     is never noticed - proves the dead-stream check can fail
 """
+
 import asyncio
 import json
 import logging
 import pathlib
 import sys
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "custom_components"))
+sys.path.insert(
+    0, str(pathlib.Path(__file__).resolve().parents[1] / "custom_components")
+)
 
-import aiohttp                                                       # noqa: E402
-from aiohttp import web                                              # noqa: E402
+import aiohttp  # noqa: E402
+from aiohttp import web  # noqa: E402
 
-from live_track_ships.sources import barentswatch as B               # noqa: E402
+from live_track_ships.sources import barentswatch as B  # noqa: E402
 
 passed = failed = 0
-READ_TIMEOUT = 0.6     # shortened; the shipped value is 150 s
-KEEPALIVE = 0.2        # shortened; the measured interval is 50 s
+READ_TIMEOUT = 0.6  # shortened; the shipped value is 150 s
+KEEPALIVE = 0.2  # shortened; the measured interval is 50 s
 
 
 def check(label, got, want=True):
     global passed, failed
     ok = got == want
     passed, failed = passed + ok, failed + (not ok)
-    print(f"  {'ok  ' if ok else 'FAIL'} {label}"
-          + ("" if ok else f"   got {got!r} want {want!r}"))
+    print(
+        f"  {'ok  ' if ok else 'FAIL'} {label}"
+        + ("" if ok else f"   got {got!r} want {want!r}")
+    )
 
 
 class Capture(logging.Handler):
@@ -47,15 +52,26 @@ class Capture(logging.Handler):
         self.records.append(record)
 
     def warnings(self, needle):
-        return [r.getMessage() for r in self.records
-                if r.levelno >= logging.WARNING and needle in r.getMessage()]
+        return [
+            r.getMessage()
+            for r in self.records
+            if r.levelno >= logging.WARNING and needle in r.getMessage()
+        ]
 
 
 def row(mmsi):
-    return {"mmsi": mmsi, "latitude": 60.0, "longitude": 5.0, "name": "TEST",
-            "shipType": 70, "speedOverGround": 5.0, "courseOverGround": 90.0,
-            "trueHeading": 90, "msgtime": "2026-10-20T22:05:43+00:00",
-            "stream": "terra"}
+    return {
+        "mmsi": mmsi,
+        "latitude": 60.0,
+        "longitude": 5.0,
+        "name": "TEST",
+        "shipType": 70,
+        "speedOverGround": 5.0,
+        "courseOverGround": 90.0,
+        "trueHeading": 90,
+        "msgtime": "2026-10-20T22:05:43+00:00",
+        "stream": "terra",
+    }
 
 
 async def run_case(mode, seconds, read_timeout):
@@ -76,14 +92,15 @@ async def run_case(mode, seconds, read_timeout):
         i = 0
         while asyncio.get_running_loop().time() < end:
             if mode == "dead":
-                await asyncio.sleep(3600)   # never speaks again
+                await asyncio.sleep(3600)  # never speaks again
             elif mode == "quiet":
                 await asyncio.sleep(KEEPALIVE)
                 await resp.write(b": keep-alive\n\n")
             elif mode == "data":
                 await asyncio.sleep(0.1)
                 await resp.write(
-                    f"data: {json.dumps(row(257000000 + i % 3))}\n\n".encode())
+                    f"data: {json.dumps(row(257000000 + i % 3))}\n\n".encode()
+                )
                 i += 1
         return resp
 
@@ -140,15 +157,16 @@ async def main():
     print("dead stream, read timeout on")
     n, got, cap = await run_case("dead", 3.0, READ_TIMEOUT)
     check("reconnected at least once", n >= 2)
-    check("a 'silent ... reconnecting' WARNING was logged",
-          len(cap.warnings("silent")) >= 1)
+    check(
+        "a 'silent ... reconnecting' WARNING was logged",
+        len(cap.warnings("silent")) >= 1,
+    )
 
     print("data flows with the read timeout on")
     n, got, cap = await run_case("data", 2.0, READ_TIMEOUT)
     check("observations arrive", len(got) >= 10)
     check("still one stream", n, 1)
-    check("identity is the MMSI string", got[0].identity if got else None,
-          "257000000")
+    check("identity is the MMSI string", got[0].identity if got else None, "257000000")
 
     print("MUTATION: no read timeout, dead stream (the pre-fix code)")
     n, got, cap = await run_case("dead", 3.0, None)

@@ -93,7 +93,8 @@ def format_vessels(vessels) -> str:
     """The stored list back as the dialog's text."""
     return "\n".join(
         f"{v['mmsi']} {v['label']}" if v.get("label") else v["mmsi"]
-        for v in vessels or [])
+        for v in vessels or []
+    )
 
 
 class _State:
@@ -101,8 +102,8 @@ class _State:
 
     def __init__(self, obs):
         self.berthed = VesselStore.is_berthed(obs)
-        self.pending = None          # the berthed value waiting out DWELL_S
-        self.since = None            # timestamp of the first fix showing it
+        self.pending = None  # the berthed value waiting out DWELL_S
+        self.since = None  # timestamp of the first fix showing it
         self.destination = _dest(obs.destination)
         self.heard = True
 
@@ -119,13 +120,14 @@ class WatchEvents:
     Assistant in a test. Distances and bearings are from Home Assistant's
     home location."""
 
-    def __init__(self, store, watch_id, watch_name, home_lat, home_lon,
-                 labels, fire, drawn=None):
+    def __init__(
+        self, store, watch_id, watch_name, home_lat, home_lon, labels, fire, drawn=None
+    ):
         self._store = store
         self._watch_id = watch_id
         self._watch_name = watch_name
         self._lat, self._lon = home_lat, home_lon
-        self._labels = labels             # mmsi -> label
+        self._labels = labels  # mmsi -> label
         self._fire = fire
         self._drawn = drawn or (lambda _identity: False)
         self._state: dict[str, _State] = {}
@@ -135,10 +137,10 @@ class WatchEvents:
         """One pass, after every store change (the feed's listener)."""
         present = self._store.present()
         gone = self._store.take_gone()
-        self._store.take_arrivals()       # meaningless for a world circle
+        self._store.take_arrivals()  # meaningless for a world circle
         for identity, obs in present.items():
             s = self._state.get(identity)
-            if s is None:                 # rule 1: the baseline
+            if s is None:  # rule 1: the baseline
                 self._state[identity] = _State(obs)
                 continue
             if not s.heard:
@@ -149,8 +151,7 @@ class WatchEvents:
             if dest is not None:
                 if s.destination is not None and dest != s.destination:
                     previous, s.destination = s.destination, dest
-                    self._announce("destination", obs,
-                                   destination_previous=previous)
+                    self._announce("destination", obs, destination_previous=previous)
                 else:
                     s.destination = dest
         for identity, (reason, last, _outside) in gone.items():
@@ -176,8 +177,12 @@ class WatchEvents:
 
     def payload(self, change, obs, **extra) -> dict:
         identity = obs.identity
-        data: dict = {"watch_id": self._watch_id, "watch": self._watch_name,
-                      "change": change, "identity": identity}
+        data: dict = {
+            "watch_id": self._watch_id,
+            "watch": self._watch_name,
+            "change": change,
+            "identity": identity,
+        }
         label = self._labels.get(identity)
         if label:
             data["label"] = label
@@ -190,9 +195,11 @@ class WatchEvents:
     def _announce(self, change, obs, **extra) -> None:
         try:
             data = self.payload(change, obs, **extra)
-        except Exception:                          # noqa: BLE001
-            _LOGGER.exception("Live Track Ships: watched event for %s not built",
-                              getattr(obs, "identity", "?"))
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception(
+                "Live Track Ships: watched event for %s not built",
+                getattr(obs, "identity", "?"),
+            )
             return
         self.fired[change] = self.fired.get(change, 0) + 1
         self._fire(EVENT_WATCHED, data)
@@ -226,14 +233,20 @@ class WatchEvents:
 def attach(hass, entry, feed) -> WatchEvents:
     """Wire the watch entry's events to Home Assistant. AFTER the platforms,
     as events.attach, so geo_location has claimed this pass's vessels."""
-    owners_key = f"{DOMAIN}_owners"      # geo_location.OWNERS_KEY
+    owners_key = f"{DOMAIN}_owners"  # geo_location.OWNERS_KEY
 
     def _fire(event_type, data):
         hass.bus.async_fire(event_type, data)
 
     events = WatchEvents(
-        feed.store, entry.entry_id, entry.title,
-        hass.config.latitude, hass.config.longitude, feed.labels, fire=_fire,
-        drawn=lambda identity: identity in hass.data.get(owners_key, {}))
+        feed.store,
+        entry.entry_id,
+        entry.title,
+        hass.config.latitude,
+        hass.config.longitude,
+        feed.labels,
+        fire=_fire,
+        drawn=lambda identity: identity in hass.data.get(owners_key, {}),
+    )
     entry.async_on_unload(feed.add_listener(events.run))
     return events

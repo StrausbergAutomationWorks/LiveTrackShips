@@ -44,14 +44,14 @@ class Segment:
 
     @property
     def duration_s(self) -> float:
-        return max(
-            0.0,
-            (self.end.observed_at - self.start.observed_at).total_seconds())
+        return max(0.0, (self.end.observed_at - self.start.observed_at).total_seconds())
 
     @property
     def is_stationary(self) -> bool:
-        return (self.start.latitude == self.end.latitude
-                and self.start.longitude == self.end.longitude)
+        return (
+            self.start.latitude == self.end.latitude
+            and self.start.longitude == self.end.longitude
+        )
 
     def position_at(self, when: _dt.datetime):
         """Position along the segment. NEVER outside it.
@@ -69,10 +69,8 @@ class Segment:
         frac = (when - self.start.observed_at).total_seconds() / d
         frac = min(1.0, max(0.0, frac))
         return (
-            self.start.latitude
-            + (self.end.latitude - self.start.latitude) * frac,
-            self.start.longitude
-            + (self.end.longitude - self.start.longitude) * frac,
+            self.start.latitude + (self.end.latitude - self.start.latitude) * frac,
+            self.start.longitude + (self.end.longitude - self.start.longitude) * frac,
         )
 
 
@@ -131,10 +129,12 @@ class Track:
         if seg is None or seg.start.latitude is None:
             return self._latest
         extra = dict(self._latest.extra)
-        extra.update({
-            "previous_latitude": seg.start.latitude,
-            "previous_longitude": seg.start.longitude,
-            "previous_observed_at": seg.start.observed_at,
-            "segment_duration_s": seg.duration_s,
-        })
+        extra.update(
+            {
+                "previous_latitude": seg.start.latitude,
+                "previous_longitude": seg.start.longitude,
+                "previous_observed_at": seg.start.observed_at,
+                "segment_duration_s": seg.duration_s,
+            }
+        )
         return dataclasses.replace(self._latest, extra=extra)

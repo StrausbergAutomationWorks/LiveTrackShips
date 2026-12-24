@@ -85,9 +85,15 @@ class DigitrafficSource:
 
     domain = "live_track_ships"
 
-    def __init__(self, session, latitude, longitude, radius_km,
-                 position_interval_s=DEFAULT_POSITION_INTERVAL_S,
-                 static_interval_s=DEFAULT_STATIC_INTERVAL_S):
+    def __init__(
+        self,
+        session,
+        latitude,
+        longitude,
+        radius_km,
+        position_interval_s=DEFAULT_POSITION_INTERVAL_S,
+        static_interval_s=DEFAULT_STATIC_INTERVAL_S,
+    ):
         self._session = session
         self._lat = latitude
         self._lon = longitude
@@ -99,11 +105,10 @@ class DigitrafficSource:
 
     # -- HTTP -------------------------------------------------------------
     async def _get(self, path, params=None):
-        headers = {"Digitraffic-User": USER_AGENT,
-                   "Accept-Encoding": "gzip"}
-        async with self._session.get(BASE + path, params=params,
-                                     headers=headers,
-                                     timeout=60) as resp:
+        headers = {"Digitraffic-User": USER_AGENT, "Accept-Encoding": "gzip"}
+        async with self._session.get(
+            BASE + path, params=params, headers=headers, timeout=60
+        ) as resp:
             resp.raise_for_status()
             return await resp.json()
 
@@ -112,7 +117,7 @@ class DigitrafficSource:
         stop positions - names are a nicety, positions are the product."""
         try:
             rows = await self._get(VESSELS)
-        except Exception as exc:                      # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
             _LOGGER.warning("Digitraffic static refresh failed: %s", exc)
             return
         self._static = {str(r["mmsi"]): r for r in rows if r.get("mmsi")}
@@ -132,8 +137,11 @@ class DigitrafficSource:
         # The real instant is timestampExternal, in MILLISECONDS. Digitraffic's
         # own docs warn that location and metadata use different units.
         ms = props.get("timestampExternal")
-        observed = (_dt.datetime.fromtimestamp(ms / 1000, _dt.timezone.utc)
-                    if ms else _dt.datetime.now(_dt.timezone.utc))
+        observed = (
+            _dt.datetime.fromtimestamp(ms / 1000, _dt.timezone.utc)
+            if ms
+            else _dt.datetime.now(_dt.timezone.utc)
+        )
 
         static = self._static.get(str(mmsi), {})
         ship_type = _clean(static.get("shipType"), SHIP_TYPE_UNAVAILABLE)
@@ -157,8 +165,7 @@ class DigitrafficSource:
         # and type 0 - over twice the longest ship ever built. Clamp rather
         # than publish a nonsense dimension.
         if length and length > MAX_PLAUSIBLE_LENGTH_M:
-            _LOGGER.debug("implausible length %s m for MMSI %s, dropped",
-                          length, mmsi)
+            _LOGGER.debug("implausible length %s m for MMSI %s, dropped", length, mmsi)
             length = beam = None
         # ⚠ A+B is the length of the whole UNIT. For an articulated tug-barge
         # that is the pair, not the hull. See 05_SHARED_LESSONS.md B2.
@@ -191,25 +198,29 @@ class DigitrafficSource:
             # motion. See 05_SHARED_LESSONS.md D3a.
             max_extrapolation_s=None,
             raw_message_type="DigitrafficLocation",
-            extra={"pos_acc": props.get("posAcc"),
-                   "raim": props.get("raim")},
+            extra={"pos_acc": props.get("posAcc"), "raim": props.get("raim")},
         )
 
     # -- the loop ---------------------------------------------------------
     async def observations(self):
         while True:
             now = _dt.datetime.now(_dt.timezone.utc)
-            stale = (self._static_fetched_at is None
-                     or (now - self._static_fetched_at).total_seconds()
-                     >= self._static_interval)
+            stale = (
+                self._static_fetched_at is None
+                or (now - self._static_fetched_at).total_seconds()
+                >= self._static_interval
+            )
             if stale:
                 await self._refresh_static()
 
-            params = {"latitude": self._lat, "longitude": self._lon,
-                      "radius": self._radius}
+            params = {
+                "latitude": self._lat,
+                "longitude": self._lon,
+                "radius": self._radius,
+            }
             try:
                 data = await self._get(LOCATIONS, params)
-            except Exception as exc:                  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001
                 _LOGGER.warning("Digitraffic poll failed: %s", exc)
                 await asyncio.sleep(self._position_interval)
                 continue

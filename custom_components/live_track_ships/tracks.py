@@ -43,7 +43,7 @@ MIN_MOVE_M = 25.0
 MAX_QUIET_S = 600
 MIN_GAP_S = 30
 SAVE_INTERVAL_S = 300
-FUTURE_SLACK_S = 300        # a fix stamped further ahead than this is a bad clock, not kept
+FUTURE_SLACK_S = 300  # a fix stamped further ahead than this is a bad clock, not kept
 _IDENTITY = re.compile(r"^\d{1,9}$")
 
 
@@ -70,7 +70,9 @@ def valid_hours(value) -> int:
     except (TypeError, ValueError):
         raise ValueError("hours must be a number") from None
     if h != int(h) or not MIN_HOURS <= h <= MAX_HOURS:
-        raise ValueError(f"hours must be a whole number from {MIN_HOURS} to {MAX_HOURS}")
+        raise ValueError(
+            f"hours must be a whole number from {MIN_HOURS} to {MAX_HOURS}"
+        )
     return int(h)
 
 
@@ -104,7 +106,7 @@ class TrackBook:
         if pts:
             lt, llat, llon = pts[-1]
             gap = t - lt
-            if gap < MIN_GAP_S:            # also drops a duplicate relay and an out-of-order fix
+            if gap < MIN_GAP_S:  # also drops a duplicate relay and an out-of-order fix
                 return False
             if gap < MAX_QUIET_S and distance_m(llat, llon, lat, lon) < MIN_MOVE_M:
                 return False
@@ -127,10 +129,18 @@ class TrackBook:
     def points(self, identity) -> list:
         """[[lat, lon, epoch_s], ...] inside the window, oldest first (the order the card draws)."""
         horizon = self._clock() - self.hours * 3600
-        return [[la, lo, t] for t, la, lo in self._tracks.get(str(identity), ()) if t >= horizon]
+        return [
+            [la, lo, t]
+            for t, la, lo in self._tracks.get(str(identity), ())
+            if t >= horizon
+        ]
 
     def answer(self, identity) -> dict:
-        return {"identity": str(identity), "hours": self.hours, "points": self.points(identity)}
+        return {
+            "identity": str(identity),
+            "hours": self.hours,
+            "points": self.points(identity),
+        }
 
     def counts(self) -> tuple[int, int]:
         return len(self._tracks), sum(len(p) for p in self._tracks.values())
@@ -165,7 +175,7 @@ class TrackBook:
                 data = json.load(f)
         except FileNotFoundError:
             return
-        except Exception as exc:                      # noqa: BLE001 - a bad file is started over, never fatal
+        except Exception as exc:  # noqa: BLE001 - a bad file is started over, never fatal
             _LOGGER.warning("Vessel track file not read, starting empty: %s", exc)
             return
         try:
@@ -176,8 +186,13 @@ class TrackBook:
         for ident, pts in (tracks or {}).items():
             if not _IDENTITY.match(str(ident)) or not isinstance(pts, list):
                 continue
-            good = [p for p in pts if isinstance(p, list) and len(p) == 3
-                    and all(isinstance(x, (int, float)) for x in p)]
+            good = [
+                p
+                for p in pts
+                if isinstance(p, list)
+                and len(p) == 3
+                and all(isinstance(x, (int, float)) for x in p)
+            ]
             good.sort(key=lambda p: p[0])
             if good:
                 self._tracks[str(ident)] = [[int(t), la, lo] for t, la, lo in good]
@@ -189,7 +204,11 @@ class TrackBook:
             return
         tmp = self.path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"v": 1, "hours": self.hours, "tracks": self._tracks}, f, separators=(",", ":"))
+            json.dump(
+                {"v": 1, "hours": self.hours, "tracks": self._tracks},
+                f,
+                separators=(",", ":"),
+            )
         os.replace(tmp, self.path)
         self._dirty = False
 
@@ -200,7 +219,7 @@ class TrackBook:
             self.prune()
             try:
                 await hass.async_add_executor_job(self.save)
-            except Exception as exc:                  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001
                 _LOGGER.warning("Vessel track file not saved: %s", exc)
 
 
@@ -230,10 +249,15 @@ async def shared(hass):
     book = hass.data.get(STORE_KEY)
     if book is None:
         from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE
-        book = hass.data[STORE_KEY] = TrackBook(hass.config.path(".storage", CACHE_NAME))
+
+        book = hass.data[STORE_KEY] = TrackBook(
+            hass.config.path(".storage", CACHE_NAME)
+        )
         await hass.async_add_executor_job(book.load)
         hass.http.register_view(_make_view(book))
-        book._task = hass.async_create_background_task(book.run(hass), "saw_vessel_tracks")
+        book._task = hass.async_create_background_task(
+            book.run(hass), "saw_vessel_tracks"
+        )
 
         async def _final(_event):
             book.prune()

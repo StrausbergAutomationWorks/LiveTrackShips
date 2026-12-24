@@ -3,6 +3,7 @@
 Loads sources/base.py and icons.py by FILE PATH, so it runs anywhere with no
 Home Assistant installed (SSOT item 22). Run: python test_object_kind.py
 """
+
 import datetime as dt
 import importlib.util
 import os
@@ -62,20 +63,38 @@ check("974 EPIRB", k("974123456"), "distress_beacon")
 # message type wins
 check("AtoN message", k("257000000", "X", None, "AidsToNavigationReport"), "aton")
 check("base message", k("257000000", None, None, "BaseStationReport"), "base_station")
-check("SAR message", k("257000000", None, None,
-                       "StandardSearchAndRescueAircraftReport"), "sar_aircraft")
+check(
+    "SAR message",
+    k("257000000", None, None, "StandardSearchAndRescueAircraftReport"),
+    "sar_aircraft",
+)
 
 now = dt.datetime.now(dt.timezone.utc)
-o = base.Observation(identity="586707076", source="live_track_ships",
-                     observed_at=now, name="FISHING BOUY")
+o = base.Observation(
+    identity="586707076",
+    source="live_track_ships",
+    observed_at=now,
+    name="FISHING BOUY",
+)
 check("Observation.kind", o.kind, "net_buoy")
 check("Observation.is_vessel buoy", o.is_vessel, False)
-v = base.Observation(identity="257047800", source="live_track_ships",
-                     observed_at=now, name="FYRGLIMT")
+v = base.Observation(
+    identity="257047800", source="live_track_ships", observed_at=now, name="FYRGLIMT"
+)
 check("Observation.is_vessel ship", v.is_vessel, True)
-check("OBJECT_KINDS covers the answers", set(base.OBJECT_KINDS) >= {
-    "vessel", "net_buoy", "aton", "base_station", "sar_aircraft",
-    "distress_beacon"}, True)
+check(
+    "OBJECT_KINDS covers the answers",
+    set(base.OBJECT_KINDS)
+    >= {
+        "vessel",
+        "net_buoy",
+        "aton",
+        "base_station",
+        "sar_aircraft",
+        "distress_beacon",
+    },
+    True,
+)
 
 # the icon
 check("netbuoy is a key", icons.valid_key("netbuoy"), True)
@@ -87,8 +106,11 @@ for deg in (None, 0, 45, 185):
         svg = icons.render(p, "netbuoy", deg, 64, "police", 0.47, badge)
         ET.fromstring(svg)
         check("paint kept deg=%s badge=%s" % (deg, badge), "#FA8072" in svg, True)
-        check("no tone fill deg=%s badge=%s" % (deg, badge),
-              icons.TONES["police"] in svg, False)
+        check(
+            "no tone fill deg=%s badge=%s" % (deg, badge),
+            icons.TONES["police"] in svg,
+            False,
+        )
 # a vessel icon that is not painted is still filled with its tone and
 # decoloured (2026-09-28: cargo and the rest of the vessel palette now paint
 # their own colours - icons.VESSEL_PAINTED - so this uses generic)
@@ -98,22 +120,44 @@ check("generic is not painted", "generic" in icons.PAINTED, False)
 
 # SAR aircraft: ITU-R M.585-8 seventh digit, 1 fixed-wing, 5 helicopter, optional
 # the airframe is decided ONCE, in base.sar_airframe; the icon maps it (backlog 258)
-check("111265103 fixed-wing", icons.pick_sar(base.sar_airframe("111265103")), "sarplane")
+check(
+    "111265103 fixed-wing", icons.pick_sar(base.sar_airframe("111265103")), "sarplane"
+)
 check("111265583 helicopter", icons.pick_sar(base.sar_airframe("111265583")), "sarheli")
-check("111257001 unmarked -> helicopter (NOR-002 is one)", icons.pick_sar(base.sar_airframe("111257001")), "sarheli")
+check(
+    "111257001 unmarked -> helicopter (NOR-002 is one)",
+    icons.pick_sar(base.sar_airframe("111257001")),
+    "sarheli",
+)
 check("sar tone", icons.tone_for_kind("sar_aircraft"), "sar")
 check("net buoy tone", icons.tone_for_kind("net_buoy"), "default")
 check("sar weight", icons.weight_for("sarheli", None), icons.SMALLEST_AIRCRAFT_WEIGHT)
 for deg in (None, 90):
     for badge in (True, False):
-        h = icons.render(icons.icon_path("sarheli"), "sarheli", deg, 64, "sar", 0.47, badge)
+        h = icons.render(
+            icons.icon_path("sarheli"), "sarheli", deg, 64, "sar", 0.47, badge
+        )
         ET.fromstring(h)
-        check("rotor animation survives render deg=%s badge=%s" % (deg, badge),
-              '<animateTransform attributeName="transform" type="rotate" from="0 100 100"' in h, True)
-        check("heli drawn orange deg=%s badge=%s" % (deg, badge), icons.TONES["sar"] in h, True)
-        p = icons.render(icons.icon_path("sarplane"), "sarplane", deg, 64, "sar", 0.47, badge)
+        check(
+            "rotor animation survives render deg=%s badge=%s" % (deg, badge),
+            '<animateTransform attributeName="transform" type="rotate" from="0 100 100"'
+            in h,
+            True,
+        )
+        check(
+            "heli drawn orange deg=%s badge=%s" % (deg, badge),
+            icons.TONES["sar"] in h,
+            True,
+        )
+        p = icons.render(
+            icons.icon_path("sarplane"), "sarplane", deg, 64, "sar", 0.47, badge
+        )
         ET.fromstring(p)
-        check("plane has no animation deg=%s badge=%s" % (deg, badge), "animate" in p, False)
+        check(
+            "plane has no animation deg=%s badge=%s" % (deg, badge),
+            "animate" in p,
+            False,
+        )
 
 # --- backlog 258: map_layer (D10), object_ids (D11), one airframe decision ---
 af = base.sar_airframe
@@ -130,15 +174,30 @@ for kd in ("net_buoy", "aton", "base_station", "distress_beacon"):
 check("layer unknown kind fixed", ml("something_new", "1"), "fixed")
 check("layer SAR heli air_low", ml("sar_aircraft", "111257001"), "air_low")
 check("layer SAR plane air", ml("sar_aircraft", "111265103"), "air")
-check("layer SAR message, ship MMSI -> heli", ml(k("257000000", None, None,
-      "StandardSearchAndRescueAircraftReport"), "257000000"), "air_low")
+check(
+    "layer SAR message, ship MMSI -> heli",
+    ml(
+        k("257000000", None, None, "StandardSearchAndRescueAircraftReport"), "257000000"
+    ),
+    "air_low",
+)
 for m in ("111265103", "111265583", "111257001", "111000000", "11126510", None):
     pair = (icons.pick_sar(af(m)), ml("sar_aircraft", m))
-    check("icon and layer agree for %s" % m, pair in
-          (("sarplane", "air"), ("sarheli", "air_low")), True)
+    check(
+        "icon and layer agree for %s" % m,
+        pair in (("sarplane", "air"), ("sarheli", "air_low")),
+        True,
+    )
 # the rotor survives the new path
-h = icons.render(icons.icon_path(icons.pick_sar(af("111257001"))), "sarheli",
-                 None, 64, "sar", 0.47, False)
+h = icons.render(
+    icons.icon_path(icons.pick_sar(af("111257001"))),
+    "sarheli",
+    None,
+    64,
+    "sar",
+    0.47,
+    False,
+)
 check("NOR-002 still gets the spinning rotor", "animateTransform" in h, True)
 
 vi = base.valid_imo
@@ -158,8 +217,11 @@ check("imo non-ASCII digits", vi("\u0669\u0660\u0667\u0664\u0667\u0662\u0669"), 
 
 oi = base.object_ids
 check("ids mmsi only", oi("257047800"), {"mmsi": "257047800"})
-check("ids mmsi and imo", oi("257047800", 9074729),
-      {"mmsi": "257047800", "imo": "9074729"})
+check(
+    "ids mmsi and imo",
+    oi("257047800", 9074729),
+    {"mmsi": "257047800", "imo": "9074729"},
+)
 check("ids bad imo dropped", oi("257047800", "101210706"), {"mmsi": "257047800"})
 check("ids mmsi is a str", type(oi("257047800")["mmsi"]), str)
 check("ids imo is a str", type(oi("257047800", 9074729)["imo"]), str)
@@ -174,14 +236,29 @@ bb = icons.buoy_bearing
 check("buoy heading wins", bb(33, 200), (33.0, "heading"))
 check("buoy course at any speed", bb(None, 200), (200.0, "course"))
 check("buoy course 0 while drifting is north", bb(None, 0, 0.4), (0.0, "course"))
-check("buoy course 0 at speed 0 is NO course (Lee 2026-09-29)", bb(None, 0, 0.0), (None, None))
+check(
+    "buoy course 0 at speed 0 is NO course (Lee 2026-09-29)",
+    bb(None, 0, 0.0),
+    (None, None),
+)
 check("buoy course 360 with no speed is NO course", bb(None, 360), (None, None))
 check("buoy course 200 at speed 0 is used", bb(None, 200, 0.0), (200.0, "course"))
 check("buoy nothing", bb(None, None), (None, None))
 check("buoy rest direction is WEST (Lee 2026-09-29)", icons.BUOY_REST_DEG, 270)
-check("vessels keep the 2 kn rule: below it a course is held, never basis course",
-      icons.bearing(None, 200, 1.0, None), (200.0, "held"))
-svg = icons.render(icons.icon_path("netbuoy"), "netbuoy", icons.BUOY_REST_DEG, 64, "default", 0.47, False)
+check(
+    "vessels keep the 2 kn rule: below it a course is held, never basis course",
+    icons.bearing(None, 200, 1.0, None),
+    (200.0, "held"),
+)
+svg = icons.render(
+    icons.icon_path("netbuoy"),
+    "netbuoy",
+    icons.BUOY_REST_DEG,
+    64,
+    "default",
+    0.47,
+    False,
+)
 check("a west-drawn fish is turned 270", "rotate(270 100 100)" in svg, True)
 ET.fromstring(svg)
 check("a west-drawn fish keeps its paint", "#FA8072" in svg, True)

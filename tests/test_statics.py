@@ -4,6 +4,7 @@ the Open Waters adapter's use of it (aisstream's until backlog 371).
 Loads the `sources` package by FILE PATH, so it runs anywhere with no Home
 Assistant installed (SSOT item 22). Run: python test_statics.py
 """
+
 import importlib
 import json
 import os
@@ -44,32 +45,74 @@ class Clock:
 # lat/lon beside them and NO ShipName. Only type 19 (Extended Class B) carries a name with its position, so a
 # position that names its vessel is built as one; the reassignment guard can only work on those.
 def _ev(mmsi, mt, body, lat=41.9, lon=-87.6):
-    return {"type": "event", "mmsi": int(mmsi), "msg_type": mt, "message": body, "lat": lat, "lon": lon,
-            "time": "2026-09-26T16:00:00.123456789Z", "source": "aishub",
-            "attribution": "Open Waters AIS (https://openwaters.io/ais/). AISHub (https://www.aishub.net)"}
+    return {
+        "type": "event",
+        "mmsi": int(mmsi),
+        "msg_type": mt,
+        "message": body,
+        "lat": lat,
+        "lon": lon,
+        "time": "2026-09-26T16:00:00.123456789Z",
+        "source": "aishub",
+        "attribution": "Open Waters AIS (https://openwaters.io/ais/). AISHub (https://www.aishub.net)",
+    }
 
 
-def msg5(mmsi, name, typ, cs="WDA1234", imo=9876543, a=20, b=10, c=4, d=4,
-         dest="CHICAGO", draught=3.2):
-    return _ev(mmsi, "ShipStaticData", {
-        "Name": name, "Type": typ, "CallSign": cs, "ImoNumber": imo,
-        "Destination": dest, "MaximumStaticDraught": draught,
-        "Dimension": {"A": a, "B": b, "C": c, "D": d}})
+def msg5(
+    mmsi,
+    name,
+    typ,
+    cs="WDA1234",
+    imo=9876543,
+    a=20,
+    b=10,
+    c=4,
+    d=4,
+    dest="CHICAGO",
+    draught=3.2,
+):
+    return _ev(
+        mmsi,
+        "ShipStaticData",
+        {
+            "Name": name,
+            "Type": typ,
+            "CallSign": cs,
+            "ImoNumber": imo,
+            "Destination": dest,
+            "MaximumStaticDraught": draught,
+            "Dimension": {"A": a, "B": b, "C": c, "D": d},
+        },
+    )
 
 
 def msg24b(mmsi, typ, valid=True, cs="", a=6, b=4):
-    return _ev(mmsi, "StaticDataReport", {
-        "PartNumber": True,
-        "ReportA": {"Valid": False, "Name": ""},
-        "ReportB": {"Valid": valid, "ShipType": typ, "CallSign": cs,
-                    "Dimension": {"A": a, "B": b, "C": 1, "D": 2}}})
+    return _ev(
+        mmsi,
+        "StaticDataReport",
+        {
+            "PartNumber": True,
+            "ReportA": {"Valid": False, "Name": ""},
+            "ReportB": {
+                "Valid": valid,
+                "ShipType": typ,
+                "CallSign": cs,
+                "Dimension": {"A": a, "B": b, "C": 1, "D": 2},
+            },
+        },
+    )
 
 
 def msg24a(mmsi, name):
-    return _ev(mmsi, "StaticDataReport", {
-        "PartNumber": False,
-        "ReportA": {"Valid": True, "Name": name},
-        "ReportB": {"Valid": False}})
+    return _ev(
+        mmsi,
+        "StaticDataReport",
+        {
+            "PartNumber": False,
+            "ReportA": {"Valid": True, "Name": name},
+            "ReportB": {"Valid": False},
+        },
+    )
 
 
 def pos(mmsi, name, cls="A"):
@@ -77,7 +120,9 @@ def pos(mmsi, name, cls="A"):
     if name:
         body["Name"] = name
         return _ev(mmsi, "ExtendedClassBPositionReport", body)
-    return _ev(mmsi, "PositionReport" if cls == "A" else "StandardClassBPositionReport", body)
+    return _ev(
+        mmsi, "PositionReport" if cls == "A" else "StandardClassBPositionReport", body
+    )
 
 
 def source(cache):
@@ -90,7 +135,11 @@ path = os.path.join(tmp, st.FILE_NAME)
 # -- 1. the join within one run, unchanged -----------------------------------
 c1 = st.StaticCache()
 s1 = source(c1)
-check("static returns no observation", s1._to_observation(msg5("367000001", "ODYSSEY CHICAGO_IVER", 60)), None)
+check(
+    "static returns no observation",
+    s1._to_observation(msg5("367000001", "ODYSSEY CHICAGO_IVER", 60)),
+    None,
+)
 o = s1._to_observation(pos("367000001", "ODYSSEY CHICAGO_IVER"))
 check("run: type", o.ship_type, 60)
 check("run: length", o.length_m, 30.0)
@@ -125,7 +174,11 @@ check("guard: spacing/case/punctuation are not a difference", o.ship_type, 60)
 o = s2._to_observation(pos("367000001", ""))
 check("guard: no name now, record used", o.ship_type, 60)
 o = s2._to_observation(pos("367000001", "", "A"))
-check("Open Waters: a Class A position names nothing, so the record's name is used", o.name, "ODYSSEY CHICAGO_IVER")
+check(
+    "Open Waters: a Class A position names nothing, so the record's name is used",
+    o.name,
+    "ODYSSEY CHICAGO_IVER",
+)
 s2._to_observation(msg5("367000001", "SOMEONE ELSE", 52))
 o = s2._to_observation(pos("367000001", "SOMEONE ELSE"))
 check("guard lifted by a fresh static", o.ship_type, 52)
@@ -145,9 +198,16 @@ st.save(path_b, cb.take_dirty(), [])
 cb2 = st.StaticCache()
 cb2.load_rows(st.load(path_b))
 sb2 = source(cb2)
-check("B: restart type", sb2._to_observation(pos("338123456", "SEADOG IV", "B")).ship_type, 37)
-check("B: restart, Part A name kept for the guard",
-      sb2._to_observation(pos("338123456", "SEA DOG", "B")).ship_type, None)
+check(
+    "B: restart type",
+    sb2._to_observation(pos("338123456", "SEADOG IV", "B")).ship_type,
+    37,
+)
+check(
+    "B: restart, Part A name kept for the guard",
+    sb2._to_observation(pos("338123456", "SEA DOG", "B")).ship_type,
+    None,
+)
 n0 = len(cb2)
 sb2._to_observation(msg24b("338999999", 37, valid=False))
 check("B: invalid Part B creates nothing", len(cb2), n0)
@@ -178,7 +238,7 @@ cm = st.StaticCache(retention_s=10_000, max_entries=3, clock=clk)
 for i in range(5):
     cm.update(f"20000000{i}", {"type": 70})
     clk.t += 1
-cm.update("200000000", {"type": 70})          # heard again: now the newest
+cm.update("200000000", {"type": 70})  # heard again: now the newest
 gone = sorted(cm.evict())
 check("ceiling: least recently heard go first", gone, ["200000001", "200000002"])
 check("ceiling: re-heard one kept", "200000000" in cm, True)
@@ -198,15 +258,23 @@ clk.t = 2000
 cd.update("300000001", {"type": 61})
 st.save(path_d, cd.take_dirty(), [])
 con = sqlite3.connect(path_d)
-r = con.execute("SELECT type, first_seen, last_seen FROM vessel_static WHERE mmsi='300000001'").fetchone()
+r = con.execute(
+    "SELECT type, first_seen, last_seen FROM vessel_static WHERE mmsi='300000001'"
+).fetchone()
 check("upsert: new type, first_seen kept, last_seen advanced", r, (61, 1000, 2000))
-check("meta schema_version", con.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone(), ("1",))
+check(
+    "meta schema_version",
+    con.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone(),
+    ("1",),
+)
 con.close()
-cx = st.StaticCache(clock=Clock(5000))      # a later run that did not read back
+cx = st.StaticCache(clock=Clock(5000))  # a later run that did not read back
 cx.update("300000001", {"type": 62})
 st.save(path_d, cx.take_dirty(), [])
 con = sqlite3.connect(path_d)
-r = con.execute("SELECT type, first_seen, last_seen FROM vessel_static WHERE mmsi='300000001'").fetchone()
+r = con.execute(
+    "SELECT type, first_seen, last_seen FROM vessel_static WHERE mmsi='300000001'"
+).fetchone()
 con.close()
 check("upsert: the older first_seen on disk survives", r, (62, 1000, 5000))
 st.save(path_d, [], ["300000001"])
@@ -214,7 +282,11 @@ check("an eviction deletes the row", st.load(path_d), [])
 cd.update("300000003", {"type": 30})
 rows = cd.take_dirty()
 cd.mark_dirty(r[0] for r in rows)
-check("mark_dirty puts a failed write back", [r[0] for r in cd.take_dirty()], ["300000003"])
+check(
+    "mark_dirty puts a failed write back",
+    [r[0] for r in cd.take_dirty()],
+    ["300000003"],
+)
 
 # -- 8. read-back never overwrites what was heard this run ------------------
 cl = st.StaticCache()

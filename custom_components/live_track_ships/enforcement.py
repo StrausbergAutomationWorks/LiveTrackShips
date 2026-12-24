@@ -20,6 +20,16 @@ geo_location.py and the tests read them here as before. Change a rule in the lib
 from __future__ import annotations
 
 from saw_livetrack.enforcement_vessels import (  # noqa: F401  (re-exports)
-    LIST_ATTRIBUTION, LIST_LIGHTS, LIST_TONE, MAX_LABEL_CHARS, OPERATOR_SHORT_MAX, attribution, attributes,
-    label, lights, listed, name, operator_short,
+    LIST_ATTRIBUTION,
+    LIST_LIGHTS,
+    LIST_TONE,
+    MAX_LABEL_CHARS,
+    OPERATOR_SHORT_MAX,
+    attribution,
+    attributes,
+    label,
+    lights,
+    listed,
+    name,
+    operator_short,
 )

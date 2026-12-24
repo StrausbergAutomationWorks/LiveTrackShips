@@ -29,8 +29,17 @@ class OpenWatersSource:
 
     domain = "live_track_ships"
 
-    def __init__(self, session, token, boxes, statics=None, store=None,
-                 consumer=None, create_task=None, mmsis=None):
+    def __init__(
+        self,
+        session,
+        token,
+        boxes,
+        statics=None,
+        store=None,
+        consumer=None,
+        create_task=None,
+        mmsis=None,
+    ):
         self._session = session
         self._token = token or ""
         self._boxes = boxes
@@ -45,8 +54,8 @@ class OpenWatersSource:
         # The client's connections parse into client.statics, the instance's one cache (Ships loads and saves it,
         # item 262). This parser serves _to_observation only.
         self._parser = _lib.Parser(
-            statics if statics is not None else self._client.statics,
-            self.domain)
+            statics if statics is not None else self._client.statics, self.domain
+        )
         self._added = False
 
     @property
@@ -61,13 +70,25 @@ class OpenWatersSource:
         """Yield Observations until closed. The client reconnects; nothing here does."""
         queue: asyncio.Queue = asyncio.Queue()
         if self._mmsis:
-            self._client.add_vessels(self._consumer, self._session, self._token,
-                                     self._mmsis, queue.put_nowait,
-                                     self.domain, create_task=self._create_task)
+            self._client.add_vessels(
+                self._consumer,
+                self._session,
+                self._token,
+                self._mmsis,
+                queue.put_nowait,
+                self.domain,
+                create_task=self._create_task,
+            )
         else:
-            self._client.add_area(self._consumer, self._session, self._token,
-                                  self._boxes, queue.put_nowait, self.domain,
-                                  create_task=self._create_task)
+            self._client.add_area(
+                self._consumer,
+                self._session,
+                self._token,
+                self._boxes,
+                queue.put_nowait,
+                self.domain,
+                create_task=self._create_task,
+            )
         self._added = True
         try:
             while True:

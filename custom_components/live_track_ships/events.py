@@ -57,8 +57,17 @@ EXIT_GRACE_S = 120
 
 # Omitted for anything that is not a vessel (sources/base.py object_kind).
 # ONE copy: geo_location.py imports it from here.
-VESSEL_ONLY = ("ship_type", "ship_type_label", "call_sign", "destination",
-               "imo", "length_m", "beam_m", "draught_m", "nav_status")
+VESSEL_ONLY = (
+    "ship_type",
+    "ship_type_label",
+    "call_sign",
+    "destination",
+    "imo",
+    "length_m",
+    "beam_m",
+    "draught_m",
+    "nav_status",
+)
 # Objects that do not move.
 FIXED_KINDS = frozenset(("aton", "base_station"))
 MOTION = ("course_deg", "heading_deg", "speed_kmh", "rate_of_turn_dps")
@@ -80,8 +89,18 @@ class AreaEvents:
     .cancel()` are passed in, so the logic runs without Home Assistant in a
     test; `clock` is monotonic seconds."""
 
-    def __init__(self, store, area_id, area_name, lat, lon, fire, call_later,
-                 clock=time.monotonic, drawn=None):
+    def __init__(
+        self,
+        store,
+        area_id,
+        area_name,
+        lat,
+        lon,
+        fire,
+        call_later,
+        clock=time.monotonic,
+        drawn=None,
+    ):
         self._store = store
         self._area_id = area_id
         self._area_name = area_name
@@ -97,7 +116,7 @@ class AreaEvents:
         # identity -> (deadline, reason, last fix inside, fix outside or None)
         self._leaving: dict = {}
         self._timer = None
-        self.fired = {EVENT_ENTRY: 0, EVENT_EXIT: 0}   # for tests and logs
+        self.fired = {EVENT_ENTRY: 0, EVENT_EXIT: 0}  # for tests and logs
 
     def run(self) -> None:
         """One pass: called after every store change (the feed's coalesced
@@ -107,17 +126,23 @@ class AreaEvents:
         gone = self._store.take_gone()
         arrivals = self._store.take_arrivals()
         for identity, obs in present.items():
-            self._leaving.pop(identity, None)          # back inside: no exit
+            self._leaving.pop(identity, None)  # back inside: no exit
             if identity not in self._inside and identity in arrivals:
                 self._announced.add(identity)
                 self._announce(EVENT_ENTRY, obs)
             self._inside[identity] = obs
-        for identity in [k for k in self._inside
-                         if k not in present and k not in self._leaving]:
+        for identity in [
+            k for k in self._inside if k not in present and k not in self._leaving
+        ]:
             reason, last, outside = gone.get(
-                identity, ("silent", self._inside[identity], None))
-            self._leaving[identity] = (now + EXIT_GRACE_S, reason,
-                                       last or self._inside[identity], outside)
+                identity, ("silent", self._inside[identity], None)
+            )
+            self._leaving[identity] = (
+                now + EXIT_GRACE_S,
+                reason,
+                last or self._inside[identity],
+                outside,
+            )
         for identity, (due, reason, last, outside) in list(self._leaving.items()):
             if due <= now:
                 del self._leaving[identity]
@@ -134,8 +159,7 @@ class AreaEvents:
             self._timer = None
         if self._leaving:
             due = min(v[0] for v in self._leaving.values())
-            self._timer = self._call_later(max(0.0, due - now) + 0.5,
-                                           self._tick)
+            self._timer = self._call_later(max(0.0, due - now) + 0.5, self._tick)
 
     def _tick(self, *_args) -> None:
         self._timer = None
@@ -149,9 +173,11 @@ class AreaEvents:
     def _announce(self, event_type, obs, outside=None, reason=None) -> None:
         try:
             data = self.payload(obs, outside, reason)
-        except Exception:                          # noqa: BLE001
-            _LOGGER.exception("Live Track Ships: event for %s not built",
-                              getattr(obs, "identity", "?"))
+        except Exception:  # noqa: BLE001
+            _LOGGER.exception(
+                "Live Track Ships: event for %s not built",
+                getattr(obs, "identity", "?"),
+            )
             return
         self.fired[event_type] += 1
         self._fire(event_type, data)
@@ -162,8 +188,11 @@ class AreaEvents:
         never a placeholder. For an exit HEARD outside, the position and
         motion are the fix outside, the identity and details the last fix
         inside (a fix outside may come before the details are relayed)."""
-        data: dict = {"area_id": self._area_id, "area": self._area_name,
-                      "identity": obs.identity}
+        data: dict = {
+            "area_id": self._area_id,
+            "area": self._area_name,
+            "identity": obs.identity,
+        }
         if reason is not None:
             data["reason"] = reason
         # Only while some entry DRAWS it (geo_location's OWNERS map): the cap
@@ -205,10 +234,12 @@ def vessel_data(obs, outside, centre_lat, centre_lon) -> dict:
         if value is not None:
             data[key] = value
     if pos.latitude is not None and pos.longitude is not None:
-        data["distance_km"] = round(distance_km(
-            centre_lat, centre_lon, pos.latitude, pos.longitude), 2)
+        data["distance_km"] = round(
+            distance_km(centre_lat, centre_lon, pos.latitude, pos.longitude), 2
+        )
         data["bearing_from_centre_deg"] = bearing_deg(
-            centre_lat, centre_lon, pos.latitude, pos.longitude)
+            centre_lat, centre_lon, pos.latitude, pos.longitude
+        )
     if pos.observed_at is not None:
         data["last_seen"] = pos.observed_at.isoformat()
     if kind != "vessel":
@@ -234,15 +265,21 @@ def attach(hass, entry, feed) -> AreaEvents:
     ⚠ Call AFTER the platforms are set up: listeners run in the order they
     were added, so geo_location's pass has claimed this pass's vessels in
     OWNERS before an entry event asks whether the vessel is drawn."""
-    owners_key = f"{DOMAIN}_owners"      # geo_location.OWNERS_KEY
+    owners_key = f"{DOMAIN}_owners"  # geo_location.OWNERS_KEY
 
     def _fire(event_type, data):
         hass.bus.async_fire(event_type, data)
 
     events = AreaEvents(
-        feed.store, entry.entry_id, entry.title, feed.lat, feed.lon,
-        fire=_fire, call_later=hass.loop.call_later,
-        drawn=lambda identity: identity in hass.data.get(owners_key, {}))
+        feed.store,
+        entry.entry_id,
+        entry.title,
+        feed.lat,
+        feed.lon,
+        fire=_fire,
+        call_later=hass.loop.call_later,
+        drawn=lambda identity: identity in hass.data.get(owners_key, {}),
+    )
     entry.async_on_unload(feed.add_listener(events.run))
     entry.async_on_unload(events.close)
     return events

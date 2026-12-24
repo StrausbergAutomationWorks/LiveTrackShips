@@ -37,12 +37,15 @@ def in_area(lat: float, lon: float, geometry: dict) -> bool:
     A point inside a hole is outside."""
     kind = geometry.get("type")
     coords = geometry.get("coordinates") or []
-    polygons = [coords] if kind == "Polygon" else coords if kind == "MultiPolygon" else []
+    polygons = (
+        [coords] if kind == "Polygon" else coords if kind == "MultiPolygon" else []
+    )
     for poly in polygons:
         if not poly:
             continue
         if _in_ring(lon, lat, poly[0]) and not any(
-                _in_ring(lon, lat, hole) for hole in poly[1:]):
+            _in_ring(lon, lat, hole) for hole in poly[1:]
+        ):
             return True
     return False
 
@@ -63,8 +66,9 @@ def sample_points(lat: float, lon: float, radius_km: float, per_side: int = 15):
     return pts
 
 
-def outside_share(lat: float, lon: float, radius_km: float,
-                  geometry: dict | None) -> float | None:
+def outside_share(
+    lat: float, lon: float, radius_km: float, geometry: dict | None
+) -> float | None:
     """Share of the circle (0.0-1.0) outside the source's area, or None when
     the area is unknown - an unknown area is never reported as a gap."""
     if not geometry or geometry.get("type") not in ("Polygon", "MultiPolygon"):

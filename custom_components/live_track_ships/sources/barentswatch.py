@@ -113,8 +113,10 @@ def _dimension(value) -> float | None:
         return None
     return float(value)
 
-def circle_geometry(lat: float, lon: float, radius_km: float,
-                    points: int = CIRCLE_POINTS) -> dict:
+
+def circle_geometry(
+    lat: float, lon: float, radius_km: float, points: int = CIRCLE_POINTS
+) -> dict:
     """A GeoJSON Polygon approximating the requested circle.
 
     ⚠ THIS IS WHY THIS SOURCE IS BETTER. aisstream takes only bounding boxes,
@@ -132,9 +134,13 @@ def circle_geometry(lat: float, lon: float, radius_km: float,
     ring = []
     for i in range(points):
         theta = 2 * math.pi * i / points
-        ring.append([round(lon + lon_deg * math.cos(theta), 6),
-                     round(lat + lat_deg * math.sin(theta), 6)])
-    ring.append(ring[0])                      # GeoJSON rings must close
+        ring.append(
+            [
+                round(lon + lon_deg * math.cos(theta), 6),
+                round(lat + lat_deg * math.sin(theta), 6),
+            ]
+        )
+    ring.append(ring[0])  # GeoJSON rings must close
     return {"type": "Polygon", "coordinates": [ring]}
 
 
@@ -155,8 +161,9 @@ class BarentsWatchSource:
 
     domain = "live_track_ships"
 
-    def __init__(self, session, client_id, client_secret,
-                 latitude, longitude, radius_km):
+    def __init__(
+        self, session, client_id, client_secret, latitude, longitude, radius_km
+    ):
         self._session = session
         self._client_id = client_id
         self._client_secret = client_secret
@@ -170,27 +177,34 @@ class BarentsWatchSource:
         """⚠ Cached and refreshed EARLY. The token lives 3600 s and a mid-stream
         expiry drops the connection."""
         now = _dt.datetime.now(_dt.timezone.utc)
-        if (not force and self._token and self._token_expires
-                and now < self._token_expires):
+        if (
+            not force
+            and self._token
+            and self._token_expires
+            and now < self._token_expires
+        ):
             return self._token
 
         # ⚠ client_id contains a literal @ and : . aiohttp's form encoder
         # handles that; the STORED value must not be pre-encoded or it is
         # double-encoded and fails with an opaque `invalid_client`.
-        data = {"grant_type": "client_credentials",
-                "client_id": self._client_id,
-                "client_secret": self._client_secret,
-                "scope": SCOPE}
+        data = {
+            "grant_type": "client_credentials",
+            "client_id": self._client_id,
+            "client_secret": self._client_secret,
+            "scope": SCOPE,
+        }
         async with self._session.post(
-                TOKEN_URL, data=data,
-                headers={"User-Agent": USER_AGENT}, timeout=40) as resp:
+            TOKEN_URL, data=data, headers={"User-Agent": USER_AGENT}, timeout=40
+        ) as resp:
             resp.raise_for_status()
             payload = await resp.json()
 
         self._token = payload["access_token"]
         expires_in = int(payload.get("expires_in", 3600))
         self._token_expires = now + _dt.timedelta(
-            seconds=max(60, expires_in - TOKEN_REFRESH_MARGIN_S))
+            seconds=max(60, expires_in - TOKEN_REFRESH_MARGIN_S)
+        )
         _LOGGER.debug("BarentsWatch token refreshed, valid %ss", expires_in)
         return self._token
 
@@ -204,13 +218,13 @@ class BarentsWatchSource:
         try:
             token = await self._access_token()
             async with self._session.get(
-                    OPEN_AREA,
-                    headers={"Authorization": f"Bearer {token}",
-                             "User-Agent": USER_AGENT},
-                    timeout=90) as resp:
+                OPEN_AREA,
+                headers={"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT},
+                timeout=90,
+            ) as resp:
                 resp.raise_for_status()
                 return await resp.json()
-        except Exception as exc:                       # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
             _LOGGER.warning("BarentsWatch open area unavailable: %s", exc)
             return None
 
@@ -256,8 +270,7 @@ class BarentsWatchSource:
             length_m=_dimension(row.get("shipLength")),
             beam_m=_dimension(row.get("shipWidth")),
             draught_m=(row["draught"] / 10.0) if row.get("draught") else None,
-            nav_status=_clean(row.get("navigationalStatus"),
-                              NAV_STATUS_UNDEFINED),
+            nav_status=_clean(row.get("navigationalStatus"), NAV_STATUS_UNDEFINED),
             position_source=position_source,
             # ⚠ NOT SET, as for every ship source. No field, no motion.
             # 05_SHARED_LESSONS.md D3a - ships fail on geography, not on
@@ -266,6 +279,7 @@ class BarentsWatchSource:
             raw_message_type="BarentsWatchCombined",
             extra={"stream": raw_stream},
         )
+
     # -- the stream -------------------------------------------------------
     async def observations(self):
         """Yield Observations from the SSE stream, reconnecting with backoff.
@@ -281,11 +295,11 @@ class BarentsWatchSource:
                 for obs in await self._snapshot():
                     yield obs
                 async for obs in self._stream():
-                    backoff = BACKOFF_START_S     # reset only on real data
+                    backoff = BACKOFF_START_S  # reset only on real data
                     yield obs
             except asyncio.CancelledError:
                 raise
-            except Exception as exc:              # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001
                 _LOGGER.warning("BarentsWatch stream failed: %s", exc)
             if self._closing:
                 return
@@ -298,13 +312,13 @@ class BarentsWatchSource:
     async def _snapshot(self):
         """Latest per MMSI inside the polygon. Server-side filtered."""
         token = await self._access_token()
-        body = {"geometry": self._geometry, "modelType": "Full",
-                "modelFormat": "Json"}
+        body = {"geometry": self._geometry, "modelType": "Full", "modelFormat": "Json"}
         async with self._session.post(
-                LATEST_COMBINED, json=body,
-                headers={"Authorization": f"Bearer {token}",
-                         "User-Agent": USER_AGENT},
-                timeout=90) as resp:
+            LATEST_COMBINED,
+            json=body,
+            headers={"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT},
+            timeout=90,
+        ) as resp:
             resp.raise_for_status()
             rows = await resp.json()
         out = [self._to_observation(r) for r in rows]
@@ -322,17 +336,24 @@ class BarentsWatchSource:
         import aiohttp
 
         token = await self._access_token()
-        body = {"geometry": self._geometry, "modelType": "Full",
-                "modelFormat": "Json", "downsample": True}
+        body = {
+            "geometry": self._geometry,
+            "modelType": "Full",
+            "modelFormat": "Json",
+            "downsample": True,
+        }
         # ⚠ No TOTAL timeout - the stream is meant to run for hours - but a
         # READ timeout, so silence past three keepalives ends it.
         async with self._session.post(
-                SSE_COMBINED, json=body,
-                headers={"Authorization": f"Bearer {token}",
-                         "Accept": "text/event-stream",
-                         "User-Agent": USER_AGENT},
-                timeout=aiohttp.ClientTimeout(
-                    total=None, sock_read=SSE_READ_TIMEOUT_S)) as resp:
+            SSE_COMBINED,
+            json=body,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "text/event-stream",
+                "User-Agent": USER_AGENT,
+            },
+            timeout=aiohttp.ClientTimeout(total=None, sock_read=SSE_READ_TIMEOUT_S),
+        ) as resp:
             if resp.status == 401:
                 # ⚠ Force a refresh and let the caller reconnect. A 401
                 # mid-stream means the token aged out despite the margin.
@@ -346,9 +367,9 @@ class BarentsWatchSource:
                         return
                     line = raw.decode("utf-8", errors="replace").strip()
                     if not line or line.startswith(":"):
-                        continue                  # blank or keepalive comment
+                        continue  # blank or keepalive comment
                     if not line.startswith("data:"):
-                        continue                  # event:, id:, retry:
+                        continue  # event:, id:, retry:
                     payload = line[5:].strip()
                     if not payload:
                         continue
@@ -365,7 +386,9 @@ class BarentsWatchSource:
                 if not self._closing:
                     _LOGGER.warning(
                         "BarentsWatch stream silent for %s s (no keepalive); "
-                        "reconnecting", SSE_READ_TIMEOUT_S)
+                        "reconnecting",
+                        SSE_READ_TIMEOUT_S,
+                    )
                 return
 
     async def close(self):
