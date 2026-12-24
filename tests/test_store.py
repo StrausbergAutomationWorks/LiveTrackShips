@@ -17,7 +17,7 @@ from live_track_ships.sources.base import Observation  # noqa: E402
 
 passed = failed = 0
 T0 = dt.datetime(2026, 9, 8, 12, 0, 0, tzinfo=dt.timezone.utc)
-LAT, LON = 41.8995, -87.9403  # Elmhurst
+LAT, LON = 41.8781, -87.6298  # downtown Chicago
 
 
 def check(label, got, want):

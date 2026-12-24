@@ -29,7 +29,7 @@ from live_track_ships.ship_types import label_for  # noqa: E402
 
 passed = failed = 0
 T0 = dt.datetime(2026, 11, 15, 22, 0, 0, tzinfo=dt.timezone.utc)
-LAT, LON = 41.8995, -87.9403
+LAT, LON = 41.8781, -87.6298
 
 
 def check(label, got, want=True):
@@ -89,7 +89,7 @@ def make(radius=50, cap=1000, drawn=None):
     ev = AreaEvents(
         store,
         "entry1",
-        "Ships near 41.900, -87.940",
+        "Ships near 41.878, -87.630",
         LAT,
         LON,
         fire=lambda t, d: fired.append((t, d)),
@@ -153,7 +153,7 @@ t, d = fired[-1]
 check("it is the entry", t, EVENT_ENTRY)
 check("event name", EVENT_ENTRY, "live_track_ships_entry")
 check("area id", d["area_id"], "entry1")
-check("area name", d["area"], "Ships near 41.900, -87.940")
+check("area name", d["area"], "Ships near 41.878, -87.630")
 check("name stripped", d["name"], "FINNBREEZE")
 check("type label, as the entity's", d.get("ship_type_label"), label_for(70))
 check("length", d["length_m"], 217.0)

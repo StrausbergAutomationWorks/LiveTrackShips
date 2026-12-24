@@ -29,15 +29,15 @@ def check(label, got, want):
         print(f"  FAIL {label}\n         got  {got!r}\n         want {want!r}")
 
 
-HOME_LAT, HOME_LON = 41.8995, -87.9403  # Elmhurst
+CENTRE_LAT, CENTRE_LON = 41.8781, -87.6298  # downtown Chicago
 
 print("=== distance ===")
-# Measured earlier in the session: Elmhurst to the Chicago River is 24-27 km.
-d = G.distance_km(HOME_LAT, HOME_LON, 41.8885, -87.6340)
-check("Elmhurst -> Chicago River is 25-26 km", 25 <= d <= 26, True)
+# 131 km on the WGS84 ellipsoid (geographiclib).
+d = G.distance_km(CENTRE_LAT, CENTRE_LON, 43.0389, -87.9065)
+check("downtown Chicago -> Milwaukee is 130-132 km", 130 <= d <= 132, True)
 check(
     "zero distance to self",
-    round(G.distance_km(HOME_LAT, HOME_LON, HOME_LAT, HOME_LON), 6),
+    round(G.distance_km(CENTRE_LAT, CENTRE_LON, CENTRE_LAT, CENTRE_LON), 6),
     0.0,
 )
 
@@ -56,7 +56,7 @@ check(
 )
 
 print("\n=== box covers the circle ===")
-boxes = G.bounding_boxes(HOME_LAT, HOME_LON, 50)
+boxes = G.bounding_boxes(CENTRE_LAT, CENTRE_LON, 50)
 check("one box for a normal circle", len(boxes), 1)
 (n, w), (s, e) = boxes[0]
 # ⚠ every point exactly `radius` away, in all directions, must be inside
@@ -64,10 +64,10 @@ edge_ok = True
 for bearing in range(0, 360, 15):
     br = math.radians(bearing)
     dlat = (50.0 / G.KM_PER_DEGREE_LAT) * math.cos(br)
-    dlon = (50.0 / (G.KM_PER_DEGREE_LAT * math.cos(math.radians(HOME_LAT)))) * math.sin(
-        br
-    )
-    plat, plon = HOME_LAT + dlat, HOME_LON + dlon
+    dlon = (
+        50.0 / (G.KM_PER_DEGREE_LAT * math.cos(math.radians(CENTRE_LAT)))
+    ) * math.sin(br)
+    plat, plon = CENTRE_LAT + dlat, CENTRE_LON + dlon
     if not (s <= plat <= n and w <= plon <= e):
         edge_ok = False
 check("all 24 compass edge points fall inside the box", edge_ok, True)
@@ -76,22 +76,22 @@ print("\n=== box is BIGGER than the circle ===")
 # a corner of the box is radius*sqrt(2) away and must NOT count as in-radius
 check(
     "box corner is outside the radius",
-    G.within_radius(HOME_LAT, HOME_LON, 50, n, w),
+    G.within_radius(CENTRE_LAT, CENTRE_LON, 50, n, w),
     False,
 )
 check(
     "centre is inside the radius",
-    G.within_radius(HOME_LAT, HOME_LON, 50, HOME_LAT, HOME_LON),
+    G.within_radius(CENTRE_LAT, CENTRE_LON, 50, CENTRE_LAT, CENTRE_LON),
     True,
 )
 check(
     "a point at 49 km is inside",
-    G.within_radius(HOME_LAT, HOME_LON, 50, HOME_LAT + 0.44, HOME_LON),
+    G.within_radius(CENTRE_LAT, CENTRE_LON, 50, CENTRE_LAT + 0.44, CENTRE_LON),
     True,
 )
 check(
     "a point at 60 km is outside",
-    G.within_radius(HOME_LAT, HOME_LON, 50, HOME_LAT + 0.54, HOME_LON),
+    G.within_radius(CENTRE_LAT, CENTRE_LON, 50, CENTRE_LAT + 0.54, CENTRE_LON),
     False,
 )
 
@@ -141,33 +141,33 @@ check(
 
 print("\n=== nearest, and the vessel ceiling ===")
 vessels = [
-    ("far", HOME_LAT + 0.30, HOME_LON, None),
-    ("near", HOME_LAT + 0.01, HOME_LON, None),
-    ("middle", HOME_LAT + 0.10, HOME_LON, None),
+    ("far", CENTRE_LAT + 0.30, CENTRE_LON, None),
+    ("near", CENTRE_LAT + 0.01, CENTRE_LON, None),
+    ("middle", CENTRE_LAT + 0.10, CENTRE_LON, None),
 ]
-got = [v[1] for v in G.nearest(HOME_LAT, HOME_LON, vessels, 3)]
+got = [v[1] for v in G.nearest(CENTRE_LAT, CENTRE_LON, vessels, 3)]
 check("sorted nearest first", got, ["near", "middle", "far"])
 check(
     "limit truncates",
-    [v[1] for v in G.nearest(HOME_LAT, HOME_LON, vessels, 2)],
+    [v[1] for v in G.nearest(CENTRE_LAT, CENTRE_LON, vessels, 2)],
     ["near", "middle"],
 )
 check(
     "limit larger than input is safe",
-    len(G.nearest(HOME_LAT, HOME_LON, vessels, 99)),
+    len(G.nearest(CENTRE_LAT, CENTRE_LON, vessels, 99)),
     3,
 )
-check("empty input is safe", G.nearest(HOME_LAT, HOME_LON, [], 5), [])
+check("empty input is safe", G.nearest(CENTRE_LAT, CENTRE_LON, [], 5), [])
 
 print("\n=== item 267: the edge hold ===")
 KM = 1 / 111.195  # degrees of latitude per km
-inc = ("inc", HOME_LAT + 10.0 * KM, HOME_LON, None)
-close = ("close", HOME_LAT + 9.5 * KM, HOME_LON, None)
-clear = ("clear", HOME_LAT + 8.5 * KM, HOME_LON, None)
+inc = ("inc", CENTRE_LAT + 10.0 * KM, CENTRE_LON, None)
+close = ("close", CENTRE_LAT + 9.5 * KM, CENTRE_LON, None)
+clear = ("clear", CENTRE_LAT + 8.5 * KM, CENTRE_LON, None)
 check("HOLD_FRACTION is 5%", G.HOLD_FRACTION, 0.05)
 check(
     "no hold: the nearer newcomer wins",
-    [v[1] for v in G.nearest(HOME_LAT, HOME_LON, [inc, close], 1)],
+    [v[1] for v in G.nearest(CENTRE_LAT, CENTRE_LON, [inc, close], 1)],
     ["close"],
 )
 check(
@@ -175,7 +175,7 @@ check(
     [
         v[1]
         for v in G.nearest(
-            HOME_LAT, HOME_LON, [inc, close], 1, held={"inc"}, hold_km=1.0
+            CENTRE_LAT, CENTRE_LON, [inc, close], 1, held={"inc"}, hold_km=1.0
         )
     ],
     ["inc"],
@@ -185,17 +185,19 @@ check(
     [
         v[1]
         for v in G.nearest(
-            HOME_LAT, HOME_LON, [inc, clear], 1, held={"inc"}, hold_km=1.0
+            CENTRE_LAT, CENTRE_LON, [inc, clear], 1, held={"inc"}, hold_km=1.0
         )
     ],
     ["clear"],
 )
-got = G.nearest(HOME_LAT, HOME_LON, [inc, close], 1, held={"inc"}, hold_km=1.0)
+got = G.nearest(CENTRE_LAT, CENTRE_LON, [inc, close], 1, held={"inc"}, hold_km=1.0)
 check("the returned distance is the TRUE one", round(got[0][0], 2), 10.0)
 check(
     "hold never changes the count",
     len(
-        G.nearest(HOME_LAT, HOME_LON, [inc, close, clear], 2, held={"inc"}, hold_km=5.0)
+        G.nearest(
+            CENTRE_LAT, CENTRE_LON, [inc, close, clear], 2, held={"inc"}, hold_km=5.0
+        )
     ),
     2,
 )
@@ -204,7 +206,7 @@ check(
     [
         v[1]
         for v in G.nearest(
-            HOME_LAT, HOME_LON, [inc, close, clear], 3, held={"inc"}, hold_km=0.0
+            CENTRE_LAT, CENTRE_LON, [inc, close, clear], 3, held={"inc"}, hold_km=0.0
         )
     ],
     ["clear", "close", "inc"],
