@@ -129,9 +129,9 @@ something is broken.
 
 ### Share your receiver with Open Waters
 
-Open Waters AIS is a free ship map that anyone can use. It lost its largest
-source, AISHub, on 1 January 2027, and some waters went dark. If you run your
-own receiver, one tick fills the gap around you: Live Track Ships shows the
+Open Waters AIS is a free ship map that anyone can use. On 1 January 2027 it
+loses its largest source, AISHub, and some waters go dark. If you run your own
+receiver, one tick fills the gap around you: Live Track Ships shows the
 ships on your map and passes the same messages on to Open Waters.
 
 * **It is off until you tick it.** The box is *Share what your receiver hears

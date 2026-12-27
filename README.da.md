@@ -102,7 +102,7 @@ Den tager få minutter at få: [trin for trin nedenfor](#gratis-nøgler-der-slå
 | **Hele verden** | skibe, hvor frivillige og netværk driver modtagere: godt ved travle kyster og havne, sparsomt eller intet andre steder; ofte et minut eller to bagud | Open Waters AIS | intet (en gratis token laves til dig) |
 | **Europa**: Finland og Østersøen | skibe i finske og baltiske farvande, nye positioner hvert minut | Fintraffic Digitraffic (Finland) | intet |
 | **Europa**: Norge | skibe i norske farvande, Svalbard medregnet, med navn og type ved hver position | BarentsWatch (Norge) | en gratis konto |
-| **Din egen modtager**: overalt | alt, hvad din antenne hører, uden internet | din egen AIS-modtager | en modtager, der sender NMEA over UDP |
+| **Din egen modtager**: overalt | alt, hvad din antenne hører, uden internet; du kan også [dele det med Open Waters](#del-din-modtager-med-open-waters) | din egen AIS-modtager | en modtager, der sender NMEA over UDP |
 
 Du vælger én kilde til hvert område. Hvilke slags ting der vises, hvor friske
 positionerne er, og hvor fuldstændige skibsdata er, afhænger alt sammen af den
@@ -129,6 +129,37 @@ farvand, før du beslutter, at noget er i stykker.
 * Indtil videre er dette testet med optagede sætninger sendt over UDP, ikke
   med en modtager. Hvis du prøver det med din,
   [så fortæl os, hvordan det gik](#hjælp-den-med-at-vokse).
+
+### Del din modtager med Open Waters
+
+Open Waters AIS er et gratis skibskort, som alle kan bruge. Den 1. januar 2027
+mister det sin største kilde, AISHub, og nogle farvande bliver tomme på kortet.
+Har du din egen modtager, kan ét kryds udfylde hullet omkring dig: Live Track
+Ships viser skibene på dit kort og sender de samme meddelelser videre til Open
+Waters.
+
+* **Det er slået fra, indtil du sætter kryds.** Feltet hedder *Del det, din
+  modtager hører, med Open Waters AIS*. Du finder det, når du tilføjer området,
+  eller senere under **Konfigurer**.
+* **Det sendes:** de meddelelser, din antenne har modtaget fra skibe, hvert 5.
+  sekund, med det tidspunkt, de blev hørt, og en gratis token lavet på din Home
+  Assistant. Intet navn og ingen e-mail.
+* **Det sendes ikke:** din egen båds position (`!AIVDO`-sætninger) og alt
+  andet, der kommer ind på porten.
+* **Det er permanent.** Det, du deler, bliver offentlig ejendom (CC0) og kan
+  ikke trækkes tilbage. Du kan stoppe når som helst ved at fjerne krydset.
+* **Andre kan se nogenlunde, hvor din station er**, ud fra de skibe, den hører.
+* **Del kun din egen antenne.** Lad feltet stå tomt, hvis porten også får skibe
+  fra internettet, eller hvis din modtager allerede sender til Open Waters.
+* Du kan sende til andre netværk samtidig.
+* Hvis Open Waters ikke kan nås, fortsætter dit eget kort. Meddelelser, der
+  ville komme for sent frem, kasseres, så intet skib vises, hvor det ikke
+  længere er.
+* `sensor.ais_station` viser, om det virker: `sharing_with_open_waters`,
+  `shared_sentences`, `last_shared` og `sharing_error`, når noget er galt.
+
+Når du sætter kryds, accepterer du Open Waters'
+[bidragsaftale](https://openwaters.io/ais/contributor-agreement/).
 
 Ikke på listen? [Fortæl os det](#hjælp-den-med-at-vokse). Hvor nogen
 offentliggør data åbent, ser vi på at tilføje dem.
@@ -233,7 +264,8 @@ Markedspladsen tilbyder derefter hver ny udgivelse som en opdatering.
    har sat op, udfylder dem for dig.
 6. **UDP-port (din egen modtager)**: kun til din egen modtager. Skriv den
    port, den sender til, fra 1024 til 65535. Lad 10110 stå, hvis du ikke har
-   ændret den.
+   ændret den. Sæt kryds ved **Del det, din modtager hører, med Open Waters AIS**, hvis du vil
+   ([hvad det betyder](#del-din-modtager-med-open-waters)).
 7. **Midtpunkt**: træk markøren til midten af det farvand, du vil holde øje
    med. Den starter ved dit hjem.
 8. **Radius (km)**: fra 1 til 500 km (0,6 til 310 miles). Er du i tvivl, så
@@ -268,6 +300,7 @@ ord:
 | **Højeste antal fulgte skibe** | en sikkerhedsgrænse for dette område, 1 til 5.000; er der flere, beholdes de nærmeste | 1.000 |
 | **Højeste antal skibe på kortet, alle Live Track Ships-poster tilsammen** | loftet for alle dine områder tilsammen, 100 til 2.500; sænk det på en lille maskine; den laveste indstilling på noget område gælder | 2.500 |
 | **UDP-port (din egen modtager)** | den port, din modtager sender til; ændres den, genindlæses området | 10110 |
+| **Del det, din modtager hører, med Open Waters AIS** | kun din egen modtager: sender skibenes meddelelser videre til det gratis Open Waters-kort ([mere](#del-din-modtager-med-open-waters)) | fra |
 | **Open Waters-token (valgfri)** | kun Open Waters-områder: din egen token, hvis du har en; tom bruger den, der er lavet til dig | tom |
 
 Hvor mange skibe en cirkel rummer, afhænger langt mere af, hvilket farvand det
@@ -680,7 +713,7 @@ skjules aldrig.
 |---|---|
 | `geo_location.vessel_<MMSI>` | én markør for hvert skib eller andet AIS-objekt; tilstanden er afstanden til områdets midtpunkt (eller til dit hjem, for et fulgt skib), i kilometer. Den kommer og går og har intet unikt id |
 | `sensor.ships_in_range` | én pr. område: hvor mange skibe det viser, og om en grænse har skåret listen ned |
-| `sensor.ais_station` | kun din egen modtager: beskeder pr. minut. Dens attributter giver `vessels_heard` (de seneste 10 minutter), `farthest_km` og `farthest_mmsi` (fra områdets midtpunkt), `last_message`, `udp_port`, `listening`, og `port_error`, når porten ikke kan åbnes. Den opdateres hvert 30. sekund, så en modtager, der holder op med at sende, viser 0 |
+| `sensor.ais_station` | kun din egen modtager: beskeder pr. minut. Dens attributter giver `vessels_heard` (de seneste 10 minutter), `farthest_km` og `farthest_mmsi` (fra områdets midtpunkt), `last_message`, `udp_port`, `listening`, `port_error`, når porten ikke kan åbnes, og om den [deles med Open Waters](#del-din-modtager-med-open-waters). Den opdateres hvert 30. sekund, så en modtager, der holder op med at sende, viser 0 |
 | `sensor.watched_vessels` | kun fulgte skibe: hvor mange af dine skibe på listen der høres lige nu |
 
 Attributter, der ændrer sig ved hver opdatering, holdes ude af Home
@@ -735,7 +768,8 @@ km); til Digitraffic (Finland) som midtpunktet og den større radius; til
 BarentsWatch (Norge) som den større cirkel. For fulgte skibe sendes MMSI-numrene
 på din liste til Open Waters AIS. For at lave din gratis token modtager Open
 Waters én gang en offentlig nøgle, lavet på din Home Assistant, uden navn eller
-e-mail. Din egen modtager sender intet nogen steder hen: Home Assistant lytter
+e-mail. Din egen modtager sender intet nogen steder hen, medmindre du vælger at
+[dele den med Open Waters](#del-din-modtager-med-open-waters): Home Assistant lytter
 kun. For fotos sendes IMO-numrene på skibene på dit kort til Wikidata og
 Wikimedia Commons, uden noget om dig. Sanktionsdatasættet hentes i sin helhed
 fra OpenSanctions; intet sendes dertil. For at stoppe alt dette sletter du
@@ -759,7 +793,8 @@ tjenester → Live Track Ships**. Intet andet om dig sendes nogen steder hen.
 * **Sanktioner**: OpenSanctions' datasæt om skibe, omkring 5 MB, højst én gang
   om ugen og kun, når det er ændret. Efter en fejl prøver den igen efter 6 timer
   og beholder den kopi, den har.
-* **Din egen modtager**: intet hentes.
+* **Din egen modtager**: intet hentes. Deler du den med Open Waters, sendes én
+  lille komprimeret pakke hvert 5. sekund, så længe der høres skibe.
 
 ---
 

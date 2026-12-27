@@ -102,7 +102,7 @@ Se consigue en pocos minutos: [paso a paso abajo](#claves-gratuitas-que-activan-
 | **Todo el mundo** | buques donde hay voluntarios y redes con receptores: bien cerca de costas y puertos concurridos, poco o nada en otros sitios; a menudo con un minuto o dos de retraso | Open Waters AIS | nada (se crea un token gratuito para ti) |
 | **Europa**: Finlandia y el mar Báltico | buques en aguas finlandesas y bálticas, posiciones nuevas cada minuto | Fintraffic Digitraffic (Finlandia) | nada |
 | **Europa**: Noruega | buques en aguas noruegas, Svalbard incluido, con nombre y tipo en cada posición | BarentsWatch (Noruega) | una cuenta gratuita |
-| **Tu propio receptor**: en cualquier lugar | todo lo que oye tu antena, sin internet | tu propio receptor AIS | un receptor que envíe NMEA por UDP |
+| **Tu propio receptor**: en cualquier lugar | todo lo que oye tu antena, sin internet; también puedes [compartirlo con Open Waters](#comparte-tu-receptor-con-open-waters) | tu propio receptor AIS | un receptor que envíe NMEA por UDP |
 
 Eliges una fuente para cada zona. Qué tipos de cosas aparecen, lo recientes
 que son las posiciones y lo completos que son los datos de los buques dependen
@@ -130,6 +130,38 @@ fuente cubre tus aguas antes de dar algo por roto.
 * Hasta ahora se ha probado con sentencias grabadas enviadas por UDP, no con
   un receptor. Si lo pruebas con el tuyo,
   [cuéntanos cómo fue](#ayúdanos-a-hacerlo-crecer).
+
+### Comparte tu receptor con Open Waters
+
+Open Waters AIS es un mapa de barcos gratuito que cualquiera puede usar. El 1 de
+enero de 2027 pierde su mayor fuente, AISHub, y algunas aguas se quedan vacías.
+Si tienes tu propio receptor, una casilla cubre el hueco a tu alrededor: Live
+Track Ships muestra los barcos en tu mapa y envía los mismos mensajes a Open
+Waters.
+
+* **Está desactivado hasta que lo marques.** La casilla se llama *Compartir lo
+  que oye tu receptor con Open Waters AIS*. Aparece al añadir la zona o más
+  tarde en **Configurar**.
+* **Qué se envía:** los mensajes que tu antena recibió de los barcos, cada 5
+  segundos, con la hora en que se oyeron y un token gratuito creado en tu Home
+  Assistant. Ni nombre ni correo electrónico.
+* **Qué no se envía:** la posición de tu propia embarcación (sentencias
+  `!AIVDO`) ni cualquier otra cosa que llegue al puerto.
+* **Es permanente.** Lo que compartes pasa a ser de dominio público (CC0) y no
+  se puede retirar. Puedes dejar de compartir cuando quieras quitando la marca.
+* **Otros pueden saber aproximadamente dónde está tu estación**, por los barcos
+  que oye.
+* **Comparte solo tu propia antena.** Deja la casilla vacía si al puerto
+  también llegan barcos de internet, o si tu receptor ya envía a Open Waters.
+* Puedes enviar a otras redes al mismo tiempo.
+* Si no se puede contactar con Open Waters, tu propio mapa sigue funcionando.
+  Los mensajes que llegarían tarde se descartan, para que ningún barco aparezca
+  donde ya no está.
+* `sensor.ais_station` muestra si funciona: `sharing_with_open_waters`,
+  `shared_sentences`, `last_shared` y `sharing_error` cuando algo va mal.
+
+Al marcar la casilla aceptas el
+[acuerdo de colaboradores](https://openwaters.io/ais/contributor-agreement/) de Open Waters.
 
 ¿No está en la lista? [Cuéntanoslo](#ayúdanos-a-hacerlo-crecer). Donde alguien
 publique los datos abiertamente, estudiaremos añadirlos.
@@ -235,6 +267,8 @@ Después, el Marketplace te ofrece cada nueva versión como actualización.
    ya hayas configurado los rellena por ti.
 6. **Puerto UDP (tu propio receptor)**: solo para tu propio receptor. Escribe
    el puerto al que envía, de 1024 a 65535. Deja 10110 si no lo cambiaste.
+   Marca **Compartir lo que oye tu receptor con Open Waters AIS** si quieres
+   ([qué significa](#comparte-tu-receptor-con-open-waters)).
 7. **Centro**: arrastra el marcador al centro de las aguas que quieras
    vigilar. Empieza en tu casa.
 8. **Radio (km)**: de 1 a 500 km (0,6 a 310 millas). Si no estás seguro,
@@ -269,6 +303,7 @@ palabras sencillas:
 | **Máximo de buques seguidos** | un límite de seguridad para esta zona, de 1 a 5.000; si hay más, se conservan los más cercanos | 1.000 |
 | **Máximo de buques en el mapa, todas las entradas de Live Track Ships juntas** | el tope para todas tus zonas juntas, de 100 a 2.500; bájalo en un equipo pequeño; se aplica el ajuste más bajo de todas las zonas | 2.500 |
 | **Puerto UDP (tu propio receptor)** | el puerto al que envía tu receptor; cambiarlo recarga la zona | 10110 |
+| **Compartir lo que oye tu receptor con Open Waters AIS** | solo tu propio receptor: envía los mensajes de los barcos al mapa gratuito de Open Waters ([más](#comparte-tu-receptor-con-open-waters)) | desactivado |
 | **Token de Open Waters (opcional)** | solo zonas de Open Waters: tu propio token, si tienes uno; vacío usa el que se creó para ti | vacío |
 
 Cuántos buques hay en un círculo depende mucho más de qué aguas sean que de su
@@ -694,7 +729,7 @@ que nunca se oculta.
 |---|---|
 | `geo_location.vessel_<MMSI>` | un marcador por cada buque u otro objeto AIS; su estado es la distancia al centro de la zona (o a tu casa, para un buque vigilado), en kilómetros. Aparece y desaparece, y no tiene ID único |
 | `sensor.ships_in_range` | uno por zona: cuántos buques muestra, y si un límite recortó la lista |
-| `sensor.ais_station` | solo tu propio receptor: mensajes por minuto. Sus atributos dan `vessels_heard` (en los últimos 10 minutos), `farthest_km` y `farthest_mmsi` (desde el centro de la zona), `last_message`, `udp_port`, `listening`, y `port_error` cuando el puerto no se puede abrir. Se actualiza cada 30 segundos, así que un receptor que deja de enviar muestra 0 |
+| `sensor.ais_station` | solo tu propio receptor: mensajes por minuto. Sus atributos dan `vessels_heard` (en los últimos 10 minutos), `farthest_km` y `farthest_mmsi` (desde el centro de la zona), `last_message`, `udp_port`, `listening`, `port_error` cuando el puerto no se puede abrir, y si se [comparte con Open Waters](#comparte-tu-receptor-con-open-waters). Se actualiza cada 30 segundos, así que un receptor que deja de enviar muestra 0 |
 | `sensor.watched_vessels` | solo buques vigilados: cuántos de los buques de tu lista se oyen ahora |
 
 Los atributos que cambian en cada actualización se mantienen fuera del
@@ -751,7 +786,8 @@ km); a Digitraffic (Finlandia) como el centro y ese radio mayor; a BarentsWatch
 (Noruega) como ese círculo mayor. Para los buques vigilados, los números MMSI de
 tu lista se envían a Open Waters AIS. Para crear tu token gratuito, Open Waters
 recibe una vez una clave pública generada en tu Home Assistant, sin nombre ni
-correo electrónico. Tu propio receptor no envía nada a ninguna parte: Home
+correo electrónico. Tu propio receptor no envía nada a ninguna parte, salvo
+que decidas [compartirlo con Open Waters](#comparte-tu-receptor-con-open-waters): Home
 Assistant solo escucha. Para las fotos, los números IMO de los buques de tu mapa
 se envían a Wikidata y a Wikimedia Commons, sin nada sobre ti. El conjunto de
 datos de sanciones se descarga entero de OpenSanctions; no se le envía nada.
@@ -776,7 +812,8 @@ nada más sobre ti a ninguna parte.
 * **Sanciones**: el conjunto de datos marítimos de OpenSanctions, unos 5 MB,
   como mucho una vez por semana y solo cuando ha cambiado. Tras un error lo
   intenta de nuevo a las 6 horas y conserva la copia que tiene.
-* **Tu propio receptor**: no se descarga nada.
+* **Tu propio receptor**: no se descarga nada. Si lo compartes con Open Waters,
+  se envía un pequeño paquete comprimido cada 5 segundos mientras se oyen barcos.
 
 ---
 

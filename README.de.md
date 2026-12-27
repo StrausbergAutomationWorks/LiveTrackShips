@@ -104,7 +104,7 @@ Es ist in wenigen Minuten erhältlich: [Schritt für Schritt unten](#kostenlose-
 | **Die ganze Welt** | Schiffe, wo Freiwillige und Netzwerke Empfänger betreiben: gut an belebten Küsten und Häfen, dünn oder gar nicht anderswo; oft ein oder zwei Minuten verzögert | Open Waters AIS | nichts (ein kostenloses Token wird für Sie erstellt) |
 | **Europa**: Finnland und die Ostsee | Schiffe in finnischen und baltischen Gewässern, jede Minute neue Positionen | Fintraffic Digitraffic (Finnland) | nichts |
 | **Europa**: Norwegen | Schiffe in norwegischen Gewässern, Svalbard eingeschlossen, mit Namen und Typ bei jeder Position | BarentsWatch (Norwegen) | ein kostenloses Konto |
-| **Ihr eigener Empfänger**: überall | alles, was Ihre Antenne hört, ohne Internet | Ihr eigener AIS-Empfänger | einen Empfänger, der NMEA über UDP sendet |
+| **Ihr eigener Empfänger**: überall | alles, was Ihre Antenne hört, ohne Internet; Sie können es auch [mit Open Waters teilen](#teilen-sie-ihren-empfänger-mit-open-waters) | Ihr eigener AIS-Empfänger | einen Empfänger, der NMEA über UDP sendet |
 
 Sie wählen für jedes Gebiet eine Quelle. Welche Arten von Dingen erscheinen,
 wie frisch die Positionen sind und wie vollständig die Schiffsdaten sind,
@@ -132,6 +132,42 @@ abdeckt, bevor Sie annehmen, dass etwas kaputt ist.
 * Bisher ist das mit aufgezeichneten, über UDP gesendeten Sätzen getestet,
   nicht mit einem Empfänger. Wenn Sie es mit Ihrem versuchen,
   [sagen Sie uns, wie es lief](#helfen-sie-mit-es-zu-erweitern).
+
+### Teilen Sie Ihren Empfänger mit Open Waters
+
+Open Waters AIS ist eine kostenlose Schiffskarte, die jeder nutzen kann. Am
+1. Januar 2027 verliert sie ihre größte Quelle, AISHub, und manche Gewässer
+bleiben leer. Wenn Sie einen eigenen Empfänger betreiben, füllt ein Häkchen die
+Lücke um Sie herum: Live Track Ships zeigt die Schiffe auf Ihrer Karte und gibt
+dieselben Meldungen an Open Waters weiter.
+
+* **Es ist aus, bis Sie es ankreuzen.** Das Feld heißt *Was Ihr Empfänger hört,
+  mit Open Waters AIS teilen*. Sie finden es beim Hinzufügen des Gebiets oder
+  später unter **Konfigurieren**.
+* **Gesendet werden:** die Meldungen, die Ihre Antenne von Schiffen empfangen
+  hat, alle 5 Sekunden, mit der Zeit des Empfangs und einem kostenlosen Token,
+  das auf Ihrem Home Assistant erstellt wird. Kein Name und keine
+  E-Mail-Adresse.
+* **Nicht gesendet werden:** die Position Ihres eigenen Bootes (`!AIVDO`-Sätze)
+  und alles andere, was auf dem Port ankommt.
+* **Es ist dauerhaft.** Was Sie teilen, wird gemeinfrei (CC0) und lässt sich
+  nicht zurücknehmen. Sie können jederzeit aufhören, indem Sie das Häkchen
+  entfernen.
+* **Andere können ungefähr erkennen, wo Ihre Station steht**, anhand der
+  Schiffe, die sie hört.
+* **Teilen Sie nur Ihre eigene Antenne.** Lassen Sie das Feld leer, wenn auf
+  dem Port auch Schiffe aus dem Internet ankommen oder wenn Ihr Empfänger schon
+  an Open Waters sendet.
+* Sie können gleichzeitig andere Netzwerke beliefern.
+* Ist Open Waters nicht erreichbar, läuft Ihre eigene Karte weiter. Meldungen,
+  die zu spät ankämen, werden verworfen, damit kein Schiff dort gezeigt wird,
+  wo es nicht mehr ist.
+* `sensor.ais_station` zeigt, ob es funktioniert: `sharing_with_open_waters`,
+  `shared_sentences`, `last_shared` und `sharing_error`, wenn etwas nicht
+  stimmt.
+
+Mit dem Ankreuzen nehmen Sie die
+[Vereinbarung für Beitragende](https://openwaters.io/ais/contributor-agreement/) von Open Waters an.
 
 Nicht auf der Liste? [Sagen Sie es uns](#helfen-sie-mit-es-zu-erweitern). Wo
 jemand die Daten offen veröffentlicht, prüfen wir, ob wir sie hinzufügen.
@@ -244,7 +280,8 @@ Der Marketplace bietet dann jede neue Veröffentlichung als Aktualisierung an.
    Gebiet, das Sie schon eingerichtet haben, füllt sie für Sie aus.
 6. **UDP-Port (eigener Empfänger)**: nur für Ihren eigenen Empfänger. Geben
    Sie den Port ein, an den er sendet, von 1024 bis 65535. Lassen Sie 10110,
-   wenn Sie ihn nicht geändert haben.
+   wenn Sie ihn nicht geändert haben. Kreuzen Sie **Was Ihr Empfänger hört, mit Open Waters AIS teilen** an, wenn Sie möchten
+   ([was das bedeutet](#teilen-sie-ihren-empfänger-mit-open-waters)).
 7. **Mittelpunkt**: Ziehen Sie die Markierung in die Mitte des Gewässers, das
    Sie beobachten wollen. Sie beginnt bei Ihrem Zuhause.
 8. **Radius (km)**: von 1 bis 500 km (0,6 bis 310 Meilen). Im Zweifel lassen
@@ -279,6 +316,7 @@ in einfachen Worten:
 | **Höchstzahl verfolgter Schiffe** | eine Sicherheitsgrenze für dieses Gebiet, 1 bis 5.000; gibt es mehr, werden die nächsten behalten | 1.000 |
 | **Höchstzahl der Schiffe auf der Karte, alle Live-Track-Ships-Einträge zusammen** | die Obergrenze für alle Ihre Gebiete zusammen, 100 bis 2.500; senken Sie sie auf einem kleinen Rechner; es gilt die niedrigste Einstellung aller Gebiete | 2.500 |
 | **UDP-Port (eigener Empfänger)** | der Port, an den Ihr Empfänger sendet; eine Änderung lädt das Gebiet neu | 10110 |
+| **Was Ihr Empfänger hört, mit Open Waters AIS teilen** | nur Ihr eigener Empfänger: gibt die Meldungen der Schiffe an die kostenlose Karte von Open Waters weiter ([mehr](#teilen-sie-ihren-empfänger-mit-open-waters)) | aus |
 | **Open-Waters-Token (optional)** | nur Open-Waters-Gebiete: Ihr eigenes Token, falls Sie eines haben; leer nutzt das für Sie erstellte | leer |
 
 Wie viele Schiffe ein Kreis enthält, hängt viel mehr davon ab, welches
@@ -721,7 +759,7 @@ keine Gruppe und wird daher nie ausgeblendet.
 |---|---|
 | `geo_location.vessel_<MMSI>` | eine Markierung für jedes Schiff oder andere AIS-Objekt; ihr Zustand ist die Entfernung vom Mittelpunkt des Gebiets (oder von Ihrem Zuhause, bei einem beobachteten Schiff), in Kilometern. Sie kommt und geht und hat keine eindeutige ID |
 | `sensor.ships_in_range` | einer je Gebiet: wie viele Schiffe es zeigt, und ob eine Grenze die Liste gekürzt hat |
-| `sensor.ais_station` | nur Ihr eigener Empfänger: Nachrichten pro Minute. Seine Attribute nennen `vessels_heard` (in den letzten 10 Minuten), `farthest_km` und `farthest_mmsi` (vom Mittelpunkt des Gebiets), `last_message`, `udp_port`, `listening`, und `port_error`, wenn der Port sich nicht öffnen lässt. Er aktualisiert alle 30 Sekunden, also zeigt ein Empfänger, der nichts mehr sendet, 0 |
+| `sensor.ais_station` | nur Ihr eigener Empfänger: Nachrichten pro Minute. Seine Attribute nennen `vessels_heard` (in den letzten 10 Minuten), `farthest_km` und `farthest_mmsi` (vom Mittelpunkt des Gebiets), `last_message`, `udp_port`, `listening`, `port_error`, wenn der Port sich nicht öffnen lässt, und ob er [mit Open Waters geteilt wird](#teilen-sie-ihren-empfänger-mit-open-waters). Er aktualisiert alle 30 Sekunden, also zeigt ein Empfänger, der nichts mehr sendet, 0 |
 | `sensor.watched_vessels` | nur beobachtete Schiffe: wie viele Ihrer aufgelisteten Schiffe gerade gehört werden |
 
 Attribute, die sich bei jeder Aktualisierung ändern, bleiben aus dem Verlauf
@@ -779,7 +817,8 @@ dieser größere Radius; an BarentsWatch (Norwegen) als dieser größere Kreis. 
 beobachtete Schiffe gehen die MMSI-Nummern Ihrer Liste an Open Waters AIS. Um
 Ihr kostenloses Token zu erstellen, erhält Open Waters einmal einen auf Ihrem
 Home Assistant erzeugten öffentlichen Schlüssel, ohne Namen oder E-Mail-Adresse.
-Ihr eigener Empfänger sendet nichts irgendwohin: Home Assistant hört nur zu. Für
+Ihr eigener Empfänger sendet nichts irgendwohin, es sei denn, Sie
+[teilen ihn mit Open Waters](#teilen-sie-ihren-empfänger-mit-open-waters): Home Assistant hört nur zu. Für
 Fotos gehen die IMO-Nummern der Schiffe auf Ihrer Karte an Wikidata und
 Wikimedia Commons, ohne etwas über Sie. Der Sanktionsdatensatz wird vollständig
 von OpenSanctions heruntergeladen; dorthin wird nichts gesendet. Um all das zu
@@ -804,7 +843,9 @@ Sie irgendwohin gesendet.
 * **Sanktionen**: der Schiffsdatensatz von OpenSanctions, etwa 5 MB, höchstens
   einmal pro Woche und nur, wenn er sich geändert hat. Nach einem Fehler
   versucht er es nach 6 Stunden erneut und behält seine vorhandene Kopie.
-* **Ihr eigener Empfänger**: Es wird nichts heruntergeladen.
+* **Ihr eigener Empfänger**: Es wird nichts heruntergeladen. Wenn Sie ihn mit
+  Open Waters teilen, wird alle 5 Sekunden ein kleines komprimiertes Paket
+  hochgeladen, solange Schiffe gehört werden.
 
 ---
 

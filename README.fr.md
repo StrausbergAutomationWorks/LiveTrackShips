@@ -104,7 +104,7 @@ Il s'obtient en quelques minutes : [pas à pas ci-dessous](#clés-gratuites-qui-
 | **Le monde entier** | des navires là où des bénévoles et des réseaux font tourner des récepteurs : bien près des côtes et des ports fréquentés, peu ou rien ailleurs ; souvent avec une ou deux minutes de retard | Open Waters AIS | rien (un jeton gratuit est créé pour vous) |
 | **Europe** : Finlande et mer Baltique | des navires dans les eaux finlandaises et baltes, nouvelles positions chaque minute | Fintraffic Digitraffic (Finlande) | rien |
 | **Europe** : Norvège | des navires dans les eaux norvégiennes, Svalbard compris, avec le nom et le type à chaque position | BarentsWatch (Norvège) | un compte gratuit |
-| **Votre propre récepteur** : partout | tout ce que votre antenne capte, sans Internet | votre propre récepteur AIS | un récepteur qui envoie du NMEA par UDP |
+| **Votre propre récepteur** : partout | tout ce que votre antenne capte, sans Internet ; vous pouvez aussi [le partager avec Open Waters](#partagez-votre-récepteur-avec-open-waters) | votre propre récepteur AIS | un récepteur qui envoie du NMEA par UDP |
 
 Vous choisissez une source pour chaque zone. Les types d'objets qui
 apparaissent, la fraîcheur des positions et le détail des données des navires
@@ -132,6 +132,40 @@ votre source couvre vos eaux avant de conclure que quelque chose est cassé.
 * Jusqu'ici, c'est testé avec des phrases enregistrées envoyées par UDP, pas
   avec un récepteur. Si vous l'essayez avec le vôtre,
   [dites-nous comment cela s'est passé](#aidez-le-à-grandir).
+
+### Partagez votre récepteur avec Open Waters
+
+Open Waters AIS est une carte des navires gratuite, ouverte à tous. Le 1er
+janvier 2027, elle perd sa plus grande source, AISHub, et certaines eaux se
+vident. Si vous avez votre propre récepteur, une case à cocher comble le vide
+autour de vous : Live Track Ships affiche les navires sur votre carte et
+transmet les mêmes messages à Open Waters.
+
+* **C'est désactivé tant que vous ne cochez pas la case.** Elle s'appelle
+  *Partager ce que votre récepteur entend avec Open Waters AIS*. Vous la
+  trouvez en ajoutant la zone, ou plus tard sous **Configurer**.
+* **Ce qui est envoyé :** les messages que votre antenne a reçus des navires,
+  toutes les 5 secondes, avec l'heure de réception et un jeton gratuit créé sur
+  votre Home Assistant. Ni nom ni adresse e-mail.
+* **Ce qui n'est pas envoyé :** la position de votre propre bateau (phrases
+  `!AIVDO`) et tout ce qui arrive d'autre sur le port.
+* **C'est définitif.** Ce que vous partagez entre dans le domaine public (CC0)
+  et ne peut pas être retiré. Vous pouvez arrêter à tout moment en décochant la
+  case.
+* **On peut deviner à peu près où se trouve votre station**, d'après les
+  navires qu'elle capte.
+* **Ne partagez que votre propre antenne.** Laissez la case vide si le port
+  reçoit aussi des navires venant d'Internet, ou si votre récepteur envoie déjà
+  à Open Waters.
+* Vous pouvez alimenter d'autres réseaux en même temps.
+* Si Open Waters est injoignable, votre propre carte continue. Les messages qui
+  arriveraient trop tard sont abandonnés, pour qu'aucun navire n'apparaisse là
+  où il n'est plus.
+* `sensor.ais_station` indique si cela fonctionne : `sharing_with_open_waters`,
+  `shared_sentences`, `last_shared`, et `sharing_error` en cas de problème.
+
+En cochant la case, vous acceptez l'[accord de contribution](https://openwaters.io/ais/contributor-agreement/)
+d'Open Waters.
 
 Pas dans la liste ? [Dites-le-nous](#aidez-le-à-grandir). Là où quelqu'un
 publie les données ouvertement, nous étudierons leur ajout.
@@ -240,6 +274,8 @@ Le Marketplace propose ensuite chaque nouvelle version comme mise à jour.
 6. **Port UDP (votre propre récepteur)** : seulement pour votre propre
    récepteur. Saisissez le port vers lequel il envoie, de 1024 à 65535.
    Laissez 10110 si vous ne l'avez pas changé.
+   Cochez **Partager ce que votre récepteur entend avec Open Waters AIS** si vous le souhaitez
+   ([ce que cela signifie](#partagez-votre-récepteur-avec-open-waters)).
 7. **Centre** : faites glisser le marqueur au milieu des eaux que vous voulez
    surveiller. Il part de votre domicile.
 8. **Rayon (km)** : de 1 à 500 km (0,6 à 310 miles). En cas de doute, gardez
@@ -273,6 +309,7 @@ Ouvrez **Paramètres → Appareils et services → Live Track Ships → Configur
 | **Nombre maximal de navires suivis** | une limite de sécurité pour cette zone, de 1 à 5 000 ; s'il y en a plus, les plus proches sont gardés | 1 000 |
 | **Nombre maximal de navires sur la carte, toutes les entrées Live Track Ships ensemble** | le plafond pour toutes vos zones ensemble, de 100 à 2 500 ; baissez-le sur une petite machine ; c'est le réglage le plus bas de toutes les zones qui s'applique | 2 500 |
 | **Port UDP (votre propre récepteur)** | le port vers lequel votre récepteur envoie ; le changer recharge la zone | 10110 |
+| **Partager ce que votre récepteur entend avec Open Waters AIS** | votre propre récepteur seulement : transmet les messages des navires à la carte gratuite d'Open Waters ([en savoir plus](#partagez-votre-récepteur-avec-open-waters)) | désactivé |
 | **Jeton Open Waters (facultatif)** | zones Open Waters seulement : votre propre jeton, si vous en avez un ; vide, c'est celui créé pour vous qui sert | vide |
 
 Le nombre de navires dans un cercle dépend bien plus des eaux que de sa
@@ -710,7 +747,7 @@ n'a pas de groupe, donc elle n'est jamais masquée.
 |---|---|
 | `geo_location.vessel_<MMSI>` | un marqueur pour chaque navire ou autre objet AIS ; son état est la distance au centre de la zone (ou à votre domicile, pour un navire suivi), en kilomètres. Il va et vient, et n'a pas d'identifiant unique |
 | `sensor.ships_in_range` | un par zone : combien de navires elle affiche, et si une limite a coupé la liste |
-| `sensor.ais_station` | votre propre récepteur seulement : messages par minute. Ses attributs donnent `vessels_heard` (sur les 10 dernières minutes), `farthest_km` et `farthest_mmsi` (depuis le centre de la zone), `last_message`, `udp_port`, `listening`, et `port_error` quand le port ne peut pas être ouvert. Il se met à jour toutes les 30 secondes, donc un récepteur qui n'envoie plus rien affiche 0 |
+| `sensor.ais_station` | votre propre récepteur seulement : messages par minute. Ses attributs donnent `vessels_heard` (sur les 10 dernières minutes), `farthest_km` et `farthest_mmsi` (depuis le centre de la zone), `last_message`, `udp_port`, `listening`, `port_error` quand le port ne peut pas être ouvert, et s'il est [partagé avec Open Waters](#partagez-votre-récepteur-avec-open-waters). Il se met à jour toutes les 30 secondes, donc un récepteur qui n'envoie plus rien affiche 0 |
 | `sensor.watched_vessels` | navires suivis seulement : combien des navires de votre liste sont captés en ce moment |
 
 Les attributs qui changent à chaque mise à jour sont tenus hors de
@@ -767,8 +804,9 @@ forme du centre et de ce rayon plus grand ; vers BarentsWatch (Norvège) sous
 forme de ce cercle plus grand. Pour les navires suivis, les numéros MMSI de
 votre liste partent vers Open Waters AIS. Pour créer votre jeton gratuit, Open
 Waters reçoit une fois une clé publique créée sur votre Home Assistant, sans nom
-ni adresse e-mail. Votre propre récepteur n'envoie rien nulle part : Home
-Assistant ne fait qu'écouter. Pour les photos, les numéros IMO des navires de
+ni adresse e-mail. Votre propre récepteur n'envoie rien nulle part, sauf si
+vous choisissez de [le partager avec Open Waters](#partagez-votre-récepteur-avec-open-waters) :
+Home Assistant ne fait qu'écouter. Pour les photos, les numéros IMO des navires de
 votre carte partent vers Wikidata et Wikimedia Commons, sans rien sur vous. Le
 jeu de données des sanctions est téléchargé en entier depuis OpenSanctions, et
 rien ne lui est envoyé. Pour arrêter tout cela, supprimez la zone ou l'entrée
@@ -792,7 +830,9 @@ Ships**. Rien d'autre vous concernant n'est envoyé nulle part.
 * **Sanctions** : le jeu de données maritime d'OpenSanctions, environ 5 Mo, au
   plus une fois par semaine et seulement s'il a changé. Après une erreur, il
   réessaie 6 heures plus tard et garde la copie qu'il a.
-* **Votre propre récepteur** : rien n'est téléchargé.
+* **Votre propre récepteur** : rien n'est téléchargé. Si vous le partagez avec
+  Open Waters, un petit envoi compressé part toutes les 5 secondes tant que des
+  navires sont captés.
 
 ---
 

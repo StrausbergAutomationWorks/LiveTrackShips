@@ -103,7 +103,7 @@ Je hebt het in een paar minuten: [stap voor stap hieronder](#gratis-sleutels-die
 | **De hele wereld** | schepen waar vrijwilligers en netwerken ontvangers draaien: goed bij drukke kusten en havens, weinig of niets elders; vaak een minuut of twee achter | Open Waters AIS | niets (er wordt een gratis token voor je gemaakt) |
 | **Europa**: Finland en de Oostzee | schepen in Finse en Baltische wateren, elke minuut nieuwe posities | Fintraffic Digitraffic (Finland) | niets |
 | **Europa**: Noorwegen | schepen in Noorse wateren, Spitsbergen inbegrepen, met naam en type bij elke positie | BarentsWatch (Noorwegen) | een gratis account |
-| **Je eigen ontvanger**: overal | alles wat je antenne hoort, zonder internet | je eigen AIS-ontvanger | een ontvanger die NMEA via UDP verstuurt |
+| **Je eigen ontvanger**: overal | alles wat je antenne hoort, zonder internet; je kunt het ook [met Open Waters delen](#deel-je-ontvanger-met-open-waters) | je eigen AIS-ontvanger | een ontvanger die NMEA via UDP verstuurt |
 
 Je kiest één bron per gebied. Welke soorten dingen verschijnen, hoe vers de
 posities zijn en hoe volledig de scheepsgegevens zijn, hangt allemaal af van
@@ -130,6 +130,40 @@ Controleer of je bron jouw water dekt voordat je besluit dat er iets kapot is.
 * Tot nu toe is dit getest met opgenomen zinnen die via UDP zijn verstuurd,
   niet met een ontvanger. Probeer je het met de jouwe,
   [laat ons weten hoe het ging](#help-het-groeien).
+
+### Deel je ontvanger met Open Waters
+
+Open Waters AIS is een gratis scheepskaart die iedereen kan gebruiken. Op 1
+januari 2027 verliest die zijn grootste bron, AISHub, en sommige wateren worden
+leeg. Heb je een eigen ontvanger, dan vult één vinkje het gat om je heen: Live
+Track Ships toont de schepen op je kaart en geeft dezelfde berichten door aan
+Open Waters.
+
+* **Het staat uit totdat je het aanvinkt.** Het vakje heet *Deel wat je
+  ontvanger hoort met Open Waters AIS*. Je vindt het bij het toevoegen van het
+  gebied of later onder **Configureren**.
+* **Wat wordt verstuurd:** de berichten die je antenne van schepen heeft
+  ontvangen, elke 5 seconden, met het tijdstip waarop ze zijn gehoord en een
+  gratis token dat op je Home Assistant is gemaakt. Geen naam en geen
+  e-mailadres.
+* **Wat niet wordt verstuurd:** de positie van je eigen boot (`!AIVDO`-zinnen)
+  en al het andere dat op de poort binnenkomt.
+* **Het is blijvend.** Wat je deelt, komt in het publieke domein (CC0) en kun
+  je niet terugnemen. Je kunt altijd stoppen door het vinkje weg te halen.
+* **Anderen kunnen ongeveer zien waar je station staat**, aan de schepen die
+  het hoort.
+* **Deel alleen je eigen antenne.** Laat het vakje leeg als op de poort ook
+  schepen van internet binnenkomen, of als je ontvanger al naar Open Waters
+  stuurt.
+* Je kunt tegelijk aan andere netwerken leveren.
+* Is Open Waters niet bereikbaar, dan werkt je eigen kaart gewoon door.
+  Berichten die te laat zouden aankomen, worden weggegooid, zodat geen schip
+  wordt getoond waar het niet meer is.
+* `sensor.ais_station` laat zien of het werkt: `sharing_with_open_waters`,
+  `shared_sentences`, `last_shared` en `sharing_error` als er iets mis is.
+
+Door het vakje aan te vinken ga je akkoord met de
+[overeenkomst voor bijdragers](https://openwaters.io/ais/contributor-agreement/) van Open Waters.
 
 Staat het er niet bij? [Laat het ons weten](#help-het-groeien). Waar iemand de
 gegevens open publiceert, kijken we of we ze kunnen toevoegen.
@@ -236,7 +270,8 @@ De Marktplaats biedt daarna elke nieuwe release als update aan.
    je al hebt ingesteld vult ze voor je in.
 6. **UDP-poort (eigen ontvanger)**: alleen voor je eigen ontvanger. Voer de
    poort in waarnaar hij stuurt, van 1024 tot 65535. Laat 10110 staan als je
-   die niet hebt veranderd.
+   die niet hebt veranderd. Vink **Deel wat je ontvanger hoort met Open Waters AIS** aan als je dat wilt
+   ([wat dat betekent](#deel-je-ontvanger-met-open-waters)).
 7. **Middelpunt**: sleep de markering naar het midden van het water dat je
    wilt volgen. Hij begint bij je huis.
 8. **Straal (km)**: van 1 tot 500 km (0,6 tot 310 mijl). Twijfel je, houd
@@ -271,6 +306,7 @@ woorden:
 | **Maximaal aantal gevolgde schepen** | een veiligheidsgrens voor dit gebied, 1 tot 5.000; zijn er meer, dan worden de dichtstbijzijnde gehouden | 1.000 |
 | **Maximaal aantal schepen op de kaart, alle Live Track Ships-items samen** | het plafond voor al je gebieden samen, 100 tot 2.500; verlaag het op een kleine machine; de laagste instelling van alle gebieden geldt | 2.500 |
 | **UDP-poort (eigen ontvanger)** | de poort waarnaar je ontvanger stuurt; wijzigen laadt het gebied opnieuw | 10110 |
+| **Deel wat je ontvanger hoort met Open Waters AIS** | alleen je eigen ontvanger: geeft berichten van schepen door aan de gratis kaart van Open Waters ([meer](#deel-je-ontvanger-met-open-waters)) | uit |
 | **Open Waters-token (optioneel)** | alleen Open Waters-gebieden: je eigen token, als je er een hebt; leeg gebruikt het token dat voor je is gemaakt | leeg |
 
 Hoeveel schepen een cirkel bevat, hangt veel meer af van welk water het is dan
@@ -698,7 +734,7 @@ dus wordt het nooit verborgen.
 |---|---|
 | `geo_location.vessel_<MMSI>` | één markering per schip of ander AIS-object; de toestand is de afstand tot het middelpunt van het gebied (of tot je huis, bij een gevolgd schip), in kilometers. Hij komt en gaat, en heeft geen unieke ID |
 | `sensor.ships_in_range` | één per gebied: hoeveel schepen het toont, en of een grens de lijst heeft ingekort |
-| `sensor.ais_station` | alleen je eigen ontvanger: berichten per minuut. De attributen geven `vessels_heard` (in de laatste 10 minuten), `farthest_km` en `farthest_mmsi` (vanaf het middelpunt van het gebied), `last_message`, `udp_port`, `listening`, en `port_error` als de poort niet open kan. Hij werkt elke 30 seconden bij, dus een ontvanger die niets meer stuurt, toont 0 |
+| `sensor.ais_station` | alleen je eigen ontvanger: berichten per minuut. De attributen geven `vessels_heard` (in de laatste 10 minuten), `farthest_km` en `farthest_mmsi` (vanaf het middelpunt van het gebied), `last_message`, `udp_port`, `listening`, `port_error` als de poort niet open kan, en of hij [met Open Waters wordt gedeeld](#deel-je-ontvanger-met-open-waters). Hij werkt elke 30 seconden bij, dus een ontvanger die niets meer stuurt, toont 0 |
 | `sensor.watched_vessels` | alleen gevolgde schepen: hoeveel van je schepen op de lijst nu worden gehoord |
 
 Attributen die bij elke update veranderen, blijven buiten de geschiedenis van
@@ -754,7 +790,8 @@ grotere straal; naar BarentsWatch (Noorwegen) als die grotere cirkel. Voor
 gevolgde schepen gaan de MMSI-nummers van je lijst naar Open Waters AIS. Om je
 gratis token te maken, krijgt Open Waters één keer een openbare sleutel die op
 je Home Assistant is gemaakt, zonder naam of e-mailadres. Je eigen ontvanger
-stuurt nergens iets heen: Home Assistant luistert alleen. Voor foto's gaan de
+stuurt nergens iets heen, tenzij je ervoor kiest om hem
+[met Open Waters te delen](#deel-je-ontvanger-met-open-waters): Home Assistant luistert alleen. Voor foto's gaan de
 IMO-nummers van de schepen op je kaart naar Wikidata en Wikimedia Commons,
 zonder iets over jou. De sanctiedataset wordt in zijn geheel van OpenSanctions
 gedownload; er wordt niets naartoe gestuurd. Om dit alles te stoppen, verwijder
@@ -778,7 +815,9 @@ en diensten → Live Track Ships**. Verder wordt er niets over jou verstuurd.
 * **Sancties**: de maritieme dataset van OpenSanctions, ongeveer 5 MB, hoogstens
   eens per week en alleen als hij is veranderd. Na een fout probeert hij het na
   6 uur opnieuw en houdt hij de kopie die hij heeft.
-* **Je eigen ontvanger**: er wordt niets gedownload.
+* **Je eigen ontvanger**: er wordt niets gedownload. Deel je hem met Open Waters,
+  dan gaat er elke 5 seconden één klein gecomprimeerd pakketje uit zolang er
+  schepen worden gehoord.
 
 ---
 
