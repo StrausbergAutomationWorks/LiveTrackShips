@@ -188,10 +188,11 @@ check(
 # 0.2.43 since 2026-11-21: the vessel photos are the library's (saw_livetrack.vessel_photos), IMO then MMSI.
 # 0.2.46 since 2026-12-06: Open Waters AIS replaces aisstream.io (saw_livetrack.openwaters, backlog 371).
 # 0.2.51 since 2026-12-26: the token request is signed; the service refuses unsigned ones.
+# 0.2.52 since 2026-12-27: requests to Open Waters carry a contact, which it requires from 1 February 2027.
 check(
     "manifest: the saw-livetrack requirement",
     [r for r in man.get("requirements", []) if r.startswith("saw-livetrack")],
-    ["saw-livetrack>=0.2.51,<0.3"],
+    ["saw-livetrack>=0.2.52,<0.3"],
 )
 for rel in ("strings.json", "translations/en.json"):
     issues = json.loads((COMP / rel).read_text(encoding="utf-8")).get("issues", {})
