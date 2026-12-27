@@ -34,7 +34,7 @@
       },
       "share": {
         "title": "Open Waters AIS",
-        "description": "**Udostępniaj to, co słyszy Twój odbiornik, w Open Waters AIS?**\n\nOpen Waters to bezpłatna mapa statków zasilana przez wolontariuszy, a Twój odbiornik pomaga wypełnić luki ({contribute_url}). Przekazywane są komunikaty statków, a nie pozycja Twojej łodzi. To, co udostępnisz, trafia do domeny publicznej i nie można tego cofnąć, a z danych widać przybliżony obszar Twojej stacji. Wybierz Tak tylko wtedy, gdy wszystko na tym porcie pochodzi z Twojej własnej anteny, a nie wtedy, gdy odbiornik już wysyła dane do Open Waters. Wybierając Tak, akceptujesz umowę dla współtwórców: {agreement_url}.",
+        "description": "**Udostępniaj to, co słyszy Twój odbiornik, w Open Waters AIS?**\n\nOpen Waters to bezpłatna mapa statków zasilana przez wolontariuszy, a Twój odbiornik pomaga wypełnić luki ({contribute_url}). Przekazywane są komunikaty statków, a nie pozycja Twojej łodzi. To, co udostępnisz, trafia do domeny publicznej i nie można tego cofnąć, a z danych widać przybliżony obszar Twojej stacji. Wybierz Tak tylko wtedy, gdy wszystko na tym porcie pochodzi z Twojej własnej anteny, a nie wtedy, gdy odbiornik już wysyła dane do Open Waters. Wybierz Nie, jeśli port otrzymuje dane z Signal K lub OpenCPN: mogą one przekazywać statki pochodzące z internetu. Signal K ma własną wtyczkę Open Waters ({signalk_url}). Wybierając Tak, akceptujesz umowę dla współtwórców: {agreement_url}.",
         "menu_options": {
           "share_yes": "Tak, udostępniaj",
           "share_no": "Nie, nie udostępniaj"
@@ -93,7 +93,7 @@
           "location": "Przeciągnij znacznik, aby przesunąć ten obszar. To samo źródło nie może obserwować tego samego środka dwa razy.",
           "udp_port": "Port UDP, na który odbiornik wysyła NMEA. Zmiana ponownie wczytuje obszar.",
           "openwaters_token": "Zostaw puste, a dla tego Home Assistanta zostanie utworzony darmowy token osobisty. Wklej własny tylko wtedy, gdy go masz, na przykład z {token_url}.",
-          "share_open_waters": "Open Waters to bezpłatna mapa statków zasilana przez wolontariuszy, a Twój odbiornik pomaga wypełnić luki ({contribute_url}). Przekazywane są komunikaty statków, a nie pozycja Twojej łodzi. To, co udostępnisz, trafia do domeny publicznej i nie można tego cofnąć, a z danych widać przybliżony obszar Twojej stacji. Wybierz Tak tylko wtedy, gdy wszystko na tym porcie pochodzi z Twojej własnej anteny, a nie wtedy, gdy odbiornik już wysyła dane do Open Waters. Wybierając Tak, akceptujesz umowę dla współtwórców: {agreement_url}."
+          "share_open_waters": "Open Waters to bezpłatna mapa statków zasilana przez wolontariuszy, a Twój odbiornik pomaga wypełnić luki ({contribute_url}). Przekazywane są komunikaty statków, a nie pozycja Twojej łodzi. To, co udostępnisz, trafia do domeny publicznej i nie można tego cofnąć, a z danych widać przybliżony obszar Twojej stacji. Wybierz Tak tylko wtedy, gdy wszystko na tym porcie pochodzi z Twojej własnej anteny, a nie wtedy, gdy odbiornik już wysyła dane do Open Waters. Wybierz Nie, jeśli port otrzymuje dane z Signal K lub OpenCPN: mogą one przekazywać statki pochodzące z internetu. Signal K ma własną wtyczkę Open Waters ({signalk_url}). Wybierając Tak, akceptujesz umowę dla współtwórców: {agreement_url}."
         }
       },
       "coverage": {

@@ -157,6 +157,12 @@ Open Waters.
 * **Deel alleen je eigen antenne.** Kies Nee als op de poort ook
   schepen van internet binnenkomen, of als je ontvanger al naar Open Waters
   stuurt.
+* **Niet vanuit Signal K of OpenCPN.** Die kunnen schepen doorgeven die van
+  internet kwamen, en die zouden dan bij Open Waters terugkomen alsof jij ze
+  had gehoord. Kies Nee en gebruik voor Signal K de [eigen plug-in van Open
+  Waters](https://openwaters.io/ais/signalk/). Komen er gegevens van andere
+  instrumenten op de poort binnen, dan stopt het delen vanzelf en meldt
+  `sharing_error` dat.
 * Je kunt tegelijk aan andere netwerken leveren.
 * Is Open Waters niet bereikbaar, dan werkt je eigen kaart gewoon door.
   Berichten die te laat zouden aankomen, worden weggegooid, zodat geen schip

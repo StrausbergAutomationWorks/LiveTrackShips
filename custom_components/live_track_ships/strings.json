@@ -34,7 +34,7 @@
       },
       "share": {
         "title": "Open Waters AIS",
-        "description": "**Share what your receiver hears with Open Waters AIS?**\n\nOpen Waters is a free ship map fed by volunteers, and your receiver helps fill the gaps ({contribute_url}). Vessel messages are passed on; your own boat's position is not. What you share becomes public domain and cannot be taken back, and your station's approximate area can be seen from it. Choose Yes only if everything on this port comes from your own antenna, and not if the receiver already sends to Open Waters. By choosing Yes you accept the contributor agreement: {agreement_url}.",
+        "description": "**Share what your receiver hears with Open Waters AIS?**\n\nOpen Waters is a free ship map fed by volunteers, and your receiver helps fill the gaps ({contribute_url}). Vessel messages are passed on; your own boat's position is not. What you share becomes public domain and cannot be taken back, and your station's approximate area can be seen from it. Choose Yes only if everything on this port comes from your own antenna, and not if the receiver already sends to Open Waters. Choose No if the port is fed by Signal K or OpenCPN: they can pass on ships that came from the internet. Signal K has its own Open Waters plugin ({signalk_url}). By choosing Yes you accept the contributor agreement: {agreement_url}.",
         "menu_options": {
           "share_yes": "Yes, share it",
           "share_no": "No, do not share"
@@ -93,7 +93,7 @@
           "location": "Drag the marker to move this area. The same source cannot watch the same centre twice.",
           "udp_port": "The UDP port your receiver sends NMEA to. Changing it reloads the area.",
           "openwaters_token": "Leave empty and a free personal token is made for this Home Assistant. Paste your own only if you have one, for example from {token_url}.",
-          "share_open_waters": "Open Waters is a free ship map fed by volunteers, and your receiver helps fill the gaps ({contribute_url}). Vessel messages are passed on; your own boat's position is not. What you share becomes public domain and cannot be taken back, and your station's approximate area can be seen from it. Choose Yes only if everything on this port comes from your own antenna, and not if the receiver already sends to Open Waters. By choosing Yes you accept the contributor agreement: {agreement_url}."
+          "share_open_waters": "Open Waters is a free ship map fed by volunteers, and your receiver helps fill the gaps ({contribute_url}). Vessel messages are passed on; your own boat's position is not. What you share becomes public domain and cannot be taken back, and your station's approximate area can be seen from it. Choose Yes only if everything on this port comes from your own antenna, and not if the receiver already sends to Open Waters. Choose No if the port is fed by Signal K or OpenCPN: they can pass on ships that came from the internet. Signal K has its own Open Waters plugin ({signalk_url}). By choosing Yes you accept the contributor agreement: {agreement_url}."
         }
       },
       "coverage": {

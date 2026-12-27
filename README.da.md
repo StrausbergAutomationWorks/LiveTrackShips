@@ -153,6 +153,12 @@ Waters.
 * **Andre kan se nogenlunde, hvor din station er**, ud fra de skibe, den hører.
 * **Del kun din egen antenne.** Vælg Nej, hvis porten også får skibe
   fra internettet, eller hvis din modtager allerede sender til Open Waters.
+* **Ikke fra Signal K eller OpenCPN.** De kan sende skibe videre, der kom fra
+  internettet, og de ville komme tilbage til Open Waters, som om du havde hørt
+  dem. Vælg Nej, og brug [Open Waters' eget
+  plugin](https://openwaters.io/ais/signalk/) til Signal K. Hvis der kommer
+  data fra andre instrumenter på porten, stopper delingen af sig selv, og
+  `sharing_error` siger det.
 * Du kan sende til andre netværk samtidig.
 * Hvis Open Waters ikke kan nås, fortsætter dit eget kort. Meddelelser, der
   ville komme for sent frem, kasseres, så intet skib vises, hvor det ikke

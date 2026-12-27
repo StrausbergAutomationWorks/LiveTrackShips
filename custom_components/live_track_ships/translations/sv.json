@@ -34,7 +34,7 @@
       },
       "share": {
         "title": "Open Waters AIS",
-        "description": "**Dela det din mottagare hör med Open Waters AIS?**\n\nOpen Waters är en gratis fartygskarta som frivilliga bidrar till, och din mottagare hjälper till att fylla luckorna ({contribute_url}). Fartygens meddelanden skickas vidare, men inte din egen båts position. Det du delar blir fritt för alla att använda och kan inte tas tillbaka, och stationens ungefärliga område kan ses utifrån det. Välj bara Ja om allt på den här porten kommer från din egen antenn, och inte om mottagaren redan skickar till Open Waters. Genom att välja Ja godkänner du bidragsavtalet: {agreement_url}.",
+        "description": "**Dela det din mottagare hör med Open Waters AIS?**\n\nOpen Waters är en gratis fartygskarta som frivilliga bidrar till, och din mottagare hjälper till att fylla luckorna ({contribute_url}). Fartygens meddelanden skickas vidare, men inte din egen båts position. Det du delar blir fritt för alla att använda och kan inte tas tillbaka, och stationens ungefärliga område kan ses utifrån det. Välj bara Ja om allt på den här porten kommer från din egen antenn, och inte om mottagaren redan skickar till Open Waters. Välj Nej om porten får sina data från Signal K eller OpenCPN: de kan skicka vidare fartyg som kom från internet. Signal K har ett eget Open Waters-tillägg ({signalk_url}). Genom att välja Ja godkänner du bidragsavtalet: {agreement_url}.",
         "menu_options": {
           "share_yes": "Ja, dela",
           "share_no": "Nej, dela inte"
@@ -93,7 +93,7 @@
           "location": "Dra markören för att flytta området. Samma källa kan inte följa samma mittpunkt två gånger.",
           "udp_port": "UDP-porten som mottagaren skickar NMEA till. En ändring läser in området på nytt.",
           "openwaters_token": "Lämna tomt så skapas en gratis personlig token för denna Home Assistant. Klistra bara in din egen om du har en, till exempel från {token_url}.",
-          "share_open_waters": "Open Waters är en gratis fartygskarta som frivilliga bidrar till, och din mottagare hjälper till att fylla luckorna ({contribute_url}). Fartygens meddelanden skickas vidare, men inte din egen båts position. Det du delar blir fritt för alla att använda och kan inte tas tillbaka, och stationens ungefärliga område kan ses utifrån det. Välj bara Ja om allt på den här porten kommer från din egen antenn, och inte om mottagaren redan skickar till Open Waters. Genom att välja Ja godkänner du bidragsavtalet: {agreement_url}."
+          "share_open_waters": "Open Waters är en gratis fartygskarta som frivilliga bidrar till, och din mottagare hjälper till att fylla luckorna ({contribute_url}). Fartygens meddelanden skickas vidare, men inte din egen båts position. Det du delar blir fritt för alla att använda och kan inte tas tillbaka, och stationens ungefärliga område kan ses utifrån det. Välj bara Ja om allt på den här porten kommer från din egen antenn, och inte om mottagaren redan skickar till Open Waters. Välj Nej om porten får sina data från Signal K eller OpenCPN: de kan skicka vidare fartyg som kom från internet. Signal K har ett eget Open Waters-tillägg ({signalk_url}). Genom att välja Ja godkänner du bidragsavtalet: {agreement_url}."
         }
       },
       "coverage": {

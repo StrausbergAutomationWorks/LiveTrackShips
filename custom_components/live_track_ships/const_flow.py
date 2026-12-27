@@ -77,6 +77,7 @@ CONF_SHARE = "share_open_waters"
 SHARE_YES = "yes"
 SHARE_NO = "no"
 OPENWATERS_CONTRIBUTE_URL = "https://openwaters.io/ais/contribute/"
+OPENWATERS_SIGNALK_URL = "https://openwaters.io/ais/signalk/"
 OPENWATERS_AGREEMENT_URL = "https://openwaters.io/ais/contributor-agreement/"
 # Unprivileged ports only: below 1024 belongs to the system's own services.
 MIN_UDP_PORT = 1024

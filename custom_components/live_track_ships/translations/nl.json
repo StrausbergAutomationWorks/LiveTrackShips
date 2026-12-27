@@ -34,7 +34,7 @@
       },
       "share": {
         "title": "Open Waters AIS",
-        "description": "**Deel wat je ontvanger hoort met Open Waters AIS?**\n\nOpen Waters is een gratis scheepskaart die door vrijwilligers wordt gevoed, en je ontvanger helpt de gaten te vullen ({contribute_url}). Berichten van schepen worden doorgegeven, de positie van je eigen boot niet. Wat je deelt, komt in het publieke domein en kun je niet terugnemen, en het geeft een idee van het gebied waar je station staat. Kies alleen Ja als alles op deze poort van je eigen antenne komt, en niet als de ontvanger al naar Open Waters stuurt. Door Ja te kiezen ga je akkoord met de overeenkomst voor bijdragers: {agreement_url}.",
+        "description": "**Deel wat je ontvanger hoort met Open Waters AIS?**\n\nOpen Waters is een gratis scheepskaart die door vrijwilligers wordt gevoed, en je ontvanger helpt de gaten te vullen ({contribute_url}). Berichten van schepen worden doorgegeven, de positie van je eigen boot niet. Wat je deelt, komt in het publieke domein en kun je niet terugnemen, en het geeft een idee van het gebied waar je station staat. Kies alleen Ja als alles op deze poort van je eigen antenne komt, en niet als de ontvanger al naar Open Waters stuurt. Kies Nee als de poort zijn gegevens van Signal K of OpenCPN krijgt: die kunnen schepen doorgeven die van internet kwamen. Signal K heeft een eigen plug-in van Open Waters ({signalk_url}). Door Ja te kiezen ga je akkoord met de overeenkomst voor bijdragers: {agreement_url}.",
         "menu_options": {
           "share_yes": "Ja, delen",
           "share_no": "Nee, niet delen"
@@ -93,7 +93,7 @@
           "location": "Sleep de markering om dit gebied te verplaatsen. Dezelfde bron kan niet twee keer hetzelfde middelpunt volgen.",
           "udp_port": "De UDP-poort waar je ontvanger NMEA naartoe stuurt. Een wijziging laadt het gebied opnieuw.",
           "openwaters_token": "Laat leeg, dan wordt er een gratis persoonlijk token voor deze Home Assistant gemaakt. Plak alleen je eigen token als je er een hebt, bijvoorbeeld van {token_url}.",
-          "share_open_waters": "Open Waters is een gratis scheepskaart die door vrijwilligers wordt gevoed, en je ontvanger helpt de gaten te vullen ({contribute_url}). Berichten van schepen worden doorgegeven, de positie van je eigen boot niet. Wat je deelt, komt in het publieke domein en kun je niet terugnemen, en het geeft een idee van het gebied waar je station staat. Kies alleen Ja als alles op deze poort van je eigen antenne komt, en niet als de ontvanger al naar Open Waters stuurt. Door Ja te kiezen ga je akkoord met de overeenkomst voor bijdragers: {agreement_url}."
+          "share_open_waters": "Open Waters is een gratis scheepskaart die door vrijwilligers wordt gevoed, en je ontvanger helpt de gaten te vullen ({contribute_url}). Berichten van schepen worden doorgegeven, de positie van je eigen boot niet. Wat je deelt, komt in het publieke domein en kun je niet terugnemen, en het geeft een idee van het gebied waar je station staat. Kies alleen Ja als alles op deze poort van je eigen antenne komt, en niet als de ontvanger al naar Open Waters stuurt. Kies Nee als de poort zijn gegevens van Signal K of OpenCPN krijgt: die kunnen schepen doorgeven die van internet kwamen. Signal K heeft een eigen plug-in van Open Waters ({signalk_url}). Door Ja te kiezen ga je akkoord met de overeenkomst voor bijdragers: {agreement_url}."
         }
       },
       "coverage": {

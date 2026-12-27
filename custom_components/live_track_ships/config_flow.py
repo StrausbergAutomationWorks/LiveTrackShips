@@ -52,6 +52,7 @@ from .const_flow import (
     MIN_UDP_PORT,
     CONF_SHARE,
     OPENWATERS_AGREEMENT_URL,
+    OPENWATERS_SIGNALK_URL,
     OPENWATERS_CONTRIBUTE_URL,
     SHARE_NO,
     SHARE_YES,
@@ -343,6 +344,7 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "token_url": OPENWATERS_TOKEN_URL,
                 "contribute_url": OPENWATERS_CONTRIBUTE_URL,
                 "agreement_url": OPENWATERS_AGREEMENT_URL,
+                "signalk_url": OPENWATERS_SIGNALK_URL,
                 **placeholders,
                 # Where to ask for a ship's own picture, or report a mistake
                 # in a translation (the dialog's description says both).
@@ -363,6 +365,7 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders={
                 "contribute_url": OPENWATERS_CONTRIBUTE_URL,
                 "agreement_url": OPENWATERS_AGREEMENT_URL,
+                "signalk_url": OPENWATERS_SIGNALK_URL,
             },
         )
 
@@ -574,6 +577,7 @@ class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
                 "token_url": OPENWATERS_TOKEN_URL,
                 "contribute_url": OPENWATERS_CONTRIBUTE_URL,
                 "agreement_url": OPENWATERS_AGREEMENT_URL,
+                "signalk_url": OPENWATERS_SIGNALK_URL,
             },
             data_schema=vol.Schema(
                 {

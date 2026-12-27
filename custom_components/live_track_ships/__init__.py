@@ -426,7 +426,8 @@ class ShipFeed:
         self.forwarder = Forwarder(
             async_get_clientsession(self.hass),
             lambda: _ow.async_token(self.hass, self.entry, update=False),
-            f"LiveTrackShips/{integration.version} ({integration.documentation})",
+            # The contact is an address on purpose: Open Waters writes to it before a change breaks this.
+            f"LiveTrackShips/{integration.version} (StrausbergAutomationWorks@recordwise.org)",
         )
         self._forward = self.entry.async_create_background_task(
             self.hass, self.forwarder.run(), f"{DOMAIN}_forward"

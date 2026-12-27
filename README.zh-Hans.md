@@ -99,6 +99,7 @@ Open Waters AIS 是人人都可以使用的免费船舶地图。2027 年 1 月 1
 * **它是永久的。** 你分享的内容将进入公有领域（CC0），无法收回。你可以随时把答案改为“否”来停止分享。
 * **别人可以大致看出你的接收站在哪里**，依据是它收到的船只。
 * **只分享你自己的天线。** 如果该端口也会收到来自互联网的船只，或者你的接收机已经在向 Open Waters 发送，请选择“否”。
+* **不要从 Signal K 或 OpenCPN 分享。** 它们可能会转发来自互联网的船只，这些船只会回到 Open Waters，就像是你收到的一样。请选择“否”，Signal K 请使用 [Open Waters 自己的插件](https://openwaters.io/ais/signalk/)。如果有其他仪器的数据到达该端口，分享会自动停止，并在 `sharing_error` 中说明。
 * 你可以同时向其他网络提供数据。
 * 如果无法连接 Open Waters，你自己的地图照常工作。会迟到的消息将被丢弃，这样就不会把船只显示在它已经离开的位置。
 * `sensor.ais_station` 显示它是否正常工作：`sharing_with_open_waters`、`shared_sentences`、`last_shared`，以及出现问题时的 `sharing_error`。

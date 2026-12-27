@@ -156,6 +156,11 @@ Waters.
 * **Condividi solo la tua antenna.** Scegli No se sulla porta
   arrivano anche navi da internet, o se il tuo ricevitore invia già a Open
   Waters.
+* **Non da Signal K o OpenCPN.** Possono inoltrare navi arrivate da internet,
+  che tornerebbero a Open Waters come se le avessi sentite tu. Scegli No e usa
+  il [plugin di Open Waters](https://openwaters.io/ais/signalk/) per Signal K.
+  Se sulla porta arrivano dati di altri strumenti, la condivisione si ferma da
+  sola e `sharing_error` lo segnala.
 * Puoi alimentare altre reti allo stesso tempo.
 * Se Open Waters non è raggiungibile, la tua mappa continua a funzionare. I
   messaggi che arriverebbero in ritardo vengono scartati, così nessuna nave

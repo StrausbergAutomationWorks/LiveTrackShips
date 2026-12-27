@@ -160,6 +160,12 @@ dieselben Meldungen an Open Waters weiter.
 * **Teilen Sie nur Ihre eigene Antenne.** Wählen Sie Nein, wenn auf
   dem Port auch Schiffe aus dem Internet ankommen oder wenn Ihr Empfänger schon
   an Open Waters sendet.
+* **Nicht aus Signal K oder OpenCPN.** Diese Programme können Schiffe
+  weitergeben, die aus dem Internet stammen, und die kämen dann zu Open Waters
+  zurück, als hätten Sie sie gehört. Wählen Sie Nein und nutzen Sie für Signal
+  K das [eigene Plugin von Open Waters](https://openwaters.io/ais/signalk/).
+  Kommen Daten anderer Instrumente auf dem Port an, stoppt das Teilen von
+  selbst, und `sharing_error` sagt es.
 * Sie können gleichzeitig andere Netzwerke beliefern.
 * Ist Open Waters nicht erreichbar, läuft Ihre eigene Karte weiter. Meldungen,
   die zu spät ankämen, werden verworfen, damit kein Schiff dort gezeigt wird,

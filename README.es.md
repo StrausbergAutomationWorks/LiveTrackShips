@@ -155,6 +155,12 @@ Waters.
   que oye.
 * **Comparte solo tu propia antena.** Elige No si al puerto
   también llegan barcos de internet, o si tu receptor ya envía a Open Waters.
+* **No desde Signal K ni OpenCPN.** Pueden reenviar barcos que llegaron por
+  internet, y volverían a Open Waters como si los hubieras oído tú. Elige No y
+  usa el [complemento propio de Open
+  Waters](https://openwaters.io/ais/signalk/) para Signal K. Si al puerto
+  llegan datos de otros instrumentos, se deja de compartir automáticamente y
+  `sharing_error` lo indica.
 * Puedes enviar a otras redes al mismo tiempo.
 * Si no se puede contactar con Open Waters, tu propio mapa sigue funcionando.
   Los mensajes que llegarían tarde se descartan, para que ningún barco aparezca

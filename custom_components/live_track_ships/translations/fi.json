@@ -34,7 +34,7 @@
       },
       "share": {
         "title": "Open Waters AIS",
-        "description": "**Jaa vastaanottimesi kuulema Open Waters AIS -palveluun?**\n\nOpen Waters on ilmainen laivakartta, jonka tiedot tulevat vapaaehtoisilta, ja vastaanottimesi auttaa täyttämään aukkoja ({contribute_url}). Alusten viestit välitetään, oman veneesi sijaintia ei. Jakamasi tiedot ovat vapaasti kaikkien käytettävissä (public domain), eikä niitä voi perua, ja niistä näkee asemasi likimääräisen alueen. Valitse Kyllä vain, jos kaikki tähän porttiin tuleva on peräisin omasta antennistasi, äläkä silloin, jos vastaanotin lähettää jo Open Watersiin. Valitsemalla Kyllä hyväksyt osallistujasopimuksen: {agreement_url}.",
+        "description": "**Jaa vastaanottimesi kuulema Open Waters AIS -palveluun?**\n\nOpen Waters on ilmainen laivakartta, jonka tiedot tulevat vapaaehtoisilta, ja vastaanottimesi auttaa täyttämään aukkoja ({contribute_url}). Alusten viestit välitetään, oman veneesi sijaintia ei. Jakamasi tiedot ovat vapaasti kaikkien käytettävissä (public domain), eikä niitä voi perua, ja niistä näkee asemasi likimääräisen alueen. Valitse Kyllä vain, jos kaikki tähän porttiin tuleva on peräisin omasta antennistasi, äläkä silloin, jos vastaanotin lähettää jo Open Watersiin. Valitse Ei, jos portti saa tietonsa Signal K:lta tai OpenCPN:ltä: ne voivat välittää aluksia, jotka ovat peräisin internetistä. Signal K:lle on oma Open Waters -lisäosa ({signalk_url}). Valitsemalla Kyllä hyväksyt osallistujasopimuksen: {agreement_url}.",
         "menu_options": {
           "share_yes": "Kyllä, jaa",
           "share_no": "Ei, älä jaa"
@@ -93,7 +93,7 @@
           "location": "Siirrä aluetta vetämällä merkkiä. Sama lähde ei voi seurata samaa keskipistettä kahdesti.",
           "udp_port": "UDP-portti, johon vastaanotin lähettää NMEA-viestit. Muutos lataa alueen uudelleen.",
           "openwaters_token": "Jätä tyhjäksi, niin tälle Home Assistantille luodaan ilmainen henkilökohtainen tunnus. Liitä oma vain, jos sinulla on sellainen, esimerkiksi osoitteesta {token_url}.",
-          "share_open_waters": "Open Waters on ilmainen laivakartta, jonka tiedot tulevat vapaaehtoisilta, ja vastaanottimesi auttaa täyttämään aukkoja ({contribute_url}). Alusten viestit välitetään, oman veneesi sijaintia ei. Jakamasi tiedot ovat vapaasti kaikkien käytettävissä (public domain), eikä niitä voi perua, ja niistä näkee asemasi likimääräisen alueen. Valitse Kyllä vain, jos kaikki tähän porttiin tuleva on peräisin omasta antennistasi, äläkä silloin, jos vastaanotin lähettää jo Open Watersiin. Valitsemalla Kyllä hyväksyt osallistujasopimuksen: {agreement_url}."
+          "share_open_waters": "Open Waters on ilmainen laivakartta, jonka tiedot tulevat vapaaehtoisilta, ja vastaanottimesi auttaa täyttämään aukkoja ({contribute_url}). Alusten viestit välitetään, oman veneesi sijaintia ei. Jakamasi tiedot ovat vapaasti kaikkien käytettävissä (public domain), eikä niitä voi perua, ja niistä näkee asemasi likimääräisen alueen. Valitse Kyllä vain, jos kaikki tähän porttiin tuleva on peräisin omasta antennistasi, äläkä silloin, jos vastaanotin lähettää jo Open Watersiin. Valitse Ei, jos portti saa tietonsa Signal K:lta tai OpenCPN:ltä: ne voivat välittää aluksia, jotka ovat peräisin internetistä. Signal K:lle on oma Open Waters -lisäosa ({signalk_url}). Valitsemalla Kyllä hyväksyt osallistujasopimuksen: {agreement_url}."
         }
       },
       "coverage": {

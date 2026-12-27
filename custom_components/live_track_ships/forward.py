@@ -15,8 +15,15 @@ WHAT IS SENT: only sentences received over the air, !xxVDM with a good checksum.
     otherwise stamps it NOW, so a backlog sent after an outage would put ships where they no longer are. What
     could not be sent in time is dropped and counted, never sent late.
 
-The user must send only what their own antenna hears (the contributor agreement). This module cannot tell a
-receiver from a program that relays an internet feed, so the dialog says it.
+The user must send only what their own antenna hears (the contributor agreement).
+
+! NOT FROM SIGNAL K OR OPENCPN (Open Waters, 2026-12-27). Open Waters' Signal K plugin sends the ships of its
+network out again as plain !AIVDM, with nothing to mark them (signalk-plugin/src/downlink.ts strips the TAG block),
+so they would come back as if a receiver had heard them. One such sentence cannot be told from a received one: the
+dialog says it. What CAN be told is the company it keeps. A receiver program (AIS-catcher, rtl-ais, dAISy) sends
+AIS and nothing else; Signal K and chart plotters also send other instruments' sentences ($GPRMC, $IIMWV, $ECRMB).
+The first of those stops the sharing until Home Assistant or the area is restarted, and nothing at all is shared in
+the first LISTEN_FIRST_S, so that one has the time to show itself.
 """
 
 from __future__ import annotations
@@ -34,6 +41,7 @@ RECEIVE_URL = "https://ais.openwaters.io/v1/receive"
 SEND_EVERY_S = 5.0
 MAX_AGE_S = 15.0  # with TIMEOUT_S this stays inside the server's 30 s (maxSkew)
 MAX_HELD = 5000  # sentences; far below the server's 1 MB a request
+LISTEN_FIRST_S = 60.0  # instruments repeat within seconds
 MAX_LINE = 120  # NMEA 0183 allows 82; some receivers run a little over
 TIMEOUT_S = 10.0
 BACKOFF_MAX_S = 300.0
@@ -65,6 +73,22 @@ def over_the_air(raw: bytes) -> str | None:
     return f"!{body}*{rest[:2].upper()}"
 
 
+def other_instrument(raw: bytes) -> str | None:
+    """The five letters of a sentence no AIS receiver program sends ("GPRMC"), checksum good, else None. $AI... is
+    AIS equipment's own (alarms, text) and is not one."""
+    try:
+        line = raw.decode("ascii").strip()
+    except UnicodeDecodeError:
+        return None
+    if line.startswith("\\"):
+        line = line.rpartition("\\")[2]
+    body, star, rest = line[1:].partition("*")
+    if not line.startswith("$") or not star or rest[:2].upper() != checksum(body):
+        return None
+    name = body.partition(",")[0]
+    return None if name.startswith("AI") or not name.isalnum() else name[:8]
+
+
 def tagged(line: str, when: float) -> str:
     """The sentence with the second it was received in front (NMEA 4.10 TAG block, c:)."""
     tag = f"c:{int(when)}"
@@ -88,17 +112,40 @@ class Forwarder:
         self.dropped = 0
         self.last_sent: _dt.datetime | None = None
         self.error: str | None = None  # why nothing is being sent, for the sensor
+        self.stopped = False  # the port is not a receiver's: nothing more is shared
+        self._heard_first: float | None = None
 
     def offer(self, data: bytes) -> None:
+        if self.stopped:
+            return
         now = self._clock()
         for raw in data.splitlines():
+            other = other_instrument(raw)
+            if other is not None:
+                self._stop(other)
+                return
             line = over_the_air(raw)
             if line is None:
+                continue
+            if self._heard_first is None:
+                self._heard_first = now
+            if now - self._heard_first < LISTEN_FIRST_S:
                 continue
             if len(self._held) >= MAX_HELD:
                 self._held.popleft()
                 self.dropped += 1
             self._held.append((now, line))
+
+    def _stop(self, sentence: str) -> None:
+        self.stopped = True
+        self._held.clear()
+        self.error = (
+            f"stopped: the port also carries other instruments' data ({sentence}), so it is not an AIS receiver's own "
+            "output. Signal K and chart plotters can pass on ships from the internet"
+        )
+        _LOGGER.warning(
+            "Sharing with Open Waters has %s. Your own map is not affected", self.error
+        )
 
     def _expire(self) -> None:
         oldest = self._clock() - MAX_AGE_S
@@ -116,6 +163,8 @@ class Forwarder:
 
     async def send(self) -> float:
         """One turn. Returns how long to wait before the next: SEND_EVERY_S, or longer after a failure."""
+        if self.stopped:
+            return BACKOFF_MAX_S
         self._expire()
         if not self._held:
             return SEND_EVERY_S
@@ -124,7 +173,7 @@ class Forwarder:
             self._failed("no Open Waters token yet")
             return SEND_EVERY_S
         self._expire()  # the token may have taken a while
-        batch = list(self._held)
+        batch = list(self._held)  # empty too when _stop() came meanwhile
         if not batch:
             return SEND_EVERY_S
         body = "\n".join(tagged(line, when) for when, line in batch).encode("ascii")

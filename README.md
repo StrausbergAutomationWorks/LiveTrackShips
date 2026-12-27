@@ -148,6 +148,12 @@ you: Live Track Ships shows the ships on your map and passes the same messages o
 * **People can tell roughly where your station is**, from the ships it hears.
 * **Share only your own antenna.** Choose No if the port also gets ships from the
   internet, or if your receiver already sends to Open Waters.
+* **Not from Signal K or OpenCPN.** They can pass on ships that came from the
+  internet, and those would go back to Open Waters as if you had heard them.
+  Choose No, and use [Open Waters' own
+  plugin](https://openwaters.io/ais/signalk/) for Signal K. If other
+  instruments' data arrives on the port, sharing stops by itself and
+  `sharing_error` says so.
 * You can feed other networks at the same time.
 * If Open Waters cannot be reached, your own map carries on. Reports that would
   arrive late are dropped, so no ship is shown where it no longer is.

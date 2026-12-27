@@ -34,7 +34,7 @@
       },
       "share": {
         "title": "Open Waters AIS",
-        "description": "**Deila því sem móttakarinn þinn heyrir með Open Waters AIS?**\n\nOpen Waters er ókeypis skipakort sem sjálfboðaliðar leggja gögn til, og móttakarinn þinn hjálpar til við að fylla í eyðurnar ({contribute_url}). Skilaboð skipa eru send áfram, en ekki staðsetning þíns eigin báts. Það sem þú deilir verður öllum frjálst til afnota og ekki er hægt að taka það til baka, og af því má sjá nokkurn veginn hvar stöðin þín er. Veldu aðeins Já ef allt á þessari gátt kemur frá þínu eigin loftneti, og ekki ef móttakarinn sendir þegar til Open Waters. Með því að velja Já samþykkir þú samning þátttakenda: {agreement_url}.",
+        "description": "**Deila því sem móttakarinn þinn heyrir með Open Waters AIS?**\n\nOpen Waters er ókeypis skipakort sem sjálfboðaliðar leggja gögn til, og móttakarinn þinn hjálpar til við að fylla í eyðurnar ({contribute_url}). Skilaboð skipa eru send áfram, en ekki staðsetning þíns eigin báts. Það sem þú deilir verður öllum frjálst til afnota og ekki er hægt að taka það til baka, og af því má sjá nokkurn veginn hvar stöðin þín er. Veldu aðeins Já ef allt á þessari gátt kemur frá þínu eigin loftneti, og ekki ef móttakarinn sendir þegar til Open Waters. Veldu Nei ef gáttin fær gögnin frá Signal K eða OpenCPN: þau geta sent áfram skip sem komu af netinu. Signal K er með sína eigin Open Waters-viðbót ({signalk_url}). Með því að velja Já samþykkir þú samning þátttakenda: {agreement_url}.",
         "menu_options": {
           "share_yes": "Já, deila",
           "share_no": "Nei, ekki deila"
@@ -93,7 +93,7 @@
           "location": "Dragðu merkið til að færa svæðið. Sama gagnaveita getur ekki fylgst tvisvar með sömu miðju.",
           "udp_port": "UDP-gáttin sem viðtækið sendir NMEA á. Breyting endurhleður svæðið.",
           "openwaters_token": "Láttu reitinn vera auðan og ókeypis persónulegur tóki verður búinn til fyrir þennan Home Assistant. Límdu aðeins inn þinn eigin ef þú átt slíkan, til dæmis frá {token_url}.",
-          "share_open_waters": "Open Waters er ókeypis skipakort sem sjálfboðaliðar leggja gögn til, og móttakarinn þinn hjálpar til við að fylla í eyðurnar ({contribute_url}). Skilaboð skipa eru send áfram, en ekki staðsetning þíns eigin báts. Það sem þú deilir verður öllum frjálst til afnota og ekki er hægt að taka það til baka, og af því má sjá nokkurn veginn hvar stöðin þín er. Veldu aðeins Já ef allt á þessari gátt kemur frá þínu eigin loftneti, og ekki ef móttakarinn sendir þegar til Open Waters. Með því að velja Já samþykkir þú samning þátttakenda: {agreement_url}."
+          "share_open_waters": "Open Waters er ókeypis skipakort sem sjálfboðaliðar leggja gögn til, og móttakarinn þinn hjálpar til við að fylla í eyðurnar ({contribute_url}). Skilaboð skipa eru send áfram, en ekki staðsetning þíns eigin báts. Það sem þú deilir verður öllum frjálst til afnota og ekki er hægt að taka það til baka, og af því má sjá nokkurn veginn hvar stöðin þín er. Veldu aðeins Já ef allt á þessari gátt kemur frá þínu eigin loftneti, og ekki ef móttakarinn sendir þegar til Open Waters. Veldu Nei ef gáttin fær gögnin frá Signal K eða OpenCPN: þau geta sent áfram skip sem komu af netinu. Signal K er með sína eigin Open Waters-viðbót ({signalk_url}). Með því að velja Já samþykkir þú samning þátttakenda: {agreement_url}."
         }
       },
       "coverage": {

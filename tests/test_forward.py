@@ -69,6 +69,25 @@ class Clock:
         return self.t
 
 
+print("=== whose output this is ===")
+for text, want in (
+    ("GPRMC,1,2", "GPRMC"),
+    ("IIMWV,1,2", "IIMWV"),
+    ("ECRMB,1,2", "ECRMB"),
+    ("AITXT,1,2", None),
+    ("AIALR,1,2", None),
+):
+    check(f"${text[:5]}", F.other_instrument(b"$" + sealed(text)[1:]), want)
+check(
+    "a TAG block in front",
+    F.other_instrument(b"\\s:sk*00\\$" + sealed("GPGGA,1")[1:]),
+    "GPGGA",
+)
+check("a ship is no instrument", F.other_instrument(GOOD), None)
+check("a bad checksum proves nothing", F.other_instrument(b"$GPRMC,1,2*00"), None)
+check("nor does garbage", F.other_instrument(b"$\xff\xfe"), None)
+check("nor an empty line", F.other_instrument(b""), None)
+
 print("=== what is passed on ===")
 check("a real sentence", F.over_the_air(GOOD + b"\r"), GOOD.decode())
 check("another talker", bool(F.over_the_air(sealed("BSVDM,1,1,,A,13HOI:0P,0"))))
@@ -163,6 +182,7 @@ async def sending():
     async def token():
         return tokens[0]
 
+    listen, F.LISTEN_FIRST_S = F.LISTEN_FIRST_S, 0.0
     async with aiohttp.ClientSession() as s:
         f = F.Forwarder(s, token, "LiveTrackShips/9.9 (+https://x.example)", clock)
         check(
@@ -294,6 +314,42 @@ async def sending():
             ("366053209", n + 1),
         )
         await src.close()
+        print("\n=== not from Signal K or a chart plotter ===")
+        F.LISTEN_FIRST_S = listen
+        svc.status, tokens[0] = 200, "ak1.secret.sig"
+        gps = b"$" + sealed("GPRMC,123519,A,4807.038,N,01131.000,E,0,0,230394,,")[1:]
+        k = F.Forwarder(s, token, "x/1", clock)
+        n = len(svc.posts)
+        k.offer(GOOD)
+        await k.send()
+        clock.t += listen - 1
+        k.offer(GOOD)
+        await k.send()
+        check(
+            "nothing is shared in the first minute", (len(svc.posts), k.dropped), (n, 0)
+        )
+        clock.t += 1
+        k.offer(GOOD)
+        await k.send()
+        check("then it is", len(svc.posts), n + 1)
+        k.offer(GOOD)
+        k.offer(GOOD + b"\r\n" + gps + b"\r\n" + GOOD)
+        check(
+            "another instrument stops it, held sentences too",
+            (k.stopped, len(k._held)),
+            (True, 0),
+        )
+        clock.t += 9999
+        k.offer(GOOD)
+        await k.send()
+        check("for good", (len(svc.posts), len(k._held)), (n + 1, 0))
+        check("the sensor says why", "(GPRMC)" in k.snapshot()["sharing_error"])
+        k = F.Forwarder(s, token, "x/1", clock)
+        k.offer(GOOD + b"\r\n" + gps)
+        clock.t += listen + 1
+        k.offer(GOOD)
+        await k.send()
+        check("seen in the first minute: nothing ever leaves", len(svc.posts), n + 1)
     await runner.cleanup()
 
 
@@ -389,6 +445,10 @@ async def tokens_and_forms():
                 d["config"]["step"]["share"]["menu_options"][k]
                 for k in ("share_yes", "share_no")
             ),
+        )
+        check(
+            f"{p.stem}: both say not from Signal K or OpenCPN",
+            all("{signalk_url}" in t and "OpenCPN" in t for t in texts),
         )
         check(
             f"{p.stem}: both dialogs say it and link the agreement",

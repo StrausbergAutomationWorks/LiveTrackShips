@@ -34,7 +34,7 @@
       },
       "share": {
         "title": "Open Waters AIS",
-        "description": "**Condividi ciò che il tuo ricevitore sente con Open Waters AIS?**\n\nOpen Waters è una mappa delle navi gratuita alimentata da volontari, e il tuo ricevitore aiuta a coprire le zone vuote ({contribute_url}). Vengono inoltrati i messaggi delle navi, non la posizione della tua barca. Ciò che condividi diventa di pubblico dominio e non può essere ritirato, e permette di vedere la zona approssimativa della tua stazione. Scegli Sì solo se tutto ciò che arriva su questa porta viene dalla tua antenna, e non se il ricevitore invia già a Open Waters. Scegliendo Sì accetti l'accordo per i collaboratori: {agreement_url}.",
+        "description": "**Condividi ciò che il tuo ricevitore sente con Open Waters AIS?**\n\nOpen Waters è una mappa delle navi gratuita alimentata da volontari, e il tuo ricevitore aiuta a coprire le zone vuote ({contribute_url}). Vengono inoltrati i messaggi delle navi, non la posizione della tua barca. Ciò che condividi diventa di pubblico dominio e non può essere ritirato, e permette di vedere la zona approssimativa della tua stazione. Scegli Sì solo se tutto ciò che arriva su questa porta viene dalla tua antenna, e non se il ricevitore invia già a Open Waters. Scegli No se la porta riceve i dati da Signal K o OpenCPN: possono inoltrare navi arrivate da internet. Signal K ha un proprio plugin di Open Waters ({signalk_url}). Scegliendo Sì accetti l'accordo per i collaboratori: {agreement_url}.",
         "menu_options": {
           "share_yes": "Sì, condividi",
           "share_no": "No, non condividere"
@@ -93,7 +93,7 @@
           "location": "Trascina il segnaposto per spostare quest'area. La stessa fonte non può osservare due volte lo stesso centro.",
           "udp_port": "La porta UDP a cui il tuo ricevitore invia NMEA. Cambiarla ricarica l'area.",
           "openwaters_token": "Lascia vuoto e verrà creato un token personale gratuito per questo Home Assistant. Incolla il tuo solo se ne hai uno, per esempio da {token_url}.",
-          "share_open_waters": "Open Waters è una mappa delle navi gratuita alimentata da volontari, e il tuo ricevitore aiuta a coprire le zone vuote ({contribute_url}). Vengono inoltrati i messaggi delle navi, non la posizione della tua barca. Ciò che condividi diventa di pubblico dominio e non può essere ritirato, e permette di vedere la zona approssimativa della tua stazione. Scegli Sì solo se tutto ciò che arriva su questa porta viene dalla tua antenna, e non se il ricevitore invia già a Open Waters. Scegliendo Sì accetti l'accordo per i collaboratori: {agreement_url}."
+          "share_open_waters": "Open Waters è una mappa delle navi gratuita alimentata da volontari, e il tuo ricevitore aiuta a coprire le zone vuote ({contribute_url}). Vengono inoltrati i messaggi delle navi, non la posizione della tua barca. Ciò che condividi diventa di pubblico dominio e non può essere ritirato, e permette di vedere la zona approssimativa della tua stazione. Scegli Sì solo se tutto ciò che arriva su questa porta viene dalla tua antenna, e non se il ricevitore invia già a Open Waters. Scegli No se la porta riceve i dati da Signal K o OpenCPN: possono inoltrare navi arrivate da internet. Signal K ha un proprio plugin di Open Waters ({signalk_url}). Scegliendo Sì accetti l'accordo per i collaboratori: {agreement_url}."
         }
       },
       "coverage": {

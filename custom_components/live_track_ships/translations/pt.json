@@ -34,7 +34,7 @@
       },
       "share": {
         "title": "Open Waters AIS",
-        "description": "**Partilhar o que o seu recetor ouve com o Open Waters AIS?**\n\nO Open Waters é um mapa de navios gratuito alimentado por voluntários, e o seu recetor ajuda a cobrir as falhas ({contribute_url}). As mensagens das embarcações são reencaminhadas, mas não a posição do seu próprio barco. O que partilha passa a ser do domínio público e não pode ser retirado, e permite ver a área aproximada da sua estação. Escolha Sim apenas se tudo nesta porta vier da sua própria antena, e não se o recetor já envia para o Open Waters. Ao escolher Sim, aceita o acordo de colaboradores: {agreement_url}.",
+        "description": "**Partilhar o que o seu recetor ouve com o Open Waters AIS?**\n\nO Open Waters é um mapa de navios gratuito alimentado por voluntários, e o seu recetor ajuda a cobrir as falhas ({contribute_url}). As mensagens das embarcações são reencaminhadas, mas não a posição do seu próprio barco. O que partilha passa a ser do domínio público e não pode ser retirado, e permite ver a área aproximada da sua estação. Escolha Sim apenas se tudo nesta porta vier da sua própria antena, e não se o recetor já envia para o Open Waters. Escolha Não se a porta recebe os dados do Signal K ou do OpenCPN: podem reencaminhar navios que vieram da internet. O Signal K tem o seu próprio plugin do Open Waters ({signalk_url}). Ao escolher Sim, aceita o acordo de colaboradores: {agreement_url}.",
         "menu_options": {
           "share_yes": "Sim, partilhar",
           "share_no": "Não, não partilhar"
@@ -93,7 +93,7 @@
           "location": "Arraste o marcador para mover esta área. A mesma fonte não pode acompanhar o mesmo centro duas vezes.",
           "udp_port": "A porta UDP para onde o seu recetor envia NMEA. Alterá-la recarrega a área.",
           "openwaters_token": "Deixe em branco e será criado um token pessoal gratuito para este Home Assistant. Cole o seu apenas se tiver um, por exemplo de {token_url}.",
-          "share_open_waters": "O Open Waters é um mapa de navios gratuito alimentado por voluntários, e o seu recetor ajuda a cobrir as falhas ({contribute_url}). As mensagens das embarcações são reencaminhadas, mas não a posição do seu próprio barco. O que partilha passa a ser do domínio público e não pode ser retirado, e permite ver a área aproximada da sua estação. Escolha Sim apenas se tudo nesta porta vier da sua própria antena, e não se o recetor já envia para o Open Waters. Ao escolher Sim, aceita o acordo de colaboradores: {agreement_url}."
+          "share_open_waters": "O Open Waters é um mapa de navios gratuito alimentado por voluntários, e o seu recetor ajuda a cobrir as falhas ({contribute_url}). As mensagens das embarcações são reencaminhadas, mas não a posição do seu próprio barco. O que partilha passa a ser do domínio público e não pode ser retirado, e permite ver a área aproximada da sua estação. Escolha Sim apenas se tudo nesta porta vier da sua própria antena, e não se o recetor já envia para o Open Waters. Escolha Não se a porta recebe os dados do Signal K ou do OpenCPN: podem reencaminhar navios que vieram da internet. O Signal K tem o seu próprio plugin do Open Waters ({signalk_url}). Ao escolher Sim, aceita o acordo de colaboradores: {agreement_url}."
         }
       },
       "coverage": {

@@ -159,6 +159,12 @@ transmet les mêmes messages à Open Waters.
 * **Ne partagez que votre propre antenne.** Choisissez Non si le port
   reçoit aussi des navires venant d'Internet, ou si votre récepteur envoie déjà
   à Open Waters.
+* **Pas depuis Signal K ni OpenCPN.** Ils peuvent transmettre des navires venus
+  d'Internet, qui reviendraient à Open Waters comme si vous les aviez captés.
+  Choisissez Non et utilisez [l'extension d'Open
+  Waters](https://openwaters.io/ais/signalk/) pour Signal K. Si des données
+  d'autres instruments arrivent sur le port, le partage s'arrête de lui-même et
+  `sharing_error` l'indique.
 * Vous pouvez alimenter d'autres réseaux en même temps.
 * Si Open Waters est injoignable, votre propre carte continue. Les messages qui
   arriveraient trop tard sont abandonnés, pour qu'aucun navire n'apparaisse là
