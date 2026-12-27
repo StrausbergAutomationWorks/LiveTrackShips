@@ -137,13 +137,15 @@ abdeckt, bevor Sie annehmen, dass etwas kaputt ist.
 
 Open Waters AIS ist eine kostenlose Schiffskarte, die jeder nutzen kann. Am
 1. Januar 2027 verliert sie ihre größte Quelle, AISHub, und manche Gewässer
-bleiben leer. Wenn Sie einen eigenen Empfänger betreiben, füllt ein Häkchen die
-Lücke um Sie herum: Live Track Ships zeigt die Schiffe auf Ihrer Karte und gibt
+bleiben leer. Wenn Sie einen eigenen Empfänger betreiben, füllt eine
+Antwort die Lücke um Sie herum: Live Track Ships zeigt die Schiffe auf Ihrer Karte und gibt
 dieselben Meldungen an Open Waters weiter.
 
-* **Es ist aus, bis Sie es ankreuzen.** Das Feld heißt *Was Ihr Empfänger hört,
-  mit Open Waters AIS teilen*. Sie finden es beim Hinzufügen des Gebiets oder
-  später unter **Konfigurieren**.
+* **Sie werden gefragt, und nichts ist vorausgewählt.** Die Einrichtung eines
+  eigenen Empfängers endet mit *Was Ihr Empfänger hört, mit Open Waters AIS
+  teilen*: **Ja, teilen** oder **Nein, nicht teilen**. Sie können Ihre Antwort
+  später unter **Konfigurieren** ändern. Ein Empfänger, den Sie vorher
+  eingerichtet haben, teilt nichts.
 * **Gesendet werden:** die Meldungen, die Ihre Antenne von Schiffen empfangen
   hat, alle 5 Sekunden, mit der Zeit des Empfangs und einem kostenlosen Token,
   das auf Ihrem Home Assistant erstellt wird. Kein Name und keine
@@ -151,11 +153,11 @@ dieselben Meldungen an Open Waters weiter.
 * **Nicht gesendet werden:** die Position Ihres eigenen Bootes (`!AIVDO`-Sätze)
   und alles andere, was auf dem Port ankommt.
 * **Es ist dauerhaft.** Was Sie teilen, wird gemeinfrei (CC0) und lässt sich
-  nicht zurücknehmen. Sie können jederzeit aufhören, indem Sie das Häkchen
-  entfernen.
+  nicht zurücknehmen. Sie können jederzeit aufhören, indem Sie Ihre
+  Antwort auf Nein ändern.
 * **Andere können ungefähr erkennen, wo Ihre Station steht**, anhand der
   Schiffe, die sie hört.
-* **Teilen Sie nur Ihre eigene Antenne.** Lassen Sie das Feld leer, wenn auf
+* **Teilen Sie nur Ihre eigene Antenne.** Wählen Sie Nein, wenn auf
   dem Port auch Schiffe aus dem Internet ankommen oder wenn Ihr Empfänger schon
   an Open Waters sendet.
 * Sie können gleichzeitig andere Netzwerke beliefern.
@@ -166,7 +168,7 @@ dieselben Meldungen an Open Waters weiter.
   `shared_sentences`, `last_shared` und `sharing_error`, wenn etwas nicht
   stimmt.
 
-Mit dem Ankreuzen nehmen Sie die
+Mit Ja nehmen Sie die
 [Vereinbarung für Beitragende](https://openwaters.io/ais/contributor-agreement/) von Open Waters an.
 
 Nicht auf der Liste? [Sagen Sie es uns](#helfen-sie-mit-es-zu-erweitern). Wo
@@ -280,7 +282,7 @@ Der Marketplace bietet dann jede neue Veröffentlichung als Aktualisierung an.
    Gebiet, das Sie schon eingerichtet haben, füllt sie für Sie aus.
 6. **UDP-Port (eigener Empfänger)**: nur für Ihren eigenen Empfänger. Geben
    Sie den Port ein, an den er sendet, von 1024 bis 65535. Lassen Sie 10110,
-   wenn Sie ihn nicht geändert haben. Kreuzen Sie **Was Ihr Empfänger hört, mit Open Waters AIS teilen** an, wenn Sie möchten
+   wenn Sie ihn nicht geändert haben. Der letzte Schritt fragt dann: *Was Ihr Empfänger hört, mit Open Waters AIS teilen*, und Sie wählen Ja oder Nein
    ([was das bedeutet](#teilen-sie-ihren-empfänger-mit-open-waters)).
 7. **Mittelpunkt**: Ziehen Sie die Markierung in die Mitte des Gewässers, das
    Sie beobachten wollen. Sie beginnt bei Ihrem Zuhause.
@@ -316,7 +318,7 @@ in einfachen Worten:
 | **Höchstzahl verfolgter Schiffe** | eine Sicherheitsgrenze für dieses Gebiet, 1 bis 5.000; gibt es mehr, werden die nächsten behalten | 1.000 |
 | **Höchstzahl der Schiffe auf der Karte, alle Live-Track-Ships-Einträge zusammen** | die Obergrenze für alle Ihre Gebiete zusammen, 100 bis 2.500; senken Sie sie auf einem kleinen Rechner; es gilt die niedrigste Einstellung aller Gebiete | 2.500 |
 | **UDP-Port (eigener Empfänger)** | der Port, an den Ihr Empfänger sendet; eine Änderung lädt das Gebiet neu | 10110 |
-| **Was Ihr Empfänger hört, mit Open Waters AIS teilen** | nur Ihr eigener Empfänger: gibt die Meldungen der Schiffe an die kostenlose Karte von Open Waters weiter ([mehr](#teilen-sie-ihren-empfänger-mit-open-waters)) | aus |
+| **Was Ihr Empfänger hört, mit Open Waters AIS teilen** | nur Ihr eigener Empfänger: gibt die Meldungen der Schiffe an die kostenlose Karte von Open Waters weiter ([mehr](#teilen-sie-ihren-empfänger-mit-open-waters)) | Ja oder Nein, wird gefragt |
 | **Open-Waters-Token (optional)** | nur Open-Waters-Gebiete: Ihr eigenes Token, falls Sie eines haben; leer nutzt das für Sie erstellte | leer |
 
 Wie viele Schiffe ein Kreis enthält, hängt viel mehr davon ab, welches

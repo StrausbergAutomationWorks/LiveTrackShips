@@ -53,6 +53,8 @@ from .const_flow import (
     CONF_SHARE,
     OPENWATERS_AGREEMENT_URL,
     OPENWATERS_CONTRIBUTE_URL,
+    SHARE_NO,
+    SHARE_YES,
     SOURCE_LOCAL,
 )
 from . import ow_token as _ow
@@ -115,6 +117,16 @@ async def outside_share_for(hass, cfg) -> float | None:
     except Exception:  # noqa: BLE001
         _LOGGER.debug("coverage check skipped", exc_info=True)
         return None
+
+
+def _share_selector():
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=[SHARE_YES, SHARE_NO],
+            mode=selector.SelectSelectorMode.LIST,
+            translation_key="share_open_waters",
+        )
+    )
 
 
 def _port_selector():
@@ -297,7 +309,6 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     )
             else:
                 user_input.pop(CONF_UDP_PORT, None)
-                user_input.pop(CONF_SHARE, None)
 
             if not errors:
                 # ⚠ unique_id is the CENTRE and SOURCE, not the title. Two
@@ -316,6 +327,8 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if share is not None and share >= COVERAGE_WARN_SHARE:
                     self._share = share
                     return await self.async_step_coverage()
+                if source == SOURCE_LOCAL:
+                    return await self.async_step_share()
                 return self._create()
 
         return self.async_show_form(
@@ -336,6 +349,30 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "issues_url": ISSUES_URL,
             },
         )
+
+    async def async_step_share(self, user_input=None):
+        """Your own receiver: share it with Open Waters, yes or no. It cannot
+        be skipped, and what is shared is public for good (forward.py), so the
+        answer has to be the user's.
+
+        ⚠ A MENU, not a form: Home Assistant's frontend pre-selects the first
+        option of a required list, default or not (seen 2026-12-27)."""
+        return self.async_show_menu(
+            step_id="share",
+            menu_options=["share_yes", "share_no"],
+            description_placeholders={
+                "contribute_url": OPENWATERS_CONTRIBUTE_URL,
+                "agreement_url": OPENWATERS_AGREEMENT_URL,
+            },
+        )
+
+    async def async_step_share_yes(self, user_input=None):
+        self._pending[CONF_SHARE] = True
+        return self._create()
+
+    async def async_step_share_no(self, user_input=None):
+        self._pending[CONF_SHARE] = False
+        return self._create()
 
     def _create(self):
         data = self._pending
@@ -404,8 +441,6 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Optional(
                     CONF_UDP_PORT, default=prior.get(CONF_UDP_PORT, DEFAULT_UDP_PORT)
                 ): _port_selector(),
-                # Never pre-ticked: sharing is permanent (forward.py).
-                vol.Optional(CONF_SHARE, default=prior.get(CONF_SHARE, False)): bool,
                 # ONE map marker, not two number fields (backlog 317, item 268).
                 # A re-render after an error shows the marker where it was put.
                 vol.Required(
@@ -484,6 +519,7 @@ class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
                     values[CONF_UDP_PORT] = int(
                         user_input.get(CONF_UDP_PORT, DEFAULT_UDP_PORT)
                     )
+                    values[CONF_SHARE] = user_input[CONF_SHARE] == SHARE_YES
             if current.get(CONF_SOURCE) == SOURCE_OPENWATERS and not errors:
                 # Backlog 371: the token may change here, and a larger circle
                 # or a move must still fit the token's area cap.
@@ -523,10 +559,12 @@ class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
                     default=(user_input or {}).get(CONF_UDP_PORT)
                     or current.get(CONF_UDP_PORT, DEFAULT_UDP_PORT),
                 ): _port_selector(),
-                vol.Optional(
+                vol.Required(
                     CONF_SHARE,
-                    default=(user_input or current).get(CONF_SHARE, False),
-                ): bool,
+                    # A receiver from before the question shares nothing: No.
+                    default=(user_input or {}).get(CONF_SHARE)
+                    or (SHARE_YES if current.get(CONF_SHARE) else SHARE_NO),
+                ): _share_selector(),
             }
         return self.async_show_form(
             step_id="init",

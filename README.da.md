@@ -134,22 +134,24 @@ farvand, før du beslutter, at noget er i stykker.
 
 Open Waters AIS er et gratis skibskort, som alle kan bruge. Den 1. januar 2027
 mister det sin største kilde, AISHub, og nogle farvande bliver tomme på kortet.
-Har du din egen modtager, kan ét kryds udfylde hullet omkring dig: Live Track
+Har du din egen modtager, kan ét svar udfylde hullet omkring dig: Live Track
 Ships viser skibene på dit kort og sender de samme meddelelser videre til Open
 Waters.
 
-* **Det er slået fra, indtil du sætter kryds.** Feltet hedder *Del det, din
-  modtager hører, med Open Waters AIS*. Du finder det, når du tilføjer området,
-  eller senere under **Konfigurer**.
+* **Du bliver spurgt, og intet er valgt på forhånd.** Opsætningen af din egen
+  modtager slutter med *Del det, din modtager hører, med Open Waters AIS*:
+  **Ja, del det** eller **Nej, del det ikke**. Du kan ændre dit svar senere
+  under **Konfigurer**. En modtager, du satte op, før dette kom til, deler
+  ikke.
 * **Det sendes:** de meddelelser, din antenne har modtaget fra skibe, hvert 5.
   sekund, med det tidspunkt, de blev hørt, og en gratis token lavet på din Home
   Assistant. Intet navn og ingen e-mail.
 * **Det sendes ikke:** din egen båds position (`!AIVDO`-sætninger) og alt
   andet, der kommer ind på porten.
 * **Det er permanent.** Det, du deler, bliver offentlig ejendom (CC0) og kan
-  ikke trækkes tilbage. Du kan stoppe når som helst ved at fjerne krydset.
+  ikke trækkes tilbage. Du kan stoppe når som helst ved at ændre dit svar til Nej.
 * **Andre kan se nogenlunde, hvor din station er**, ud fra de skibe, den hører.
-* **Del kun din egen antenne.** Lad feltet stå tomt, hvis porten også får skibe
+* **Del kun din egen antenne.** Vælg Nej, hvis porten også får skibe
   fra internettet, eller hvis din modtager allerede sender til Open Waters.
 * Du kan sende til andre netværk samtidig.
 * Hvis Open Waters ikke kan nås, fortsætter dit eget kort. Meddelelser, der
@@ -158,7 +160,7 @@ Waters.
 * `sensor.ais_station` viser, om det virker: `sharing_with_open_waters`,
   `shared_sentences`, `last_shared` og `sharing_error`, når noget er galt.
 
-Når du sætter kryds, accepterer du Open Waters'
+Når du vælger Ja, accepterer du Open Waters'
 [bidragsaftale](https://openwaters.io/ais/contributor-agreement/).
 
 Ikke på listen? [Fortæl os det](#hjælp-den-med-at-vokse). Hvor nogen
@@ -264,7 +266,7 @@ Markedspladsen tilbyder derefter hver ny udgivelse som en opdatering.
    har sat op, udfylder dem for dig.
 6. **UDP-port (din egen modtager)**: kun til din egen modtager. Skriv den
    port, den sender til, fra 1024 til 65535. Lad 10110 stå, hvis du ikke har
-   ændret den. Sæt kryds ved **Del det, din modtager hører, med Open Waters AIS**, hvis du vil
+   ændret den. Det sidste skærmbillede spørger så: *Del det, din modtager hører, med Open Waters AIS*, og du vælger Ja eller Nej
    ([hvad det betyder](#del-din-modtager-med-open-waters)).
 7. **Midtpunkt**: træk markøren til midten af det farvand, du vil holde øje
    med. Den starter ved dit hjem.
@@ -300,7 +302,7 @@ ord:
 | **Højeste antal fulgte skibe** | en sikkerhedsgrænse for dette område, 1 til 5.000; er der flere, beholdes de nærmeste | 1.000 |
 | **Højeste antal skibe på kortet, alle Live Track Ships-poster tilsammen** | loftet for alle dine områder tilsammen, 100 til 2.500; sænk det på en lille maskine; den laveste indstilling på noget område gælder | 2.500 |
 | **UDP-port (din egen modtager)** | den port, din modtager sender til; ændres den, genindlæses området | 10110 |
-| **Del det, din modtager hører, med Open Waters AIS** | kun din egen modtager: sender skibenes meddelelser videre til det gratis Open Waters-kort ([mere](#del-din-modtager-med-open-waters)) | fra |
+| **Del det, din modtager hører, med Open Waters AIS** | kun din egen modtager: sender skibenes meddelelser videre til det gratis Open Waters-kort ([mere](#del-din-modtager-med-open-waters)) | Ja eller Nej, du bliver spurgt |
 | **Open Waters-token (valgfri)** | kun Open Waters-områder: din egen token, hvis du har en; tom bruger den, der er lavet til dig | tom |
 
 Hvor mange skibe en cirkel rummer, afhænger langt mere af, hvilket farvand det

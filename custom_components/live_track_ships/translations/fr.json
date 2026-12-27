@@ -19,8 +19,7 @@
           "max_vessels": "Nombre maximal de navires suivis",
           "client_id": "ID client",
           "client_secret": "Secret client",
-          "udp_port": "Port UDP (votre propre récepteur)",
-          "share_open_waters": "Partager ce que votre récepteur entend avec Open Waters AIS"
+          "udp_port": "Port UDP (votre propre récepteur)"
         },
         "data_description": {
           "source": "Open Waters AIS couvre le monde entier et ne demande aucun compte : un jeton personnel gratuit est créé pour ce Home Assistant à sa première connexion. Fintraffic Digitraffic ne demande pas de clé mais ne couvre que les eaux finlandaises et baltes. BarentsWatch couvre les eaux norvégiennes et donne les meilleures données des trois, avec le nom et le type du navire à chaque position, mais demande l'enregistrement gratuit d'un client. Votre propre récepteur AIS ne demande aucun compte : réglez-le pour qu'il envoie le NMEA en UDP à Home Assistant.",
@@ -30,8 +29,15 @@
           "client_id": "BarentsWatch uniquement. Enregistrez un client AIS gratuit sur barentswatch.no/minside. L'ID ressemble à votre.email@example.com:live_track_ships ; saisissez-le exactement tel quel.",
           "client_secret": "BarentsWatch uniquement. Affiché une seule fois à la création du client ; générez-en un nouveau si vous ne l'avez pas gardé.",
           "location": "Faites glisser le repère au milieu de l'eau que vous voulez surveiller. Il part de votre domicile. Le cercle est le rayon ci-dessous ; il n'est pas dessiné ici.",
-          "udp_port": "Uniquement pour votre propre récepteur. Réglez le récepteur ou son décodeur (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) pour qu'il envoie les phrases NMEA en UDP à l'adresse de ce Home Assistant, sur ce port. Le port habituel est 10110.",
-          "share_open_waters": "Uniquement pour votre propre récepteur, et désactivé tant que vous ne cochez pas la case. Open Waters est une carte des navires gratuite alimentée par des bénévoles, et votre récepteur aide à combler les zones vides ({contribute_url}). Les messages des navires sont transmis, pas la position de votre propre bateau. Ce que vous partagez entre dans le domaine public et ne peut pas être retiré, et permet de voir la zone approximative de votre station. Cochez cette case seulement si tout ce qui arrive sur ce port vient de votre propre antenne, et pas si le récepteur envoie déjà à Open Waters. En la cochant, vous acceptez l'accord de contribution : {agreement_url}."
+          "udp_port": "Uniquement pour votre propre récepteur. Réglez le récepteur ou son décodeur (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) pour qu'il envoie les phrases NMEA en UDP à l'adresse de ce Home Assistant, sur ce port. Le port habituel est 10110."
+        }
+      },
+      "share": {
+        "title": "Open Waters AIS",
+        "description": "**Partager ce que votre récepteur entend avec Open Waters AIS ?**\n\nOpen Waters est une carte des navires gratuite alimentée par des bénévoles, et votre récepteur aide à combler les zones vides ({contribute_url}). Les messages des navires sont transmis, pas la position de votre propre bateau. Ce que vous partagez entre dans le domaine public et ne peut pas être retiré, et permet de voir la zone approximative de votre station. Choisissez Oui seulement si tout ce qui arrive sur ce port vient de votre propre antenne, et pas si le récepteur envoie déjà à Open Waters. En choisissant Oui, vous acceptez l'accord de contribution : {agreement_url}.",
+        "menu_options": {
+          "share_yes": "Oui, partager",
+          "share_no": "Non, ne pas partager"
         }
       },
       "coverage": {
@@ -87,7 +93,7 @@
           "location": "Faites glisser le repère pour déplacer cette zone. Une même source ne peut pas surveiller deux fois le même centre.",
           "udp_port": "Le port UDP auquel votre récepteur envoie le NMEA. Le modifier recharge la zone.",
           "openwaters_token": "Laissez vide : un jeton personnel gratuit est créé pour ce Home Assistant. Collez le vôtre seulement si vous en avez un, par exemple depuis {token_url}.",
-          "share_open_waters": "Uniquement pour votre propre récepteur, et désactivé tant que vous ne cochez pas la case. Open Waters est une carte des navires gratuite alimentée par des bénévoles, et votre récepteur aide à combler les zones vides ({contribute_url}). Les messages des navires sont transmis, pas la position de votre propre bateau. Ce que vous partagez entre dans le domaine public et ne peut pas être retiré, et permet de voir la zone approximative de votre station. Cochez cette case seulement si tout ce qui arrive sur ce port vient de votre propre antenne, et pas si le récepteur envoie déjà à Open Waters. En la cochant, vous acceptez l'accord de contribution : {agreement_url}."
+          "share_open_waters": "Open Waters est une carte des navires gratuite alimentée par des bénévoles, et votre récepteur aide à combler les zones vides ({contribute_url}). Les messages des navires sont transmis, pas la position de votre propre bateau. Ce que vous partagez entre dans le domaine public et ne peut pas être retiré, et permet de voir la zone approximative de votre station. Choisissez Oui seulement si tout ce qui arrive sur ce port vient de votre propre antenne, et pas si le récepteur envoie déjà à Open Waters. En choisissant Oui, vous acceptez l'accord de contribution : {agreement_url}."
         }
       },
       "coverage": {
@@ -114,6 +120,14 @@
       "udp_port_range": "Le port doit être un nombre de 1024 à 65535.",
       "udp_port_taken": "Une autre zone de Live Track Ships écoute déjà ce port. Chaque récepteur doit avoir le sien.",
       "udp_port_busy": "Un autre programme de cette machine utilise déjà ce port UDP. Choisissez-en un autre ou arrêtez ce programme."
+    }
+  },
+  "selector": {
+    "share_open_waters": {
+      "options": {
+        "yes": "Oui, partager",
+        "no": "Non, ne pas partager"
+      }
     }
   },
   "entity": {

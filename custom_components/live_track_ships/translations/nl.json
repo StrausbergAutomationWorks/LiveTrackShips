@@ -19,8 +19,7 @@
           "max_vessels": "Maximaal aantal gevolgde schepen",
           "client_id": "Client-ID",
           "client_secret": "Client-secret",
-          "udp_port": "UDP-poort (eigen ontvanger)",
-          "share_open_waters": "Deel wat je ontvanger hoort met Open Waters AIS"
+          "udp_port": "UDP-poort (eigen ontvanger)"
         },
         "data_description": {
           "source": "Open Waters AIS dekt de hele wereld en heeft geen account nodig: bij de eerste verbinding wordt een gratis persoonlijk token voor deze Home Assistant gemaakt. Fintraffic Digitraffic heeft geen sleutel nodig, maar dekt alleen Finse en Baltische wateren. BarentsWatch dekt Noorse wateren en geeft de beste gegevens van de drie, met naam en scheepstype bij elke positie, maar heeft een gratis clientregistratie nodig. Een eigen AIS-ontvanger heeft geen account nodig: stel hem in om NMEA via UDP naar Home Assistant te sturen.",
@@ -30,8 +29,15 @@
           "client_id": "Alleen BarentsWatch. Registreer een gratis AIS-client op barentswatch.no/minside. De ID ziet eruit als jouw.email@example.com:live_track_ships; vul hem precies zo in.",
           "client_secret": "Alleen BarentsWatch. Eén keer getoond bij het aanmaken van de client; maak een nieuwe als je hem niet hebt bewaard.",
           "location": "Sleep de markering naar het midden van het water dat je wilt volgen. Hij begint bij je huis. De cirkel is de straal hieronder; die wordt hier niet getekend.",
-          "udp_port": "Alleen voor een eigen ontvanger. Stel de ontvanger of zijn decoder (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) in om NMEA-zinnen via UDP naar het adres van deze Home Assistant te sturen, op deze poort. 10110 is de gebruikelijke.",
-          "share_open_waters": "Alleen voor een eigen ontvanger, en uit zolang je het niet aanvinkt. Open Waters is een gratis scheepskaart die door vrijwilligers wordt gevoed, en je ontvanger helpt de gaten te vullen ({contribute_url}). Berichten van schepen worden doorgegeven, de positie van je eigen boot niet. Wat je deelt, komt in het publieke domein en kun je niet terugnemen, en het geeft een idee van het gebied waar je station staat. Vink dit alleen aan als alles op deze poort van je eigen antenne komt, en niet als de ontvanger al naar Open Waters stuurt. Door het aan te vinken ga je akkoord met de overeenkomst voor bijdragers: {agreement_url}."
+          "udp_port": "Alleen voor een eigen ontvanger. Stel de ontvanger of zijn decoder (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) in om NMEA-zinnen via UDP naar het adres van deze Home Assistant te sturen, op deze poort. 10110 is de gebruikelijke."
+        }
+      },
+      "share": {
+        "title": "Open Waters AIS",
+        "description": "**Deel wat je ontvanger hoort met Open Waters AIS?**\n\nOpen Waters is een gratis scheepskaart die door vrijwilligers wordt gevoed, en je ontvanger helpt de gaten te vullen ({contribute_url}). Berichten van schepen worden doorgegeven, de positie van je eigen boot niet. Wat je deelt, komt in het publieke domein en kun je niet terugnemen, en het geeft een idee van het gebied waar je station staat. Kies alleen Ja als alles op deze poort van je eigen antenne komt, en niet als de ontvanger al naar Open Waters stuurt. Door Ja te kiezen ga je akkoord met de overeenkomst voor bijdragers: {agreement_url}.",
+        "menu_options": {
+          "share_yes": "Ja, delen",
+          "share_no": "Nee, niet delen"
         }
       },
       "coverage": {
@@ -87,7 +93,7 @@
           "location": "Sleep de markering om dit gebied te verplaatsen. Dezelfde bron kan niet twee keer hetzelfde middelpunt volgen.",
           "udp_port": "De UDP-poort waar je ontvanger NMEA naartoe stuurt. Een wijziging laadt het gebied opnieuw.",
           "openwaters_token": "Laat leeg, dan wordt er een gratis persoonlijk token voor deze Home Assistant gemaakt. Plak alleen je eigen token als je er een hebt, bijvoorbeeld van {token_url}.",
-          "share_open_waters": "Alleen voor een eigen ontvanger, en uit zolang je het niet aanvinkt. Open Waters is een gratis scheepskaart die door vrijwilligers wordt gevoed, en je ontvanger helpt de gaten te vullen ({contribute_url}). Berichten van schepen worden doorgegeven, de positie van je eigen boot niet. Wat je deelt, komt in het publieke domein en kun je niet terugnemen, en het geeft een idee van het gebied waar je station staat. Vink dit alleen aan als alles op deze poort van je eigen antenne komt, en niet als de ontvanger al naar Open Waters stuurt. Door het aan te vinken ga je akkoord met de overeenkomst voor bijdragers: {agreement_url}."
+          "share_open_waters": "Open Waters is een gratis scheepskaart die door vrijwilligers wordt gevoed, en je ontvanger helpt de gaten te vullen ({contribute_url}). Berichten van schepen worden doorgegeven, de positie van je eigen boot niet. Wat je deelt, komt in het publieke domein en kun je niet terugnemen, en het geeft een idee van het gebied waar je station staat. Kies alleen Ja als alles op deze poort van je eigen antenne komt, en niet als de ontvanger al naar Open Waters stuurt. Door Ja te kiezen ga je akkoord met de overeenkomst voor bijdragers: {agreement_url}."
         }
       },
       "coverage": {
@@ -114,6 +120,14 @@
       "udp_port_range": "De poort moet een getal van 1024 tot 65535 zijn.",
       "udp_port_taken": "Een ander gebied van Live Track Ships luistert al op deze poort. Elke ontvanger heeft een eigen poort nodig.",
       "udp_port_busy": "Een ander programma op deze machine gebruikt deze UDP-poort al. Kies een andere of stop dat programma."
+    }
+  },
+  "selector": {
+    "share_open_waters": {
+      "options": {
+        "yes": "Ja, delen",
+        "no": "Nee, niet delen"
+      }
     }
   },
   "entity": {

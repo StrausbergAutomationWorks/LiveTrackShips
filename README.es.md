@@ -135,23 +135,25 @@ fuente cubre tus aguas antes de dar algo por roto.
 
 Open Waters AIS es un mapa de barcos gratuito que cualquiera puede usar. El 1 de
 enero de 2027 pierde su mayor fuente, AISHub, y algunas aguas se quedan vacías.
-Si tienes tu propio receptor, una casilla cubre el hueco a tu alrededor: Live
+Si tienes tu propio receptor, una respuesta cubre el hueco a tu alrededor: Live
 Track Ships muestra los barcos en tu mapa y envía los mismos mensajes a Open
 Waters.
 
-* **Está desactivado hasta que lo marques.** La casilla se llama *Compartir lo
-  que oye tu receptor con Open Waters AIS*. Aparece al añadir la zona o más
-  tarde en **Configurar**.
+* **Se te pregunta, y no hay nada elegido de antemano.** La configuración de tu
+  propio receptor termina con *Compartir lo que oye tu receptor con Open Waters
+  AIS*: **Sí, compartir** o **No, no compartir**. Puedes cambiar tu respuesta
+  más tarde en **Configurar**. Un receptor que configuraste antes de esta
+  novedad no comparte nada.
 * **Qué se envía:** los mensajes que tu antena recibió de los barcos, cada 5
   segundos, con la hora en que se oyeron y un token gratuito creado en tu Home
   Assistant. Ni nombre ni correo electrónico.
 * **Qué no se envía:** la posición de tu propia embarcación (sentencias
   `!AIVDO`) ni cualquier otra cosa que llegue al puerto.
 * **Es permanente.** Lo que compartes pasa a ser de dominio público (CC0) y no
-  se puede retirar. Puedes dejar de compartir cuando quieras quitando la marca.
+  se puede retirar. Puedes dejar de compartir cuando quieras cambiando tu respuesta a No.
 * **Otros pueden saber aproximadamente dónde está tu estación**, por los barcos
   que oye.
-* **Comparte solo tu propia antena.** Deja la casilla vacía si al puerto
+* **Comparte solo tu propia antena.** Elige No si al puerto
   también llegan barcos de internet, o si tu receptor ya envía a Open Waters.
 * Puedes enviar a otras redes al mismo tiempo.
 * Si no se puede contactar con Open Waters, tu propio mapa sigue funcionando.
@@ -160,7 +162,7 @@ Waters.
 * `sensor.ais_station` muestra si funciona: `sharing_with_open_waters`,
   `shared_sentences`, `last_shared` y `sharing_error` cuando algo va mal.
 
-Al marcar la casilla aceptas el
+Al elegir Sí aceptas el
 [acuerdo de colaboradores](https://openwaters.io/ais/contributor-agreement/) de Open Waters.
 
 ¿No está en la lista? [Cuéntanoslo](#ayúdanos-a-hacerlo-crecer). Donde alguien
@@ -267,7 +269,7 @@ Después, el Marketplace te ofrece cada nueva versión como actualización.
    ya hayas configurado los rellena por ti.
 6. **Puerto UDP (tu propio receptor)**: solo para tu propio receptor. Escribe
    el puerto al que envía, de 1024 a 65535. Deja 10110 si no lo cambiaste.
-   Marca **Compartir lo que oye tu receptor con Open Waters AIS** si quieres
+   La última pantalla pregunta entonces: *Compartir lo que oye tu receptor con Open Waters AIS*, y eliges Sí o No
    ([qué significa](#comparte-tu-receptor-con-open-waters)).
 7. **Centro**: arrastra el marcador al centro de las aguas que quieras
    vigilar. Empieza en tu casa.
@@ -303,7 +305,7 @@ palabras sencillas:
 | **Máximo de buques seguidos** | un límite de seguridad para esta zona, de 1 a 5.000; si hay más, se conservan los más cercanos | 1.000 |
 | **Máximo de buques en el mapa, todas las entradas de Live Track Ships juntas** | el tope para todas tus zonas juntas, de 100 a 2.500; bájalo en un equipo pequeño; se aplica el ajuste más bajo de todas las zonas | 2.500 |
 | **Puerto UDP (tu propio receptor)** | el puerto al que envía tu receptor; cambiarlo recarga la zona | 10110 |
-| **Compartir lo que oye tu receptor con Open Waters AIS** | solo tu propio receptor: envía los mensajes de los barcos al mapa gratuito de Open Waters ([más](#comparte-tu-receptor-con-open-waters)) | desactivado |
+| **Compartir lo que oye tu receptor con Open Waters AIS** | solo tu propio receptor: envía los mensajes de los barcos al mapa gratuito de Open Waters ([más](#comparte-tu-receptor-con-open-waters)) | Sí o No, se pregunta |
 | **Token de Open Waters (opcional)** | solo zonas de Open Waters: tu propio token, si tienes uno; vacío usa el que se creó para ti | vacío |
 
 Cuántos buques hay en un círculo depende mucho más de qué aguas sean que de su

@@ -135,13 +135,15 @@ Controleer of je bron jouw water dekt voordat je besluit dat er iets kapot is.
 
 Open Waters AIS is een gratis scheepskaart die iedereen kan gebruiken. Op 1
 januari 2027 verliest die zijn grootste bron, AISHub, en sommige wateren worden
-leeg. Heb je een eigen ontvanger, dan vult één vinkje het gat om je heen: Live
+leeg. Heb je een eigen ontvanger, dan vult één antwoord het gat om je heen: Live
 Track Ships toont de schepen op je kaart en geeft dezelfde berichten door aan
 Open Waters.
 
-* **Het staat uit totdat je het aanvinkt.** Het vakje heet *Deel wat je
-  ontvanger hoort met Open Waters AIS*. Je vindt het bij het toevoegen van het
-  gebied of later onder **Configureren**.
+* **Het wordt je gevraagd, en er is niets vooraf gekozen.** Het instellen van
+  je eigen ontvanger eindigt met *Deel wat je ontvanger hoort met Open Waters
+  AIS*: **Ja, delen** of **Nee, niet delen**. Je kunt je antwoord later
+  wijzigen onder **Configureren**. Een ontvanger die je eerder hebt ingesteld,
+  deelt niets.
 * **Wat wordt verstuurd:** de berichten die je antenne van schepen heeft
   ontvangen, elke 5 seconden, met het tijdstip waarop ze zijn gehoord en een
   gratis token dat op je Home Assistant is gemaakt. Geen naam en geen
@@ -149,10 +151,10 @@ Open Waters.
 * **Wat niet wordt verstuurd:** de positie van je eigen boot (`!AIVDO`-zinnen)
   en al het andere dat op de poort binnenkomt.
 * **Het is blijvend.** Wat je deelt, komt in het publieke domein (CC0) en kun
-  je niet terugnemen. Je kunt altijd stoppen door het vinkje weg te halen.
+  je niet terugnemen. Je kunt altijd stoppen door je antwoord in Nee te veranderen.
 * **Anderen kunnen ongeveer zien waar je station staat**, aan de schepen die
   het hoort.
-* **Deel alleen je eigen antenne.** Laat het vakje leeg als op de poort ook
+* **Deel alleen je eigen antenne.** Kies Nee als op de poort ook
   schepen van internet binnenkomen, of als je ontvanger al naar Open Waters
   stuurt.
 * Je kunt tegelijk aan andere netwerken leveren.
@@ -162,7 +164,7 @@ Open Waters.
 * `sensor.ais_station` laat zien of het werkt: `sharing_with_open_waters`,
   `shared_sentences`, `last_shared` en `sharing_error` als er iets mis is.
 
-Door het vakje aan te vinken ga je akkoord met de
+Door Ja te kiezen ga je akkoord met de
 [overeenkomst voor bijdragers](https://openwaters.io/ais/contributor-agreement/) van Open Waters.
 
 Staat het er niet bij? [Laat het ons weten](#help-het-groeien). Waar iemand de
@@ -270,7 +272,7 @@ De Marktplaats biedt daarna elke nieuwe release als update aan.
    je al hebt ingesteld vult ze voor je in.
 6. **UDP-poort (eigen ontvanger)**: alleen voor je eigen ontvanger. Voer de
    poort in waarnaar hij stuurt, van 1024 tot 65535. Laat 10110 staan als je
-   die niet hebt veranderd. Vink **Deel wat je ontvanger hoort met Open Waters AIS** aan als je dat wilt
+   die niet hebt veranderd. Het laatste scherm vraagt daarna: *Deel wat je ontvanger hoort met Open Waters AIS*, en je kiest Ja of Nee
    ([wat dat betekent](#deel-je-ontvanger-met-open-waters)).
 7. **Middelpunt**: sleep de markering naar het midden van het water dat je
    wilt volgen. Hij begint bij je huis.
@@ -306,7 +308,7 @@ woorden:
 | **Maximaal aantal gevolgde schepen** | een veiligheidsgrens voor dit gebied, 1 tot 5.000; zijn er meer, dan worden de dichtstbijzijnde gehouden | 1.000 |
 | **Maximaal aantal schepen op de kaart, alle Live Track Ships-items samen** | het plafond voor al je gebieden samen, 100 tot 2.500; verlaag het op een kleine machine; de laagste instelling van alle gebieden geldt | 2.500 |
 | **UDP-poort (eigen ontvanger)** | de poort waarnaar je ontvanger stuurt; wijzigen laadt het gebied opnieuw | 10110 |
-| **Deel wat je ontvanger hoort met Open Waters AIS** | alleen je eigen ontvanger: geeft berichten van schepen door aan de gratis kaart van Open Waters ([meer](#deel-je-ontvanger-met-open-waters)) | uit |
+| **Deel wat je ontvanger hoort met Open Waters AIS** | alleen je eigen ontvanger: geeft berichten van schepen door aan de gratis kaart van Open Waters ([meer](#deel-je-ontvanger-met-open-waters)) | Ja of Nee, wordt gevraagd |
 | **Open Waters-token (optioneel)** | alleen Open Waters-gebieden: je eigen token, als je er een hebt; leeg gebruikt het token dat voor je is gemaakt | leeg |
 
 Hoeveel schepen een cirkel bevat, hangt veel meer af van welk water het is dan

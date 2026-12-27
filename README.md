@@ -131,28 +131,30 @@ something is broken.
 
 Open Waters AIS is a free ship map that anyone can use. On 1 January 2027 it
 loses its largest source, AISHub, and some waters go dark. If you run your own
-receiver, one tick fills the gap around you: Live Track Ships shows the
-ships on your map and passes the same messages on to Open Waters.
+receiver, one answer fills the gap around
+you: Live Track Ships shows the ships on your map and passes the same messages on to Open Waters.
 
-* **It is off until you tick it.** The box is *Share what your receiver hears
-  with Open Waters AIS*, when you add the area or later under **Configure**.
+* **You are asked, and nothing is chosen for you.** Setting up your own
+  receiver ends with *Share what your receiver hears with Open Waters AIS*:
+  **Yes, share it** or **No, do not share**. You can change your answer later
+  under **Configure**. A receiver you set up before this was added stays off.
 * **What is sent:** the messages your antenna picked up from ships, every 5
   seconds, with the time they were heard and a free token made on your Home
   Assistant. No name and no email.
 * **What is not sent:** your own boat's position (`!AIVDO` sentences), and
   anything else that arrives on the port.
 * **It is permanent.** What you share becomes public domain (CC0) and cannot be
-  taken back. You can stop at any time by clearing the box.
+  taken back. You can stop at any time by changing your answer to No.
 * **People can tell roughly where your station is**, from the ships it hears.
-* **Share only your own antenna.** Leave the box empty if the port also gets
-  ships from the internet, or if your receiver already sends to Open Waters.
+* **Share only your own antenna.** Choose No if the port also gets ships from the
+  internet, or if your receiver already sends to Open Waters.
 * You can feed other networks at the same time.
 * If Open Waters cannot be reached, your own map carries on. Reports that would
   arrive late are dropped, so no ship is shown where it no longer is.
 * `sensor.ais_station` shows whether it is working: `sharing_with_open_waters`,
   `shared_sentences`, `last_shared`, and `sharing_error` when something is wrong.
 
-By ticking the box you accept Open Waters'
+By choosing Yes you accept Open Waters'
 [contributor agreement](https://openwaters.io/ais/contributor-agreement/).
 
 Not on the list? [Tell us](#help-it-grow). Where someone publishes the data
@@ -255,7 +257,7 @@ The Marketplace then offers each new release as an update.
    you already set up fills them in for you.
 6. **UDP port (your own receiver)**: only for your own receiver. Enter the port
    it sends to, from 1024 to 65535. Leave 10110 if you did not change it.
-   Tick **Share what your receiver hears with Open Waters AIS** if you want to
+   The last screen then asks *Share what your receiver hears with Open Waters AIS*, and you choose Yes or No
    ([what that means](#share-your-receiver-with-open-waters)).
 7. **Centre**: drag the marker to the middle of the water you want to watch.
    It starts at your home.
@@ -289,7 +291,7 @@ on the area you want to change. Every option, in plain words:
 | **Maximum vessels to track** | a safety limit for this area, 1 to 5,000; when there are more, the nearest are kept | 1,000 |
 | **Maximum vessels on the map, all Live Track Ships entries together** | the ceiling for all your areas together, 100 to 2,500; lower it on a small machine; the lowest setting on any area applies | 2,500 |
 | **UDP port (your own receiver)** | the port your receiver sends to; changing it reloads the area | 10110 |
-| **Share what your receiver hears with Open Waters AIS** | your own receiver only: passes ships' messages on to the free Open Waters map ([more](#share-your-receiver-with-open-waters)) | off |
+| **Share what your receiver hears with Open Waters AIS** | your own receiver only: passes ships' messages on to the free Open Waters map ([more](#share-your-receiver-with-open-waters)) | Yes or No, asked |
 | **Open Waters token (optional)** | Open Waters areas only: your own token, if you have one; empty uses the one made for you | empty |
 
 How many vessels a circle holds depends far more on which water than on how

@@ -329,9 +329,21 @@ async def tokens_and_forms():
         config=types.SimpleNamespace(latitude=41.8781, longitude=-87.6298)
     )
     flow._async_current_entries = lambda include_ignore=None: []
-    box = next(k for k in flow._schema(None).schema if k == CONF_SHARE)
-    check("the box starts unticked", box.default(), False)
-    check("and may be left alone", box.__class__.__name__ == "Optional")
+    check("the area form has no box", CONF_SHARE in flow._schema(None).schema, False)
+    menu = await flow.async_step_share()
+    check(
+        "your own receiver is asked", (menu["type"], menu["step_id"]), ("menu", "share")
+    )
+    check(
+        "with two buttons, so nothing is chosen beforehand",
+        menu["menu_options"],
+        ["share_yes", "share_no"],
+    )
+    for step, stored in (("share_yes", True), ("share_no", False)):
+        flow._pending = {"latitude": 1.0, "longitude": 2.0, CONF_UDP_PORT: 10110}
+        flow.async_create_entry = lambda title, data: data
+        made = await getattr(flow, f"async_step_{step}")()
+        check(f"{step} is stored as {stored}", made[CONF_SHARE] is stored, True)
 
     def options(source, **extra):
         class _Opts(LiveTrackShipsOptionsFlow):
@@ -348,7 +360,15 @@ async def tokens_and_forms():
         SOURCE_LOCAL, **{CONF_SHARE: True, CONF_UDP_PORT: 10110}
     ).async_step_init()
     box = next(k for k in form["data_schema"].schema if k == CONF_SHARE)
-    check("settings show what was chosen", box.default(), True)
+    check("settings show what was chosen", box.default(), "yes")
+    form = await options(
+        SOURCE_LOCAL, **{CONF_SHARE: False, CONF_UDP_PORT: 10110}
+    ).async_step_init()
+    box = next(k for k in form["data_schema"].schema if k == CONF_SHARE)
+    check("a No too", box.default(), "no")
+    form = await options(SOURCE_LOCAL, **{CONF_UDP_PORT: 10110}).async_step_init()
+    box = next(k for k in form["data_schema"].schema if k == CONF_SHARE)
+    check("a receiver from before the question shows No", box.default(), "no")
     form = await options(SOURCE_DIGITRAFFIC).async_step_init()
     check(
         "only a receiver's settings have it",
@@ -359,10 +379,17 @@ async def tokens_and_forms():
     for p in [COMP / "strings.json", *sorted((COMP / "translations").glob("*.json"))]:
         d = json.loads(p.read_text(encoding="utf-8"))
         texts = [
-            x["data_description"][CONF_SHARE]
-            for x in (d["config"]["step"]["area"], d["options"]["step"]["init"])
-            if x["data"][CONF_SHARE]
+            d["config"]["step"]["share"]["description"],
+            d["options"]["step"]["init"]["data_description"][CONF_SHARE],
         ]
+        check(
+            f"{p.stem}: yes and no have words",
+            all(d["selector"][CONF_SHARE]["options"][k] for k in ("yes", "no"))
+            and all(
+                d["config"]["step"]["share"]["menu_options"][k]
+                for k in ("share_yes", "share_no")
+            ),
+        )
         check(
             f"{p.stem}: both dialogs say it and link the agreement",
             len(texts) == 2

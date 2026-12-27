@@ -135,23 +135,25 @@ che qualcosa sia guasto.
 
 Open Waters AIS è una mappa delle navi gratuita che chiunque può usare. Il 1°
 gennaio 2027 perde la sua fonte più grande, AISHub, e alcune acque restano
-vuote. Se hai un tuo ricevitore, una casella colma il vuoto intorno a te: Live
+vuote. Se hai un tuo ricevitore, una risposta colma il vuoto intorno a te: Live
 Track Ships mostra le navi sulla tua mappa e inoltra gli stessi messaggi a Open
 Waters.
 
-* **È disattivato finché non lo selezioni.** La casella si chiama *Condividi
-  ciò che il tuo ricevitore sente con Open Waters AIS*. La trovi quando
-  aggiungi l'area o più tardi in **Configura**.
+* **Ti viene chiesto, e nulla è scelto in anticipo.** La configurazione del tuo
+  ricevitore termina con *Condividi ciò che il tuo ricevitore sente con Open
+  Waters AIS*: **Sì, condividi** o **No, non condividere**. Puoi cambiare
+  risposta più tardi in **Configura**. Un ricevitore configurato prima di
+  questa novità non condivide nulla.
 * **Che cosa viene inviato:** i messaggi che la tua antenna ha ricevuto dalle
   navi, ogni 5 secondi, con l'ora di ricezione e un token gratuito creato sul
   tuo Home Assistant. Nessun nome e nessuna email.
 * **Che cosa non viene inviato:** la posizione della tua barca (frasi `!AIVDO`)
   e qualsiasi altra cosa arrivi sulla porta.
 * **È permanente.** Ciò che condividi diventa di pubblico dominio (CC0) e non
-  può essere ritirato. Puoi smettere in qualsiasi momento togliendo la spunta.
+  può essere ritirato. Puoi smettere in qualsiasi momento cambiando la risposta in No.
 * **Altri possono capire all'incirca dove si trova la tua stazione**, dalle
   navi che sente.
-* **Condividi solo la tua antenna.** Lascia vuota la casella se sulla porta
+* **Condividi solo la tua antenna.** Scegli No se sulla porta
   arrivano anche navi da internet, o se il tuo ricevitore invia già a Open
   Waters.
 * Puoi alimentare altre reti allo stesso tempo.
@@ -161,7 +163,7 @@ Waters.
 * `sensor.ais_station` mostra se funziona: `sharing_with_open_waters`,
   `shared_sentences`, `last_shared` e `sharing_error` quando qualcosa non va.
 
-Selezionando la casella accetti l'[accordo per i collaboratori](https://openwaters.io/ais/contributor-agreement/)
+Scegliendo Sì accetti l'[accordo per i collaboratori](https://openwaters.io/ais/contributor-agreement/)
 di Open Waters.
 
 Non è nell'elenco? [Diccelo](#aiutaci-a-farlo-crescere). Dove qualcuno
@@ -268,7 +270,7 @@ Il Marketplace offre poi ogni nuova versione come aggiornamento.
    che hai già configurato li compila per te.
 6. **Porta UDP (il tuo ricevitore)**: solo per il tuo ricevitore. Inserisci la
    porta a cui invia, da 1024 a 65535. Lascia 10110 se non l'hai cambiata.
-   Seleziona **Condividi ciò che il tuo ricevitore sente con Open Waters AIS** se vuoi
+   L'ultima schermata chiede poi: *Condividi ciò che il tuo ricevitore sente con Open Waters AIS*, e scegli Sì o No
    ([che cosa significa](#condividi-il-tuo-ricevitore-con-open-waters)).
 7. **Centro**: trascina il segnaposto al centro delle acque che vuoi
    osservare. Parte da casa tua.
@@ -303,7 +305,7 @@ Apri **Impostazioni → Dispositivi e servizi → Live Track Ships → Configura
 | **Numero massimo di navi seguite** | un limite di sicurezza per quest'area, da 1 a 5.000; se ce ne sono di più, si tengono le più vicine | 1.000 |
 | **Numero massimo di navi sulla mappa, tutte le voci di Live Track Ships insieme** | il tetto per tutte le tue aree insieme, da 100 a 2.500; abbassalo su una macchina piccola; vale l'impostazione più bassa tra tutte le aree | 2.500 |
 | **Porta UDP (il tuo ricevitore)** | la porta a cui invia il tuo ricevitore; cambiarla ricarica l'area | 10110 |
-| **Condividi ciò che il tuo ricevitore sente con Open Waters AIS** | solo il tuo ricevitore: inoltra i messaggi delle navi alla mappa gratuita di Open Waters ([di più](#condividi-il-tuo-ricevitore-con-open-waters)) | disattivato |
+| **Condividi ciò che il tuo ricevitore sente con Open Waters AIS** | solo il tuo ricevitore: inoltra i messaggi delle navi alla mappa gratuita di Open Waters ([di più](#condividi-il-tuo-ricevitore-con-open-waters)) | Sì o No, viene chiesto |
 | **Token Open Waters (facoltativo)** | solo aree Open Waters: il tuo token, se ne hai uno; vuoto usa quello creato per te | vuoto |
 
 Quante navi contiene un cerchio dipende molto più da quali acque sono che

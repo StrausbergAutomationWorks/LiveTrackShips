@@ -19,8 +19,7 @@
           "max_vessels": "Seurattavien alusten enimmäismäärä",
           "client_id": "Asiakastunnus (client ID)",
           "client_secret": "Asiakassalaisuus (client secret)",
-          "udp_port": "UDP-portti (oma vastaanotin)",
-          "share_open_waters": "Jaa vastaanottimesi kuulema Open Waters AIS -palveluun"
+          "udp_port": "UDP-portti (oma vastaanotin)"
         },
         "data_description": {
           "source": "Open Waters AIS kattaa koko maailman eikä vaadi tiliä: tälle Home Assistantille luodaan ilmainen henkilökohtainen tunnus ensimmäisellä yhteyskerralla. Fintraffic Digitraffic ei vaadi avainta, mutta kattaa vain Suomen ja Itämeren vedet. BarentsWatch kattaa Norjan vedet ja antaa kolmesta parhaat tiedot, nimi ja alustyyppi jokaisen sijainnin mukana, mutta vaatii ilmaisen asiakasrekisteröinnin. Oma AIS-vastaanotin ei vaadi tiliä: aseta se lähettämään NMEA-viestejä UDP:llä Home Assistantiin.",
@@ -30,8 +29,15 @@
           "client_id": "Vain BarentsWatch. Rekisteröi ilmainen AIS-asiakas osoitteessa barentswatch.no/minside. Tunnus on muotoa oma.sposti@example.com:live_track_ships; kirjoita se täsmälleen niin.",
           "client_secret": "Vain BarentsWatch. Näytetään kerran, kun asiakas luodaan; luo uusi, jos et tallentanut sitä.",
           "location": "Vedä merkki sen vesialueen keskelle, jota haluat seurata. Se alkaa kotisi kohdalta. Ympyrä on alla valittava säde; sitä ei piirretä tähän.",
-          "udp_port": "Vain omalle vastaanottimelle. Aseta vastaanotin tai sen dekooderi (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) lähettämään NMEA-lauseita UDP:llä tämän Home Assistantin osoitteeseen tähän porttiin. Tavallisin on 10110.",
-          "share_open_waters": "Vain omalle vastaanottimelle, ja pois päältä, ellet valitse tätä. Open Waters on ilmainen laivakartta, jonka tiedot tulevat vapaaehtoisilta, ja vastaanottimesi auttaa täyttämään aukkoja ({contribute_url}). Alusten viestit välitetään, oman veneesi sijaintia ei. Jakamasi tiedot ovat vapaasti kaikkien käytettävissä (public domain), eikä niitä voi perua, ja niistä näkee asemasi likimääräisen alueen. Valitse tämä vain, jos kaikki tähän porttiin tuleva on peräisin omasta antennistasi, äläkä silloin, jos vastaanotin lähettää jo Open Watersiin. Valitsemalla hyväksyt osallistujasopimuksen: {agreement_url}."
+          "udp_port": "Vain omalle vastaanottimelle. Aseta vastaanotin tai sen dekooderi (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) lähettämään NMEA-lauseita UDP:llä tämän Home Assistantin osoitteeseen tähän porttiin. Tavallisin on 10110."
+        }
+      },
+      "share": {
+        "title": "Open Waters AIS",
+        "description": "**Jaa vastaanottimesi kuulema Open Waters AIS -palveluun?**\n\nOpen Waters on ilmainen laivakartta, jonka tiedot tulevat vapaaehtoisilta, ja vastaanottimesi auttaa täyttämään aukkoja ({contribute_url}). Alusten viestit välitetään, oman veneesi sijaintia ei. Jakamasi tiedot ovat vapaasti kaikkien käytettävissä (public domain), eikä niitä voi perua, ja niistä näkee asemasi likimääräisen alueen. Valitse Kyllä vain, jos kaikki tähän porttiin tuleva on peräisin omasta antennistasi, äläkä silloin, jos vastaanotin lähettää jo Open Watersiin. Valitsemalla Kyllä hyväksyt osallistujasopimuksen: {agreement_url}.",
+        "menu_options": {
+          "share_yes": "Kyllä, jaa",
+          "share_no": "Ei, älä jaa"
         }
       },
       "coverage": {
@@ -87,7 +93,7 @@
           "location": "Siirrä aluetta vetämällä merkkiä. Sama lähde ei voi seurata samaa keskipistettä kahdesti.",
           "udp_port": "UDP-portti, johon vastaanotin lähettää NMEA-viestit. Muutos lataa alueen uudelleen.",
           "openwaters_token": "Jätä tyhjäksi, niin tälle Home Assistantille luodaan ilmainen henkilökohtainen tunnus. Liitä oma vain, jos sinulla on sellainen, esimerkiksi osoitteesta {token_url}.",
-          "share_open_waters": "Vain omalle vastaanottimelle, ja pois päältä, ellet valitse tätä. Open Waters on ilmainen laivakartta, jonka tiedot tulevat vapaaehtoisilta, ja vastaanottimesi auttaa täyttämään aukkoja ({contribute_url}). Alusten viestit välitetään, oman veneesi sijaintia ei. Jakamasi tiedot ovat vapaasti kaikkien käytettävissä (public domain), eikä niitä voi perua, ja niistä näkee asemasi likimääräisen alueen. Valitse tämä vain, jos kaikki tähän porttiin tuleva on peräisin omasta antennistasi, äläkä silloin, jos vastaanotin lähettää jo Open Watersiin. Valitsemalla hyväksyt osallistujasopimuksen: {agreement_url}."
+          "share_open_waters": "Open Waters on ilmainen laivakartta, jonka tiedot tulevat vapaaehtoisilta, ja vastaanottimesi auttaa täyttämään aukkoja ({contribute_url}). Alusten viestit välitetään, oman veneesi sijaintia ei. Jakamasi tiedot ovat vapaasti kaikkien käytettävissä (public domain), eikä niitä voi perua, ja niistä näkee asemasi likimääräisen alueen. Valitse Kyllä vain, jos kaikki tähän porttiin tuleva on peräisin omasta antennistasi, äläkä silloin, jos vastaanotin lähettää jo Open Watersiin. Valitsemalla Kyllä hyväksyt osallistujasopimuksen: {agreement_url}."
         }
       },
       "coverage": {
@@ -114,6 +120,14 @@
       "udp_port_range": "Portin on oltava luku väliltä 1024–65535.",
       "udp_port_taken": "Toinen Live Track Ships -alue kuuntelee jo tätä porttia. Jokainen vastaanotin tarvitsee oman.",
       "udp_port_busy": "Toinen ohjelma tällä koneella käyttää jo tätä UDP-porttia. Valitse toinen tai pysäytä se ohjelma."
+    }
+  },
+  "selector": {
+    "share_open_waters": {
+      "options": {
+        "yes": "Kyllä, jaa",
+        "no": "Ei, älä jaa"
+      }
     }
   },
   "entity": {

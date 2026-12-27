@@ -137,24 +137,26 @@ votre source couvre vos eaux avant de conclure que quelque chose est cassé.
 
 Open Waters AIS est une carte des navires gratuite, ouverte à tous. Le 1er
 janvier 2027, elle perd sa plus grande source, AISHub, et certaines eaux se
-vident. Si vous avez votre propre récepteur, une case à cocher comble le vide
+vident. Si vous avez votre propre récepteur, une réponse comble le vide
 autour de vous : Live Track Ships affiche les navires sur votre carte et
 transmet les mêmes messages à Open Waters.
 
-* **C'est désactivé tant que vous ne cochez pas la case.** Elle s'appelle
-  *Partager ce que votre récepteur entend avec Open Waters AIS*. Vous la
-  trouvez en ajoutant la zone, ou plus tard sous **Configurer**.
+* **La question vous est posée, et rien n'est choisi d'avance.** La
+  configuration de votre propre récepteur se termine par *Partager ce que votre
+  récepteur entend avec Open Waters AIS* : **Oui, partager** ou **Non, ne pas
+  partager**. Vous pouvez changer votre réponse plus tard sous **Configurer**.
+  Un récepteur configuré avant cet ajout ne partage rien.
 * **Ce qui est envoyé :** les messages que votre antenne a reçus des navires,
   toutes les 5 secondes, avec l'heure de réception et un jeton gratuit créé sur
   votre Home Assistant. Ni nom ni adresse e-mail.
 * **Ce qui n'est pas envoyé :** la position de votre propre bateau (phrases
   `!AIVDO`) et tout ce qui arrive d'autre sur le port.
 * **C'est définitif.** Ce que vous partagez entre dans le domaine public (CC0)
-  et ne peut pas être retiré. Vous pouvez arrêter à tout moment en décochant la
-  case.
+  et ne peut pas être retiré. Vous pouvez arrêter à tout moment en changeant votre
+  réponse pour Non.
 * **On peut deviner à peu près où se trouve votre station**, d'après les
   navires qu'elle capte.
-* **Ne partagez que votre propre antenne.** Laissez la case vide si le port
+* **Ne partagez que votre propre antenne.** Choisissez Non si le port
   reçoit aussi des navires venant d'Internet, ou si votre récepteur envoie déjà
   à Open Waters.
 * Vous pouvez alimenter d'autres réseaux en même temps.
@@ -164,7 +166,7 @@ transmet les mêmes messages à Open Waters.
 * `sensor.ais_station` indique si cela fonctionne : `sharing_with_open_waters`,
   `shared_sentences`, `last_shared`, et `sharing_error` en cas de problème.
 
-En cochant la case, vous acceptez l'[accord de contribution](https://openwaters.io/ais/contributor-agreement/)
+En choisissant Oui, vous acceptez l'[accord de contribution](https://openwaters.io/ais/contributor-agreement/)
 d'Open Waters.
 
 Pas dans la liste ? [Dites-le-nous](#aidez-le-à-grandir). Là où quelqu'un
@@ -274,7 +276,7 @@ Le Marketplace propose ensuite chaque nouvelle version comme mise à jour.
 6. **Port UDP (votre propre récepteur)** : seulement pour votre propre
    récepteur. Saisissez le port vers lequel il envoie, de 1024 à 65535.
    Laissez 10110 si vous ne l'avez pas changé.
-   Cochez **Partager ce que votre récepteur entend avec Open Waters AIS** si vous le souhaitez
+   Le dernier écran demande ensuite : *Partager ce que votre récepteur entend avec Open Waters AIS*, et vous choisissez Oui ou Non
    ([ce que cela signifie](#partagez-votre-récepteur-avec-open-waters)).
 7. **Centre** : faites glisser le marqueur au milieu des eaux que vous voulez
    surveiller. Il part de votre domicile.
@@ -309,7 +311,7 @@ Ouvrez **Paramètres → Appareils et services → Live Track Ships → Configur
 | **Nombre maximal de navires suivis** | une limite de sécurité pour cette zone, de 1 à 5 000 ; s'il y en a plus, les plus proches sont gardés | 1 000 |
 | **Nombre maximal de navires sur la carte, toutes les entrées Live Track Ships ensemble** | le plafond pour toutes vos zones ensemble, de 100 à 2 500 ; baissez-le sur une petite machine ; c'est le réglage le plus bas de toutes les zones qui s'applique | 2 500 |
 | **Port UDP (votre propre récepteur)** | le port vers lequel votre récepteur envoie ; le changer recharge la zone | 10110 |
-| **Partager ce que votre récepteur entend avec Open Waters AIS** | votre propre récepteur seulement : transmet les messages des navires à la carte gratuite d'Open Waters ([en savoir plus](#partagez-votre-récepteur-avec-open-waters)) | désactivé |
+| **Partager ce que votre récepteur entend avec Open Waters AIS** | votre propre récepteur seulement : transmet les messages des navires à la carte gratuite d'Open Waters ([en savoir plus](#partagez-votre-récepteur-avec-open-waters)) | Oui ou Non, demandé |
 | **Jeton Open Waters (facultatif)** | zones Open Waters seulement : votre propre jeton, si vous en avez un ; vide, c'est celui créé pour vous qui sert | vide |
 
 Le nombre de navires dans un cercle dépend bien plus des eaux que de sa
