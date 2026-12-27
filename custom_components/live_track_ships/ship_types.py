@@ -122,6 +122,72 @@ def label_for(code) -> str | None:
     return decade
 
 
+# ---------------------------------------------------------------------------
+# WHAT A VESSEL'S CODE MEANS FOR THIS VESSEL (2026-12-27).
+#
+# ⚠ 38 AND 39 ARE RESERVED IN ITU, and only the USCG guide reads them as a
+# trawler and a patrol vessel. Until 2026-12-27 that reading was applied to
+# every ship, and 39 was drawn as military. MEASURED that day: all three
+# vessels sending 39 were civilian (a Cayman yacht, a US sportfishing boat, a
+# Russian tug). In a 24 h capture of four US waters (2026-10-28, 1,529 typed
+# vessels) the only 39 was the same yacht; the Coast Guard cutters sent 55 and
+# the Navy's ships 35. So they count only from a US federal MMSI.
+_FEDERAL_ONLY = frozenset({38, 39})
+
+# USCG NAVCEN, "MMSI blocks allocated in the US", updated 3 April 2025: the
+# blocks of NTIA, which registers MMSIs to federal agencies only.
+_US_FEDERAL_MMSI = (
+    (303820000, 303999999),
+    (338800000, 338849999),
+    (338900000, 338999999),
+    (366950000, 366999999),
+    (367200000, 367299999),
+    (367800000, 367999999),
+    (368700000, 368999999),
+    (369850000, 369884999),
+    (369900000, 369999999),
+)
+
+# Vessels whose own code says nothing and whose type is known from a photograph
+# and VesselFinder's page. MMSI -> the ITU code they should send. Used only
+# while they send nothing usable: a corrected transmitter wins.
+_KNOWN_TYPE = {
+    "273350380": 52,  # VIKING, IMO 7011606, a tug built in 1970
+    "368186340": 37,  # ROCK BOAT V, a 12 m sportfishing boat
+}
+
+
+def is_us_federal(identity) -> bool:
+    """True for an MMSI in a block registered to US federal agencies."""
+    try:
+        mmsi = int(identity)
+    except (TypeError, ValueError):
+        return False
+    return any(low <= mmsi <= high for low, high in _US_FEDERAL_MMSI)
+
+
+def meaning(code, identity=None, name=None):
+    """The code to label, group and draw a VESSEL by, or None for "nothing".
+
+    The `ship_type` attribute stays what the vessel sent. A code that says
+    something is returned unchanged. One that does not is replaced by a known
+    vessel's type, else by pleasure craft when the name says motor yacht."""
+    try:
+        value = int(code)
+    except (TypeError, ValueError):
+        value = None
+    if value in _FEDERAL_ONLY and not is_us_federal(identity):
+        value = None
+    if value is not None and label_for(value) is not None:
+        return value
+    known = _KNOWN_TYPE.get(str(identity).strip())
+    if known is not None:
+        return known
+    if (name or "").strip().upper().startswith("M/Y "):
+        return 37
+    return None
+
+
 def is_reportable(code) -> bool:
     """True when this code resolves to something worth showing a user."""
     return label_for(code) is not None

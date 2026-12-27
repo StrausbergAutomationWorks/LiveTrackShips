@@ -45,7 +45,7 @@ import time
 
 from .const_flow import DOMAIN
 from .geo import distance_km
-from .ship_types import label_for as ship_type_label
+from .ship_types import label_for as ship_type_label, meaning as ship_type_meaning
 from .sources.base import valid_imo
 
 _LOGGER = logging.getLogger(__name__)
@@ -217,7 +217,10 @@ def vessel_data(obs, outside, centre_lat, centre_lon) -> dict:
         ("name", name),
         ("object_kind", kind),
         ("ship_type", obs.ship_type),
-        ("ship_type_label", ship_type_label(obs.ship_type)),
+        (
+            "ship_type_label",
+            ship_type_label(ship_type_meaning(obs.ship_type, obs.identity, name)),
+        ),
         ("call_sign", obs.call_sign),
         ("imo", valid_imo(obs.imo)),
         ("length_m", obs.length_m),

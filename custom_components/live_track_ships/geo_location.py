@@ -62,6 +62,7 @@ from .geo import hold_rank
 from .quota import allocate
 from .ship_types import label_for as ship_type_label
 from .ship_types import GROUPS as SHIP_GROUPS, group_for as ship_group_for
+from .ship_types import meaning as ship_type_meaning
 from .sources.base import Observation, map_layer, object_ids, sar_airframe, valid_imo
 from .web import picture_url
 
@@ -322,6 +323,15 @@ class ShipEvent(GeolocationEvent):
         if photo:
             attrs["marker_photo"] = photo
 
+    @property
+    def _type(self):
+        """The code to draw, label and group by (ship_types.meaning). The
+        `ship_type` attribute stays what the vessel sent."""
+        o = self._obs
+        if o.kind != "vessel":
+            return o.ship_type
+        return ship_type_meaning(o.ship_type, o.identity, o.name)
+
     @callback
     def _refresh_icon(self) -> None:
         """Silhouette, colour, size and rotation for the current observation.
@@ -348,7 +358,7 @@ class ShipEvent(GeolocationEvent):
             key, weight = icons.choose(
                 o.identity,
                 valid_imo(o.imo),
-                o.ship_type,
+                self._type,
                 o.length_m,
                 o.beam_m,
                 o.nav_status,
@@ -411,7 +421,7 @@ class ShipEvent(GeolocationEvent):
             baked,
             _enf.LIST_TONE
             if listed
-            else icons.tone_for(o.ship_type)
+            else icons.tone_for(self._type)
             if kind == "vessel"
             else icons.tone_for_kind(kind),
             icons.weight_for(key, o.length_m) if weight is None else weight,
@@ -420,7 +430,7 @@ class ShipEvent(GeolocationEvent):
             # A wake only while moving (icons.WAKE_KEYS, Lee 2026-10-03).
             moving=key in icons.WAKE_KEYS and icons.is_moving(o.speed_kmh),
             # A pushing tug at 60 m or more: the barge ahead of it (icons.tow_form).
-            tow=icons.tow_for(o.ship_type, o.length_m, o.beam_m, o.nav_status)
+            tow=icons.tow_for(self._type, o.length_m, o.beam_m, o.nav_status)
             if kind == "vessel" and key == "tug"
             else None,
             lights=_enf.lights(listed)
@@ -510,7 +520,7 @@ class ShipEvent(GeolocationEvent):
             # ⚠ The label is OMITTED, not "Unknown", when the code is the 0
             # sentinel or a reserved range - measured, 147 of 255 reported
             # types are 0. A placeholder cannot be told from a reading. D0.
-            ("ship_type_label", ship_type_label(o.ship_type)),
+            ("ship_type_label", ship_type_label(self._type)),
             ("call_sign", o.call_sign),
             ("destination", o.destination),
             # Only a valid IMO, as its 7-digit string (Lee 2026-09-25): a live
@@ -540,7 +550,7 @@ class ShipEvent(GeolocationEvent):
 
         # 06_MAP_CONTRACT.md D4f (backlog 345): the group the map's filter card
         # offers to hide. Never on a distress beacon (ship_types.group_for).
-        group = ship_group_for(kind, o.ship_type)
+        group = ship_group_for(kind, self._type)
         if group is not None:
             label, order = SHIP_GROUPS[group]
             attrs["marker_group"] = group
@@ -621,7 +631,7 @@ class ShipEvent(GeolocationEvent):
         if self._listed is not None:
             return _enf.label(self._listed)
         name = (self._obs.name or "").strip()
-        return name or ship_type_label(self._obs.ship_type) or "?"
+        return name or ship_type_label(self._type) or "?"
 
     # -- lifecycle ---------------------------------------------------------
     @callback
