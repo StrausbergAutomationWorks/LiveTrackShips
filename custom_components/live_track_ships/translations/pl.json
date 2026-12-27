@@ -19,7 +19,8 @@
           "max_vessels": "Maksymalna liczba śledzonych statków",
           "client_id": "ID klienta",
           "client_secret": "Sekret klienta",
-          "udp_port": "Port UDP (własny odbiornik)"
+          "udp_port": "Port UDP (własny odbiornik)",
+          "share_open_waters": "Udostępniaj to, co słyszy Twój odbiornik, w Open Waters AIS"
         },
         "data_description": {
           "source": "Open Waters AIS obejmuje cały świat i nie wymaga konta: przy pierwszym połączeniu dla tego Home Assistanta tworzony jest darmowy token osobisty. Fintraffic Digitraffic nie wymaga klucza, ale obejmuje tylko wody fińskie i bałtyckie. BarentsWatch obejmuje wody norweskie i daje najlepsze dane z tych trzech, z nazwą i typem statku przy każdej pozycji, ale wymaga darmowej rejestracji klienta. Własny odbiornik AIS nie wymaga konta: ustaw go tak, by wysyłał NMEA przez UDP do Home Assistant.",
@@ -29,7 +30,8 @@
           "client_id": "Tylko BarentsWatch. Zarejestruj darmowego klienta AIS na barentswatch.no/minside. ID wygląda jak twoj.email@example.com:live_track_ships; wpisz je dokładnie tak.",
           "client_secret": "Tylko BarentsWatch. Wyświetla się raz przy tworzeniu klienta; wygeneruj nowy, jeśli go nie zachowałeś.",
           "location": "Przeciągnij znacznik na środek wody, którą chcesz obserwować. Zaczyna się w Twoim domu. Okrąg to promień poniżej; nie jest tu rysowany.",
-          "udp_port": "Tylko dla własnego odbiornika. Ustaw odbiornik lub jego dekoder (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) tak, by wysyłał zdania NMEA przez UDP na adres tego Home Assistant, na ten port. Zwykle jest to 10110."
+          "udp_port": "Tylko dla własnego odbiornika. Ustaw odbiornik lub jego dekoder (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) tak, by wysyłał zdania NMEA przez UDP na adres tego Home Assistant, na ten port. Zwykle jest to 10110.",
+          "share_open_waters": "Tylko dla własnego odbiornika; wyłączone, dopóki nie zaznaczysz. Open Waters to bezpłatna mapa statków zasilana przez wolontariuszy, a Twój odbiornik pomaga wypełnić luki ({contribute_url}). Przekazywane są komunikaty statków, a nie pozycja Twojej łodzi. To, co udostępnisz, trafia do domeny publicznej i nie można tego cofnąć, a z danych widać przybliżony obszar Twojej stacji. Zaznacz tylko wtedy, gdy wszystko na tym porcie pochodzi z Twojej własnej anteny, a nie wtedy, gdy odbiornik już wysyła dane do Open Waters. Zaznaczając, akceptujesz umowę dla współtwórców: {agreement_url}."
         }
       },
       "coverage": {
@@ -77,13 +79,15 @@
           "instance_max_vessels": "Maksymalna liczba statków na mapie, wszystkie wpisy Live Track Ships razem",
           "location": "Środek",
           "udp_port": "Port UDP (własny odbiornik)",
-          "openwaters_token": "Token Open Waters (opcjonalny)"
+          "openwaters_token": "Token Open Waters (opcjonalny)",
+          "share_open_waters": "Udostępniaj to, co słyszy Twój odbiornik, w Open Waters AIS"
         },
         "data_description": {
           "instance_max_vessels": "Zmniejsz na słabszym komputerze. Liczy każdy wpis Live Track Ships, niezależnie od źródła. Przy kilku wpisach obowiązuje najniższe ustawienie.",
           "location": "Przeciągnij znacznik, aby przesunąć ten obszar. To samo źródło nie może obserwować tego samego środka dwa razy.",
           "udp_port": "Port UDP, na który odbiornik wysyła NMEA. Zmiana ponownie wczytuje obszar.",
-          "openwaters_token": "Zostaw puste, a dla tego Home Assistanta zostanie utworzony darmowy token osobisty. Wklej własny tylko wtedy, gdy go masz, na przykład z {token_url}."
+          "openwaters_token": "Zostaw puste, a dla tego Home Assistanta zostanie utworzony darmowy token osobisty. Wklej własny tylko wtedy, gdy go masz, na przykład z {token_url}.",
+          "share_open_waters": "Tylko dla własnego odbiornika; wyłączone, dopóki nie zaznaczysz. Open Waters to bezpłatna mapa statków zasilana przez wolontariuszy, a Twój odbiornik pomaga wypełnić luki ({contribute_url}). Przekazywane są komunikaty statków, a nie pozycja Twojej łodzi. To, co udostępnisz, trafia do domeny publicznej i nie można tego cofnąć, a z danych widać przybliżony obszar Twojej stacji. Zaznacz tylko wtedy, gdy wszystko na tym porcie pochodzi z Twojej własnej anteny, a nie wtedy, gdy odbiornik już wysyła dane do Open Waters. Zaznaczając, akceptujesz umowę dla współtwórców: {agreement_url}."
         }
       },
       "coverage": {

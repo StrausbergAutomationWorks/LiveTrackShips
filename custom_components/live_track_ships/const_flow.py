@@ -70,6 +70,11 @@ SOURCE_BARENTSWATCH = "barentswatch"
 SOURCE_LOCAL = "local"
 CONF_UDP_PORT = "udp_port"
 DEFAULT_UDP_PORT = 10110
+# Pass what the receiver hears on to Open Waters AIS (forward.py). OFF unless the user ticks it: what is
+# shared becomes public domain and cannot be taken back.
+CONF_SHARE = "share_open_waters"
+OPENWATERS_CONTRIBUTE_URL = "https://openwaters.io/ais/contribute/"
+OPENWATERS_AGREEMENT_URL = "https://openwaters.io/ais/contributor-agreement/"
 # Unprivileged ports only: below 1024 belongs to the system's own services.
 MIN_UDP_PORT = 1024
 MAX_UDP_PORT = 65535

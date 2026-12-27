@@ -105,8 +105,11 @@ def area_error(hass, cfg, own_entry_id=None):
     }
 
 
-async def async_token(hass, entry) -> str:
-    """The token this entry connects with ("" for anonymous). Mints the instance's token if none exists yet."""
+async def async_token(hass, entry, update=True) -> str:
+    """The token this entry connects with ("" for anonymous). Mints the instance's token if none exists yet.
+
+    update=False is the forwarder's (forward.py): it asks while the entry runs, and writing to a running entry
+    reloads it. The token another entry holds is then used without a copy; one minted here is still kept."""
     cfg = {**entry.data, **entry.options}
     own = own_token(cfg)
     if own:
@@ -118,7 +121,7 @@ async def async_token(hass, entry) -> str:
         for e in hass.config_entries.async_entries(DOMAIN):
             token = e.data.get(CONF_OW_MINTED)
             if token:
-                if e.entry_id != entry.entry_id:
+                if update and e.entry_id != entry.entry_id:
                     hass.config_entries.async_update_entry(
                         entry,
                         data={

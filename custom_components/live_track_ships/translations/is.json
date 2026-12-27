@@ -19,7 +19,8 @@
           "max_vessels": "Hámarksfjöldi skipa sem fylgst er með",
           "client_id": "Biðlaraauðkenni (client ID)",
           "client_secret": "Biðlaraleyndarmál (client secret)",
-          "udp_port": "UDP-gátt (eigið viðtæki)"
+          "udp_port": "UDP-gátt (eigið viðtæki)",
+          "share_open_waters": "Deila því sem móttakarinn þinn heyrir með Open Waters AIS"
         },
         "data_description": {
           "source": "Open Waters AIS nær yfir allan heiminn og þarf engan aðgang: ókeypis persónulegur tóki er búinn til fyrir þennan Home Assistant þegar hann tengist í fyrsta sinn. Fintraffic Digitraffic þarf engan lykil en nær aðeins yfir finnsk hafsvæði og Eystrasalt. BarentsWatch nær yfir norsk hafsvæði og gefur bestu gögnin af þessum þremur, með nafni og gerð skips við hverja staðsetningu, en þarf ókeypis skráningu biðlara. Eigin AIS-viðtæki þarf engan aðgang: stilltu það til að senda NMEA um UDP til Home Assistant.",
@@ -29,7 +30,8 @@
           "client_id": "Aðeins BarentsWatch. Skráðu ókeypis AIS-biðlara á barentswatch.no/minside. Auðkennið lítur út eins og netfang@example.com:live_track_ships; sláðu það inn nákvæmlega svona.",
           "client_secret": "Aðeins BarentsWatch. Birtist einu sinni þegar biðlarinn er búinn til; búðu til nýtt ef þú geymdir það ekki.",
           "location": "Dragðu merkið á mitt hafsvæðið sem þú vilt fylgjast með. Það byrjar heima hjá þér. Hringurinn er radíusinn hér fyrir neðan; hann er ekki teiknaður hér.",
-          "udp_port": "Aðeins fyrir eigið viðtæki. Stilltu viðtækið eða afkóðara þess (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) til að senda NMEA-setningar um UDP á vistfang þessa Home Assistant, á þessa gátt. Venjulega er það 10110."
+          "udp_port": "Aðeins fyrir eigið viðtæki. Stilltu viðtækið eða afkóðara þess (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) til að senda NMEA-setningar um UDP á vistfang þessa Home Assistant, á þessa gátt. Venjulega er það 10110.",
+          "share_open_waters": "Aðeins fyrir þinn eigin móttakara, og slökkt nema þú hakir við. Open Waters er ókeypis skipakort sem sjálfboðaliðar leggja gögn til, og móttakarinn þinn hjálpar til við að fylla í eyðurnar ({contribute_url}). Skilaboð skipa eru send áfram, en ekki staðsetning þíns eigin báts. Það sem þú deilir verður öllum frjálst til afnota og ekki er hægt að taka það til baka, og af því má sjá nokkurn veginn hvar stöðin þín er. Hakaðu aðeins við ef allt á þessari gátt kemur frá þínu eigin loftneti, og ekki ef móttakarinn sendir þegar til Open Waters. Með því að haka við samþykkir þú samning þátttakenda: {agreement_url}."
         }
       },
       "coverage": {
@@ -77,13 +79,15 @@
           "instance_max_vessels": "Hámarksfjöldi skipa á kortinu, allar Live Track Ships-færslur samanlagt",
           "location": "Miðja",
           "udp_port": "UDP-gátt (eigið viðtæki)",
-          "openwaters_token": "Open Waters-tóki (valfrjálst)"
+          "openwaters_token": "Open Waters-tóki (valfrjálst)",
+          "share_open_waters": "Deila því sem móttakarinn þinn heyrir með Open Waters AIS"
         },
         "data_description": {
           "instance_max_vessels": "Lækkaðu þetta á lítilli vél. Það telur allar Live Track Ships-færslur, óháð gagnaveitu. Ef færslurnar eru fleiri en ein gildir lægsta stillingin.",
           "location": "Dragðu merkið til að færa svæðið. Sama gagnaveita getur ekki fylgst tvisvar með sömu miðju.",
           "udp_port": "UDP-gáttin sem viðtækið sendir NMEA á. Breyting endurhleður svæðið.",
-          "openwaters_token": "Láttu reitinn vera auðan og ókeypis persónulegur tóki verður búinn til fyrir þennan Home Assistant. Límdu aðeins inn þinn eigin ef þú átt slíkan, til dæmis frá {token_url}."
+          "openwaters_token": "Láttu reitinn vera auðan og ókeypis persónulegur tóki verður búinn til fyrir þennan Home Assistant. Límdu aðeins inn þinn eigin ef þú átt slíkan, til dæmis frá {token_url}.",
+          "share_open_waters": "Aðeins fyrir þinn eigin móttakara, og slökkt nema þú hakir við. Open Waters er ókeypis skipakort sem sjálfboðaliðar leggja gögn til, og móttakarinn þinn hjálpar til við að fylla í eyðurnar ({contribute_url}). Skilaboð skipa eru send áfram, en ekki staðsetning þíns eigin báts. Það sem þú deilir verður öllum frjálst til afnota og ekki er hægt að taka það til baka, og af því má sjá nokkurn veginn hvar stöðin þín er. Hakaðu aðeins við ef allt á þessari gátt kemur frá þínu eigin loftneti, og ekki ef móttakarinn sendir þegar til Open Waters. Með því að haka við samþykkir þú samning þátttakenda: {agreement_url}."
         }
       },
       "coverage": {

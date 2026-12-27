@@ -55,7 +55,15 @@ class StationSensor(SensorEntity):
     _attr_icon = "mdi:radio-tower"
     # Change with nearly every poll; kept out of the recorder.
     _unrecorded_attributes = frozenset(
-        {"last_message", "farthest_mmsi", "invalid_sentences", "dropped_datagrams"}
+        {
+            "last_message",
+            "farthest_mmsi",
+            "invalid_sentences",
+            "dropped_datagrams",
+            "shared_sentences",
+            "last_shared",
+            "not_shared_in_time",
+        }
     )
     _attr_native_unit_of_measurement = "messages/min"
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -96,6 +104,11 @@ class StationSensor(SensorEntity):
             attrs["dropped_datagrams"] = src.stats.dropped
         if src.bind_error:
             attrs["port_error"] = src.bind_error
+        forwarder = getattr(self._feed, "forwarder", None)
+        if forwarder is not None:
+            attrs.update(forwarder.snapshot())
+        else:
+            attrs["sharing_with_open_waters"] = False
         return attrs
 
 

@@ -19,7 +19,8 @@
           "max_vessels": "Højeste antal fulgte skibe",
           "client_id": "Klient-id",
           "client_secret": "Klienthemmelighed",
-          "udp_port": "UDP-port (din egen modtager)"
+          "udp_port": "UDP-port (din egen modtager)",
+          "share_open_waters": "Del det, din modtager hører, med Open Waters AIS"
         },
         "data_description": {
           "source": "Open Waters AIS dækker hele verden og kræver ingen konto: en gratis personlig token laves til denne Home Assistant, første gang den forbinder. Fintraffic Digitraffic kræver ingen nøgle, men dækker kun finske og baltiske farvande. BarentsWatch dækker norske farvande og giver de bedste data af de tre, med navn og skibstype ved hver position, men kræver en gratis klientregistrering. Din egen AIS-modtager kræver ingen konto: indstil den til at sende NMEA over UDP til Home Assistant.",
@@ -29,7 +30,8 @@
           "client_id": "Kun BarentsWatch. Registrér en gratis AIS-klient på barentswatch.no/minside. Id'et ser ud som din.email@example.com:live_track_ships; skriv det præcis sådan.",
           "client_secret": "Kun BarentsWatch. Vises én gang, når klienten oprettes; lav en ny, hvis du ikke gemte den.",
           "location": "Træk markøren til midten af det farvand, du vil følge. Den starter ved dit hjem. Cirklen er radius nedenfor; den tegnes ikke her.",
-          "udp_port": "Kun til din egen modtager. Indstil modtageren eller dens dekoder (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) til at sende NMEA-sætninger over UDP til denne Home Assistants adresse på denne port. 10110 er den almindelige."
+          "udp_port": "Kun til din egen modtager. Indstil modtageren eller dens dekoder (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) til at sende NMEA-sætninger over UDP til denne Home Assistants adresse på denne port. 10110 er den almindelige.",
+          "share_open_waters": "Kun til din egen modtager, og slået fra, medmindre du sætter kryds. Open Waters er et gratis skibskort, som frivillige leverer data til, og din modtager hjælper med at dække hullerne ({contribute_url}). Skibenes meddelelser sendes videre, men ikke din egen båds position. Det, du deler, bliver offentlig ejendom og kan ikke trækkes tilbage, og din stations omtrentlige område kan ses ud fra det. Sæt kun kryds, hvis alt på denne port kommer fra din egen antenne, og ikke hvis modtageren allerede sender til Open Waters. Når du sætter kryds, accepterer du bidragsaftalen: {agreement_url}."
         }
       },
       "coverage": {
@@ -77,13 +79,15 @@
           "instance_max_vessels": "Højeste antal skibe på kortet, alle Live Track Ships-poster tilsammen",
           "location": "Midtpunkt",
           "udp_port": "UDP-port (din egen modtager)",
-          "openwaters_token": "Open Waters-token (valgfri)"
+          "openwaters_token": "Open Waters-token (valgfri)",
+          "share_open_waters": "Del det, din modtager hører, med Open Waters AIS"
         },
         "data_description": {
           "instance_max_vessels": "Sænk den på en lille maskine. Den tæller alle Live Track Ships-poster, uanset kilde. Med flere poster gælder den laveste indstilling.",
           "location": "Træk markøren for at flytte området. Samme kilde kan ikke følge samme midtpunkt to gange.",
           "udp_port": "Den UDP-port, din modtager sender NMEA til. En ændring genindlæser området.",
-          "openwaters_token": "Lad feltet stå tomt, så laves en gratis personlig token til denne Home Assistant. Indsæt kun din egen, hvis du har en, for eksempel fra {token_url}."
+          "openwaters_token": "Lad feltet stå tomt, så laves en gratis personlig token til denne Home Assistant. Indsæt kun din egen, hvis du har en, for eksempel fra {token_url}.",
+          "share_open_waters": "Kun til din egen modtager, og slået fra, medmindre du sætter kryds. Open Waters er et gratis skibskort, som frivillige leverer data til, og din modtager hjælper med at dække hullerne ({contribute_url}). Skibenes meddelelser sendes videre, men ikke din egen båds position. Det, du deler, bliver offentlig ejendom og kan ikke trækkes tilbage, og din stations omtrentlige område kan ses ud fra det. Sæt kun kryds, hvis alt på denne port kommer fra din egen antenne, og ikke hvis modtageren allerede sender til Open Waters. Når du sætter kryds, accepterer du bidragsaftalen: {agreement_url}."
         }
       },
       "coverage": {

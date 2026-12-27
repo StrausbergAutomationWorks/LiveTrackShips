@@ -19,7 +19,8 @@
           "max_vessels": "Uasmhéid soithí le rianú",
           "client_id": "Client ID",
           "client_secret": "Client secret",
-          "udp_port": "Port UDP (do ghlacadóir féin)"
+          "udp_port": "Port UDP (do ghlacadóir féin)",
+          "share_open_waters": "Roinn a gcloiseann do ghlacadóir le Open Waters AIS"
         },
         "data_description": {
           "source": "Clúdaíonn Open Waters AIS an domhan ar fad agus níl cuntas ag teastáil: déantar comhartha pearsanta saor in aisce don Home Assistant seo an chéad uair a cheanglaíonn sé. Níl eochair ag teastáil ó Fintraffic Digitraffic, ach ní chlúdaíonn sé ach uiscí na Fionlainne agus na Mara Baltaí. Clúdaíonn BarentsWatch uiscí na hIorua agus tugann sé na sonraí is fearr den triúr, le hainm agus cineál an tsoithigh le gach suíomh, ach tá clárú cliaint saor in aisce ag teastáil. Níl cuntas ag teastáil ó do ghlacadóir AIS féin: socraigh é chun NMEA a sheoladh thar UDP chuig Home Assistant.",
@@ -29,7 +30,8 @@
           "client_id": "BarentsWatch amháin. Cláraigh cliant AIS saor in aisce ag barentswatch.no/minside. Tá cuma mar seo ar an ID: do.ríomhphost@example.com:live_track_ships; cuir isteach díreach mar sin é.",
           "client_secret": "BarentsWatch amháin. Taispeántar é uair amháin nuair a chruthaítear an cliant; gin ceann nua mura gcoinnigh tú é.",
           "location": "Tarraing an marcóir go lár an uisce is mian leat a fhaire. Tosaíonn sé ag do theach. Is é an ciorcal an ga thíos; ní tharraingítear anseo é.",
-          "udp_port": "Do do ghlacadóir féin amháin. Socraigh an glacadóir nó a dhíchódóir (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) chun abairtí NMEA a sheoladh thar UDP chuig seoladh an Home Assistant seo, ar an bport seo. Is é 10110 an gnáthphort."
+          "udp_port": "Do do ghlacadóir féin amháin. Socraigh an glacadóir nó a dhíchódóir (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) chun abairtí NMEA a sheoladh thar UDP chuig seoladh an Home Assistant seo, ar an bport seo. Is é 10110 an gnáthphort.",
+          "share_open_waters": "Do do ghlacadóir féin amháin, agus as mura gcuireann tú tic leis. Is léarscáil long saor in aisce é Open Waters a chothaíonn oibrithe deonacha, agus cabhraíonn do ghlacadóir leis na bearnaí a líonadh ({contribute_url}). Cuirtear teachtaireachtaí na long ar aghaidh, ach ní chuirtear suíomh do bháid féin. Téann a roinneann tú isteach san fhearann poiblí agus ní féidir é a tharraingt siar, agus is féidir ceantar garbh do stáisiúin a fheiceáil uaidh. Ná cuir tic leis seo ach má thagann gach rud ar an bport seo ó d'aeróg féin, agus ná cuir má tá an glacadóir ag seoladh chuig Open Waters cheana. Trí thic a chur leis glacann tú leis an gcomhaontú rannpháirtíochta: {agreement_url}."
         }
       },
       "coverage": {
@@ -77,13 +79,15 @@
           "instance_max_vessels": "Uasmhéid soithí ar an léarscáil, iontrálacha uile Live Track Ships le chéile",
           "location": "Lár",
           "udp_port": "Port UDP (do ghlacadóir féin)",
-          "openwaters_token": "Comhartha Open Waters (roghnach)"
+          "openwaters_token": "Comhartha Open Waters (roghnach)",
+          "share_open_waters": "Roinn a gcloiseann do ghlacadóir le Open Waters AIS"
         },
         "data_description": {
           "instance_max_vessels": "Ísligh é seo ar ríomhaire beag. Áiríonn sé gach iontráil Live Track Ships, cibé foinse atá aici. Má tá níos mó ná iontráil amháin ann, is é an socrú is ísle a bhíonn i bhfeidhm.",
           "location": "Tarraing an marcóir chun an limistéar seo a bhogadh. Ní féidir leis an bhfoinse chéanna an lár céanna a fhaire faoi dhó.",
           "udp_port": "An port UDP a sheolann do ghlacadóir NMEA chuige. Athlódálann athrú an limistéar.",
-          "openwaters_token": "Fág folamh é agus déanfar comhartha pearsanta saor in aisce don Home Assistant seo. Ná greamaigh do cheann féin ach amháin má tá ceann agat, mar shampla ó {token_url}."
+          "openwaters_token": "Fág folamh é agus déanfar comhartha pearsanta saor in aisce don Home Assistant seo. Ná greamaigh do cheann féin ach amháin má tá ceann agat, mar shampla ó {token_url}.",
+          "share_open_waters": "Do do ghlacadóir féin amháin, agus as mura gcuireann tú tic leis. Is léarscáil long saor in aisce é Open Waters a chothaíonn oibrithe deonacha, agus cabhraíonn do ghlacadóir leis na bearnaí a líonadh ({contribute_url}). Cuirtear teachtaireachtaí na long ar aghaidh, ach ní chuirtear suíomh do bháid féin. Téann a roinneann tú isteach san fhearann poiblí agus ní féidir é a tharraingt siar, agus is féidir ceantar garbh do stáisiúin a fheiceáil uaidh. Ná cuir tic leis seo ach má thagann gach rud ar an bport seo ó d'aeróg féin, agus ná cuir má tá an glacadóir ag seoladh chuig Open Waters cheana. Trí thic a chur leis glacann tú leis an gcomhaontú rannpháirtíochta: {agreement_url}."
         }
       },
       "coverage": {

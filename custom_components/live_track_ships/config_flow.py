@@ -50,6 +50,9 @@ from .const_flow import (
     DEFAULT_UDP_PORT,
     MAX_UDP_PORT,
     MIN_UDP_PORT,
+    CONF_SHARE,
+    OPENWATERS_AGREEMENT_URL,
+    OPENWATERS_CONTRIBUTE_URL,
     SOURCE_LOCAL,
 )
 from . import ow_token as _ow
@@ -294,6 +297,7 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     )
             else:
                 user_input.pop(CONF_UDP_PORT, None)
+                user_input.pop(CONF_SHARE, None)
 
             if not errors:
                 # ⚠ unique_id is the CENTRE and SOURCE, not the title. Two
@@ -324,6 +328,8 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 # hassfest refuses a URL inside strings.json; the token page
                 # is passed in.
                 "token_url": OPENWATERS_TOKEN_URL,
+                "contribute_url": OPENWATERS_CONTRIBUTE_URL,
+                "agreement_url": OPENWATERS_AGREEMENT_URL,
                 **placeholders,
                 # Where to ask for a ship's own picture, or report a mistake
                 # in a translation (the dialog's description says both).
@@ -398,6 +404,8 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Optional(
                     CONF_UDP_PORT, default=prior.get(CONF_UDP_PORT, DEFAULT_UDP_PORT)
                 ): _port_selector(),
+                # Never pre-ticked: sharing is permanent (forward.py).
+                vol.Optional(CONF_SHARE, default=prior.get(CONF_SHARE, False)): bool,
                 # ONE map marker, not two number fields (backlog 317, item 268).
                 # A re-render after an error shows the marker where it was put.
                 vol.Required(
@@ -514,7 +522,11 @@ class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
                     CONF_UDP_PORT,
                     default=(user_input or {}).get(CONF_UDP_PORT)
                     or current.get(CONF_UDP_PORT, DEFAULT_UDP_PORT),
-                ): _port_selector()
+                ): _port_selector(),
+                vol.Optional(
+                    CONF_SHARE,
+                    default=(user_input or current).get(CONF_SHARE, False),
+                ): bool,
             }
         return self.async_show_form(
             step_id="init",
@@ -522,6 +534,8 @@ class LiveTrackShipsOptionsFlow(config_entries.OptionsFlow):
             description_placeholders={
                 **placeholders,
                 "token_url": OPENWATERS_TOKEN_URL,
+                "contribute_url": OPENWATERS_CONTRIBUTE_URL,
+                "agreement_url": OPENWATERS_AGREEMENT_URL,
             },
             data_schema=vol.Schema(
                 {

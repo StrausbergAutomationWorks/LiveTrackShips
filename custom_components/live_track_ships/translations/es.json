@@ -19,7 +19,8 @@
           "max_vessels": "Máximo de buques seguidos",
           "client_id": "ID de cliente",
           "client_secret": "Secreto de cliente",
-          "udp_port": "Puerto UDP (tu propio receptor)"
+          "udp_port": "Puerto UDP (tu propio receptor)",
+          "share_open_waters": "Compartir lo que oye tu receptor con Open Waters AIS"
         },
         "data_description": {
           "source": "Open Waters AIS cubre todo el mundo y no necesita cuenta: la primera vez que se conecta se crea un token personal gratuito para este Home Assistant. Fintraffic Digitraffic no necesita clave pero solo cubre aguas de Finlandia y el Báltico. BarentsWatch cubre aguas de Noruega y da los mejores datos de los tres, con nombre y tipo de buque en cada posición, pero necesita registrar un cliente gratuito. Un receptor AIS propio no necesita cuenta: configúralo para que envíe NMEA por UDP a Home Assistant.",
@@ -29,7 +30,8 @@
           "client_id": "Solo BarentsWatch. Registra un cliente AIS gratuito en barentswatch.no/minside. El ID tiene la forma tu.correo@example.com:live_track_ships; escríbelo tal cual.",
           "client_secret": "Solo BarentsWatch. Se muestra una vez al crear el cliente; genera uno nuevo si no lo guardaste.",
           "location": "Arrastra el marcador al centro del agua que quieres vigilar. Empieza en tu casa. El círculo es el radio de abajo; aquí no se dibuja.",
-          "udp_port": "Solo para un receptor propio. Configura el receptor o su decodificador (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) para que envíe frases NMEA por UDP a la dirección de este Home Assistant, en este puerto. Lo habitual es 10110."
+          "udp_port": "Solo para un receptor propio. Configura el receptor o su decodificador (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) para que envíe frases NMEA por UDP a la dirección de este Home Assistant, en este puerto. Lo habitual es 10110.",
+          "share_open_waters": "Solo para un receptor propio, y desactivado si no lo marcas. Open Waters es un mapa de barcos gratuito alimentado por voluntarios, y tu receptor ayuda a cubrir los huecos ({contribute_url}). Se transmiten los mensajes de los barcos, no la posición de tu propia embarcación. Lo que compartes pasa a ser de dominio público y no se puede retirar, y permite ver la zona aproximada de tu estación. Márcalo solo si todo lo que llega a este puerto procede de tu propia antena, y no si el receptor ya envía a Open Waters. Al marcarlo aceptas el acuerdo de colaboradores: {agreement_url}."
         }
       },
       "coverage": {
@@ -77,13 +79,15 @@
           "instance_max_vessels": "Máximo de buques en el mapa, todas las entradas de Live Track Ships juntas",
           "location": "Centro",
           "udp_port": "Puerto UDP (tu propio receptor)",
-          "openwaters_token": "Token de Open Waters (opcional)"
+          "openwaters_token": "Token de Open Waters (opcional)",
+          "share_open_waters": "Compartir lo que oye tu receptor con Open Waters AIS"
         },
         "data_description": {
           "instance_max_vessels": "Bájalo en un equipo pequeño. Cuenta todas las entradas de Live Track Ships, sea cual sea su fuente. Con varias entradas se aplica el ajuste más bajo.",
           "location": "Arrastra el marcador para mover esta zona. Una misma fuente no puede vigilar dos veces el mismo centro.",
           "udp_port": "El puerto UDP al que tu receptor envía NMEA. Cambiarlo recarga la zona.",
-          "openwaters_token": "Déjalo vacío y se creará un token personal gratuito para este Home Assistant. Pega el tuyo solo si ya tienes uno, por ejemplo de {token_url}."
+          "openwaters_token": "Déjalo vacío y se creará un token personal gratuito para este Home Assistant. Pega el tuyo solo si ya tienes uno, por ejemplo de {token_url}.",
+          "share_open_waters": "Solo para un receptor propio, y desactivado si no lo marcas. Open Waters es un mapa de barcos gratuito alimentado por voluntarios, y tu receptor ayuda a cubrir los huecos ({contribute_url}). Se transmiten los mensajes de los barcos, no la posición de tu propia embarcación. Lo que compartes pasa a ser de dominio público y no se puede retirar, y permite ver la zona aproximada de tu estación. Márcalo solo si todo lo que llega a este puerto procede de tu propia antena, y no si el receptor ya envía a Open Waters. Al marcarlo aceptas el acuerdo de colaboradores: {agreement_url}."
         }
       },
       "coverage": {

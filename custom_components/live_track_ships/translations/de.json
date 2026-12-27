@@ -19,7 +19,8 @@
           "max_vessels": "Höchstzahl verfolgter Schiffe",
           "client_id": "Client-ID",
           "client_secret": "Client-Secret",
-          "udp_port": "UDP-Port (eigener Empfänger)"
+          "udp_port": "UDP-Port (eigener Empfänger)",
+          "share_open_waters": "Was Ihr Empfänger hört, mit Open Waters AIS teilen"
         },
         "data_description": {
           "source": "Open Waters AIS deckt die ganze Welt ab und braucht kein Konto: Beim ersten Verbinden wird für dieses Home Assistant ein kostenloses persönliches Token erstellt. Fintraffic Digitraffic braucht keinen Schlüssel, deckt aber nur finnische und baltische Gewässer ab. BarentsWatch deckt norwegische Gewässer ab und liefert die besten Daten der drei, mit Namen und Schiffstyp bei jeder Position, braucht aber eine kostenlose Client-Registrierung. Ein eigener AIS-Empfänger braucht kein Konto: Stellen Sie ihn so ein, dass er NMEA per UDP an Home Assistant sendet.",
@@ -29,7 +30,8 @@
           "client_id": "Nur BarentsWatch. Registrieren Sie einen kostenlosen AIS-Client unter barentswatch.no/minside. Die ID sieht aus wie ihre.email@example.com:live_track_ships; geben Sie sie genau so ein.",
           "client_secret": "Nur BarentsWatch. Wird einmal angezeigt, wenn der Client erstellt wird; erzeugen Sie ein neues, wenn Sie es nicht aufbewahrt haben.",
           "location": "Ziehen Sie die Markierung in die Mitte des Gewässers, das Sie beobachten möchten. Sie beginnt bei Ihrem Zuhause. Der Kreis ist der Radius darunter; er wird hier nicht gezeichnet.",
-          "udp_port": "Nur für einen eigenen Empfänger. Stellen Sie den Empfänger oder seinen Decoder (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) so ein, dass er NMEA-Sätze per UDP an die Adresse dieses Home Assistant auf diesem Port sendet. Üblich ist 10110."
+          "udp_port": "Nur für einen eigenen Empfänger. Stellen Sie den Empfänger oder seinen Decoder (AIS-catcher, rtl-ais, dAISy, OpenCPN, Signal K) so ein, dass er NMEA-Sätze per UDP an die Adresse dieses Home Assistant auf diesem Port sendet. Üblich ist 10110.",
+          "share_open_waters": "Nur für einen eigenen Empfänger, und aus, solange Sie es nicht ankreuzen. Open Waters ist eine kostenlose Schiffskarte, die von Freiwilligen gespeist wird; Ihr Empfänger hilft, Lücken zu schließen ({contribute_url}). Weitergegeben werden die Meldungen der Schiffe, nicht die Position Ihres eigenen Bootes. Was Sie teilen, wird gemeinfrei und lässt sich nicht zurücknehmen, und das ungefähre Gebiet Ihrer Station ist daran erkennbar. Kreuzen Sie dies nur an, wenn alles auf diesem Port von Ihrer eigenen Antenne kommt, und nicht, wenn der Empfänger schon an Open Waters sendet. Mit dem Ankreuzen nehmen Sie die Vereinbarung für Beitragende an: {agreement_url}."
         }
       },
       "coverage": {
@@ -77,13 +79,15 @@
           "instance_max_vessels": "Höchstzahl der Schiffe auf der Karte, alle Live-Track-Ships-Einträge zusammen",
           "location": "Mittelpunkt",
           "udp_port": "UDP-Port (eigener Empfänger)",
-          "openwaters_token": "Open-Waters-Token (optional)"
+          "openwaters_token": "Open-Waters-Token (optional)",
+          "share_open_waters": "Was Ihr Empfänger hört, mit Open Waters AIS teilen"
         },
         "data_description": {
           "instance_max_vessels": "Auf einem kleinen Rechner verringern. Es zählt jeden Live-Track-Ships-Eintrag, gleich welcher Quelle. Bei mehreren Einträgen gilt die niedrigste Einstellung.",
           "location": "Ziehen Sie die Markierung, um dieses Gebiet zu verschieben. Dieselbe Quelle kann denselben Mittelpunkt nicht zweimal beobachten.",
           "udp_port": "Der UDP-Port, an den Ihr Empfänger NMEA sendet. Eine Änderung lädt das Gebiet neu.",
-          "openwaters_token": "Leer lassen, dann wird für dieses Home Assistant ein kostenloses persönliches Token erstellt. Tragen Sie nur ein eigenes ein, wenn Sie eines haben, zum Beispiel von {token_url}."
+          "openwaters_token": "Leer lassen, dann wird für dieses Home Assistant ein kostenloses persönliches Token erstellt. Tragen Sie nur ein eigenes ein, wenn Sie eines haben, zum Beispiel von {token_url}.",
+          "share_open_waters": "Nur für einen eigenen Empfänger, und aus, solange Sie es nicht ankreuzen. Open Waters ist eine kostenlose Schiffskarte, die von Freiwilligen gespeist wird; Ihr Empfänger hilft, Lücken zu schließen ({contribute_url}). Weitergegeben werden die Meldungen der Schiffe, nicht die Position Ihres eigenen Bootes. Was Sie teilen, wird gemeinfrei und lässt sich nicht zurücknehmen, und das ungefähre Gebiet Ihrer Station ist daran erkennbar. Kreuzen Sie dies nur an, wenn alles auf diesem Port von Ihrer eigenen Antenne kommt, und nicht, wenn der Empfänger schon an Open Waters sendet. Mit dem Ankreuzen nehmen Sie die Vereinbarung für Beitragende an: {agreement_url}."
         }
       },
       "coverage": {

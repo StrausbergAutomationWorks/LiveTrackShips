@@ -376,7 +376,7 @@ class NmeaUdpSource:
 
     domain = "live_track_ships"
 
-    def __init__(self, port, centre_lat, centre_lon, statics, host="0.0.0.0"):
+    def __init__(self, port, centre_lat, centre_lon, statics, host="0.0.0.0", tap=None):
         self.port = int(port)
         self.host = host
         if statics is None:
@@ -387,6 +387,7 @@ class NmeaUdpSource:
         self.stats = StationStats(centre_lat, centre_lon)
         self.bind_error = None  # the last failure to open the port, for the sensor
         self._transport = None
+        self._tap = tap  # sees every datagram as it came (forward.Forwarder.offer)
 
     async def _open(self, queue):
         loop = asyncio.get_running_loop()
@@ -422,6 +423,8 @@ class NmeaUdpSource:
         try:
             while True:
                 data = await queue.get()
+                if self._tap is not None:
+                    self._tap(data)
                 before = self.decoder.counts["messages"]
                 found = self.decoder.feed(data)
                 self.stats.saw_messages(self.decoder.counts["messages"] - before)

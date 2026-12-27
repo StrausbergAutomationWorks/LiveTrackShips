@@ -47,6 +47,7 @@ from .const_flow import (
     SOURCE_BARENTSWATCH,
     SOURCE_DIGITRAFFIC,
     CONF_UDP_PORT,
+    CONF_SHARE,
     DEFAULT_UDP_PORT,
     SOURCE_LOCAL,
     SOURCE_AISSTREAM,
@@ -275,6 +276,8 @@ class ShipFeed:
         # The Open Waters token this entry connects with (ow_token.async_token), set before start(); "" is
         # anonymous. Never logged.
         self.token = ""
+        self.forwarder = None  # forward.Forwarder, when the user shares their receiver
+        self._forward: asyncio.Task | None = None
         self._held: HeldHolder | None = None
         self._listeners: list = []
         self.held_by_instance_cap = 0  # set by geo_location._sync (item 246)
@@ -353,6 +356,7 @@ class ShipFeed:
                 self.lat,
                 self.lon,
                 self._statics.cache if self._statics else None,
+                tap=self.forwarder.offer if self.forwarder else None,
             )
         if self._cfg[CONF_SOURCE] == SOURCE_DIGITRAFFIC:
             from .sources.digitraffic import DigitrafficSource
@@ -401,12 +405,31 @@ class ShipFeed:
             self._statics = await _statics_holder(self.hass)
         # Before the platforms make any entity (item 270).
         self._held = await _held_holder(self.hass)
+        if self._cfg[CONF_SOURCE] == SOURCE_LOCAL and self._cfg.get(CONF_SHARE):
+            await self._start_forwarding()
         self._source = self._build_source()
         self._task = self.entry.async_create_background_task(
             self.hass, self._run(), f"{DOMAIN}_feed"
         )
         self._prune = self.entry.async_create_background_task(
             self.hass, self._prune_loop(), f"{DOMAIN}_prune"
+        )
+
+    async def _start_forwarding(self):
+        """The user shares their receiver with Open Waters (forward.py). A task of its own: a dead internet
+        connection must not touch the feed, which works without one."""
+        from homeassistant.loader import async_get_integration
+
+        from .forward import Forwarder
+
+        integration = await async_get_integration(self.hass, DOMAIN)
+        self.forwarder = Forwarder(
+            async_get_clientsession(self.hass),
+            lambda: _ow.async_token(self.hass, self.entry, update=False),
+            f"LiveTrackShips/{integration.version} (+{integration.documentation})",
+        )
+        self._forward = self.entry.async_create_background_task(
+            self.hass, self.forwarder.run(), f"{DOMAIN}_forward"
         )
 
     async def _run(self):
@@ -439,7 +462,7 @@ class ShipFeed:
         """⚠ TEAR DOWN CLEANLY. Only THREE connections exist per account and
         per originating IP, applied before authentication. A reload that leaks
         one burns a third of the budget until Home Assistant restarts."""
-        for task in (self._task, self._prune):
+        for task in (self._task, self._prune, self._forward):
             if task is not None:
                 task.cancel()
         # A pass scheduled after the platforms unloaded has nothing to run.
@@ -526,6 +549,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                         "waiting for an Open Waters token. " + msg
                     )
                 raise ConfigEntryError(msg)
+    if feed._cfg.get(CONF_SOURCE) == SOURCE_LOCAL and feed._cfg.get(CONF_SHARE):
+        # Get the token NOW, before the update listener below: writing one into a running entry reloads it, and
+        # the user's ships would leave the map for a moment. A failure is not one here: forward.py asks again.
+        await _ow.async_token(hass, entry)
     # ! THE EnforcementVessels LIST (backlog 315 task 5): a listed vessel is drawn with the list's look
     # (enforcement.py). One reader per instance (saw_livetrack.enforcement_vessels), shared with Live Track SALT.
     first = _ev.STORE_KEY not in hass.data
