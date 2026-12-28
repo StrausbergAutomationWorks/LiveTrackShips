@@ -12,7 +12,7 @@
 
 > **正在成长，欢迎提出想法。** Live Track Ships 目前覆盖志愿者运行接收机的全世界，芬兰和挪威更详细，还有你自己的接收机。我们正在添加更多数据来源和国家。缺少你那里的吗？[提出建议](#帮助它成长)，或者自己添加：我们会帮你完成。
 
-**状态：0.1.11，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
+**状态：0.1.12，已发布。** 已在 Marketplace 的目录中（[安装方法见下文](#安装步骤)）。
 
 StrausbergAutomationWorks 的原创作品。与 Open Waters AIS、AISHub、Fintraffic（芬兰）、BarentsWatch（挪威）、Wikidata、Wikimedia Commons、VesselFinder、MarineTraffic、任何船舶运营者或任何海事主管机构均无关联，也未获得它们的认可。
 
@@ -230,9 +230,12 @@ Live Track 是一组 Home Assistant 集成，每种移动的东西一个，全�
 
 地图是 [LiveTrackMapCard](https://github.com/StrausbergAutomationWorks/LiveTrackMapCard)，每个 Live Track 模块都在这张卡片上绘制。**它随 Live Track Ships 一起安装**：无需下载，无需复制，无需添加资源。
 
-1. 打开一个仪表盘，选择铅笔图标（**编辑仪表盘**），然后选择 **添加卡片**。
-2. 滚动到底部，选择 **手动**。
-3. 粘贴以下内容，然后选择 **保存**：
+1. 打开 **设置 → 仪表盘**，选择 **添加仪表盘**。
+2. 在 **社区仪表盘** 下选择 **Live Track**，然后选择 **创建**。
+
+这样就完成了：仪表盘里有地图，第二个标签页里有复选框，用来选择地图显示什么。其他 Live Track 模块会自动出现在同一张地图上。如果列表中没有 **Live Track**，请重新加载页面。
+
+**放到你已有的仪表盘上：**选择铅笔图标（**编辑仪表盘**），再选择 **添加卡片**，然后选择 **Live Track Map Card**。或者在那里选择 **手动**，粘贴以下内容：
 
 ```yaml
 type: custom:live-track-map-card

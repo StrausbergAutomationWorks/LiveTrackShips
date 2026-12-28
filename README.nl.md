@@ -28,7 +28,7 @@ CC BY 4.0.*
 > toe. Ontbreekt het jouwe? [Stel het voor](#help-het-groeien), of voeg het
 > zelf toe: we helpen je daarbij.
 
-**Status: 0.1.11, uitgebracht.** In de catalogus van de Marktplaats ([installeer
+**Status: 0.1.12, uitgebracht.** In de catalogus van de Marktplaats ([installeer
 het hieronder](#installeren-stap-voor-stap)).
 
 Eigen werk van StrausbergAutomationWorks. Niet verbonden aan, of goedgekeurd
@@ -377,10 +377,17 @@ de kaart waarop elke Live Track-module tekent. **Hij wordt met Live Track
 Ships geïnstalleerd**: niets te downloaden, niets te kopiëren, geen bron toe te
 voegen.
 
-1. Open een dashboard, kies het potlood (**Wijzig dashboard**), dan **Voeg
-   kaart toe**.
-2. Scrol naar beneden en kies **Handmatig**.
-3. Plak dit en kies **Bewaar**:
+1. Open **Instellingen → Dashboards** en kies **Dashboard toevoegen**.
+2. Kies onder **Community-dashboards** **Live Track** en dan **Aanmaken**.
+
+Dat is alles: het dashboard heeft de kaart en op het tweede tabblad
+selectievakjes voor wat ze toont. Andere Live Track-modules verschijnen vanzelf
+op dezelfde kaart. Staat **Live Track** niet in de lijst, laad de pagina dan
+opnieuw.
+
+**Op een dashboard dat je al hebt:** kies het potlood (**Wijzig dashboard**),
+dan **Voeg kaart toe**, dan **Live Track Map Card**. Of kies daar **Handmatig**
+en plak dit:
 
 ```yaml
 type: custom:live-track-map-card

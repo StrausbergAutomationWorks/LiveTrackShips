@@ -27,7 +27,7 @@ Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0.*
 > altri paesi. Manca il tuo? [Suggeriscilo](#aiutaci-a-farlo-crescere), o
 > aggiungilo tu: ti aiuteremo a farlo.
 
-**Stato: 0.1.11, pubblicato.** Nel catalogo del Marketplace ([installalo più
+**Stato: 0.1.12, pubblicato.** Nel catalogo del Marketplace ([installalo più
 sotto](#installazione-passo-dopo-passo)).
 
 Opera originale di StrausbergAutomationWorks. Non affiliato a, né approvato da,
@@ -371,10 +371,16 @@ la scheda su cui disegna ogni modulo di Live Track. **Viene installata con
 Live Track Ships**: niente da scaricare, niente da copiare, nessuna risorsa da
 aggiungere.
 
-1. Apri una plancia, scegli la matita (**Modifica la plancia**), poi
-   **Aggiungi scheda**.
-2. Scorri fino in fondo e scegli **Manuale**.
-3. Incolla questo e scegli **Salva**:
+1. Apri **Impostazioni → Plance** e scegli **Aggiungi plancia**.
+2. In **Plance della comunità**, scegli **Live Track**, poi **Crea**.
+
+È tutto: la plancia ha la mappa e, nella seconda scheda, le caselle per
+scegliere che cosa mostra. Gli altri moduli di Live Track compaiono da soli
+sulla stessa mappa. Se **Live Track** non è nell'elenco, ricarica la pagina.
+
+**Su una plancia che hai già:** scegli la matita (**Modifica la plancia**), poi
+**Aggiungi scheda**, poi **Live Track Map Card**. Oppure scegli lì **Manuale**
+e incolla questo:
 
 ```yaml
 type: custom:live-track-map-card

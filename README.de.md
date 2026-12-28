@@ -28,7 +28,7 @@ BY 4.0.*
 > und Länder hinzu. Fehlt Ihres? [Schlagen Sie es vor](#helfen-sie-mit-es-zu-erweitern),
 > oder fügen Sie es selbst hinzu: Wir helfen Ihnen dabei.
 
-**Status: 0.1.11, veröffentlicht.** Im Katalog des Marketplace ([Installation
+**Status: 0.1.12, veröffentlicht.** Im Katalog des Marketplace ([Installation
 unten](#installation-schritt-für-schritt)).
 
 Eigenes Werk von StrausbergAutomationWorks. Nicht verbunden mit oder unterstützt
@@ -387,10 +387,19 @@ die Karte, auf der jedes Live-Track-Modul zeichnet. **Sie wird mit Live Track
 Ships installiert**: nichts herunterzuladen, nichts zu kopieren, keine
 Ressource hinzuzufügen.
 
-1. Öffnen Sie ein Dashboard, wählen Sie den Stift (**Dashboard bearbeiten**),
-   dann **Karte hinzufügen**.
-2. Scrollen Sie nach unten und wählen Sie **Manuell**.
-3. Fügen Sie dies ein und wählen Sie **Speichern**:
+1. Öffnen Sie **Einstellungen → Dashboards** und wählen Sie **Dashboard
+   hinzufügen**.
+2. Wählen Sie unter **Community-Dashboards** **Live Track**, dann
+   **Erstellen**.
+
+Das ist alles: Das Dashboard hat die Karte und auf dem zweiten Reiter
+Kontrollkästchen dafür, was sie zeigt. Andere Live-Track-Module erscheinen von
+selbst auf derselben Karte. Steht **Live Track** nicht in der Liste, laden Sie
+die Seite neu.
+
+**Auf einem Dashboard, das Sie schon haben:** Wählen Sie den Stift (**Dashboard
+bearbeiten**), dann **Karte hinzufügen**, dann **Live Track Map Card**. Oder
+wählen Sie dort **Manuell** und fügen Sie dies ein:
 
 ```yaml
 type: custom:live-track-map-card

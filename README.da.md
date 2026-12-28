@@ -27,7 +27,7 @@ bidragydere](https://www.openstreetmap.org/copyright). Skibsdata: Fintraffic /
 > [Foreslå det](#hjælp-den-med-at-vokse), eller tilføj det selv: vi hjælper
 > dig med det.
 
-**Status: 0.1.11, udgivet.** I Markedspladsens katalog ([installer det
+**Status: 0.1.12, udgivet.** I Markedspladsens katalog ([installer det
 nedenfor](#installation-trin-for-trin)).
 
 Eget værk af StrausbergAutomationWorks. Ikke tilknyttet eller godkendt af Open
@@ -369,10 +369,18 @@ Kortet er [LiveTrackMapCard](https://github.com/StrausbergAutomationWorks/LiveTr
 det kort, som hvert Live Track-modul tegner på. **Det installeres med Live
 Track Ships**: intet at hente, intet at kopiere, ingen ressource at tilføje.
 
-1. Åbn et betjeningspanel, vælg blyanten (**Redigér betjeningspanel**), og
-   derefter **Tilføj kort**.
-2. Rul ned til bunden, og vælg **Manuel**.
-3. Indsæt dette, og vælg **Gem**:
+1. Åbn **Indstillinger → Betjeningspaneler**, og vælg **Tilføj
+   betjeningspanel**.
+2. Under **Fællesskabs-betjeningspaneler** vælger du **Live Track** og derefter
+   **Opret**.
+
+Det er det hele: betjeningspanelet har kortet og på den anden fane
+afkrydsningsfelter for, hvad det viser. Andre Live Track-moduler kommer selv på
+det samme kort. Står **Live Track** ikke på listen, så genindlæs siden.
+
+**På et betjeningspanel, du allerede har:** vælg blyanten (**Redigér
+betjeningspanel**), derefter **Tilføj kort** og så **Live Track Map Card**.
+Eller vælg **Manuel** dér, og indsæt dette:
 
 ```yaml
 type: custom:live-track-map-card
