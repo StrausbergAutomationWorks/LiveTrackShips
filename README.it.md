@@ -27,7 +27,7 @@ Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0.*
 > altri paesi. Manca il tuo? [Suggeriscilo](#aiutaci-a-farlo-crescere), o
 > aggiungilo tu: ti aiuteremo a farlo.
 
-**Stato: 0.1.12, pubblicato.** Nel catalogo del Marketplace ([installalo più
+**Stato: 0.1.13, pubblicato.** Nel catalogo del Marketplace ([installalo più
 sotto](#installazione-passo-dopo-passo)).
 
 Opera originale di StrausbergAutomationWorks. Non affiliato a, né approvato da,
@@ -284,6 +284,11 @@ Il Marketplace offre poi ogni nuova versione come aggiornamento.
 9. **Numero massimo di navi seguite**: lascia 1.000, a meno che la tua
    macchina sia piccola.
 10. Scegli **Invia**.
+
+**Un'area già pronta:** al posto del passaggio 3, scegli **Acque conosciute** e
+poi una voce dell'elenco, come lo Stretto di Dover, il Porto di New York o lo
+Stretto della Florida. Il modulo si apre allora con il centro e il raggio già
+compilati, e puoi cambiare entrambi.
 
 È tutto. Le navi compaiono entro un minuto o due, man mano che la fonte le
 invia. Tipi e dimensioni si completano nei minuti successivi. Ogni area è una
@@ -807,6 +812,12 @@ sanzioni viene scaricato per intero da OpenSanctions; non gli viene inviato
 nulla. Per fermare tutto questo, elimina l'area o la voce delle navi seguite in
 **Impostazioni → Dispositivi e servizi → Live Track Ships**. Nient'altro su di
 te viene inviato da nessuna parte.
+
+⚠ **Open Waters AIS conserva traccia di ciò che chiedi.** Dal 27 dicembre 2026
+registra le aree che guardi, arrotondate a 0,1 gradi, e il numero MMSI o IMO di
+ogni nave che chiedi per numero, come le tue navi seguite. Li conserva per 90
+giorni accanto a un indirizzo Internet abbreviato e a un codice che può
+ricondurre a quello completo.
 
 **Quanto.**
 

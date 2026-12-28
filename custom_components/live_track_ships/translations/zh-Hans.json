@@ -5,7 +5,15 @@
         "description": "你想关注什么？",
         "menu_options": {
           "area": "某个区域内的所有船只",
+          "waters": "知名水域",
           "watch": "选定的船只，无论它们在哪里"
+        }
+      },
+      "waters": {
+        "title": "知名水域",
+        "description": "选择一片水域。下一个界面会填好中心点和半径，两者都可以修改。能看到多少船只取决于附近的接收机；其中有些水域的接收机很少，甚至没有。",
+        "data": {
+          "water": "水域"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "是，分享",
         "no": "否，不分享"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "多佛尔海峡",
+        "florida_straits": "佛罗里达海峡和巴哈马",
+        "mona_passage": "波多黎各和莫纳海峡",
+        "new_york_harbor": "纽约港",
+        "oresund": "厄勒海峡",
+        "oslofjord": "奥斯陆峡湾",
+        "puget_sound": "普吉特海湾",
+        "san_francisco_bay": "旧金山湾",
+        "southern_california": "南加利福尼亚",
+        "sydney": "悉尼",
+        "windward_passage": "向风海峡",
+        "yucatan_channel": "尤卡坦海峡和古巴西部"
       }
     }
   },

@@ -5,7 +5,15 @@
         "description": "Mitä haluat seurata?",
         "menu_options": {
           "area": "Kaikkia aluksia alueella",
+          "waters": "Tunnettu merialue",
           "watch": "Valittuja aluksia, missä ne ovatkin"
+        }
+      },
+      "waters": {
+        "title": "Tunnettu merialue",
+        "description": "Valitse merialue. Seuraava näkymä avautuu keskipiste ja säde valmiiksi täytettyinä, ja voit muuttaa molempia. Näkyvien alusten määrä riippuu lähellä olevista vastaanottimista; joillakin näistä alueista niitä on vähän tai ei lainkaan.",
+        "data": {
+          "water": "Merialue"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Kyllä, jaa",
         "no": "Ei, älä jaa"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Doverinsalmi",
+        "florida_straits": "Floridansalmi ja Bahama",
+        "mona_passage": "Puerto Rico ja Monansalmi",
+        "new_york_harbor": "New Yorkin satama",
+        "oresund": "Juutinrauma",
+        "oslofjord": "Oslonvuono",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "San Franciscon lahti",
+        "southern_california": "Etelä-Kalifornia",
+        "sydney": "Sydney",
+        "windward_passage": "Windwardinsalmi",
+        "yucatan_channel": "Yucatáninsalmi ja Länsi-Kuuba"
       }
     }
   },

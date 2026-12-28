@@ -26,7 +26,7 @@ Vessel data: Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC B
 > missing? [Suggest it](#help-it-grow), or add it yourself: we will help you do
 > it.
 
-**Status: 0.1.12, released.** In the Marketplace's catalog ([install it
+**Status: 0.1.13, released.** In the Marketplace's catalog ([install it
 below](#install-it-step-by-step)).
 
 Original work by StrausbergAutomationWorks. Not affiliated with, or endorsed
@@ -271,6 +271,11 @@ The Marketplace then offers each new release as an update.
    50 km (31 miles).
 9. **Maximum vessels to track**: keep 1,000 unless your machine is small.
 10. Choose **Submit**.
+
+**A ready-made area:** instead of step 3, choose **A well-known stretch of
+water** and pick one from the list, such as the Strait of Dover, New York
+Harbor or the Florida Straits. The form then opens with its centre and radius
+filled in, and you can change both.
 
 That is all. Vessels appear within a minute or two, as the source sends them.
 Vessel types and sizes fill in over the next several minutes. Each area is one
@@ -767,6 +772,12 @@ dataset is downloaded whole from OpenSanctions; nothing is sent to it. To stop
 all of this, delete the area or the watched-vessels entry in **Settings →
 Devices & services → Live Track Ships**. Nothing else about you is sent
 anywhere.
+
+⚠ **Open Waters AIS keeps a record of what you ask for.** Since 27 December
+2026 it logs the areas you watch, rounded to 0.1 degree, and the MMSI or IMO
+number of every vessel you ask for by number, such as your watched vessels. It
+keeps them for 90 days beside a shortened internet address and a code it can
+trace back to the full one.
 
 **How much.**
 

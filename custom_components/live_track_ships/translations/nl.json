@@ -5,7 +5,15 @@
         "description": "Wat wil je volgen?",
         "menu_options": {
           "area": "Alle schepen in een gebied",
+          "waters": "Een bekend vaarwater",
           "watch": "Gekozen schepen, waar ze ook zijn"
+        }
+      },
+      "waters": {
+        "title": "Een bekend vaarwater",
+        "description": "Kies een vaarwater. Het volgende scherm opent met het middelpunt en de straal ingevuld, en je kunt beide wijzigen. Hoeveel schepen verschijnen, hangt af van de ontvangers in de buurt; sommige van deze wateren hebben er weinig of geen.",
+        "data": {
+          "water": "Vaarwater"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Ja, delen",
         "no": "Nee, niet delen"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Nauw van Calais",
+        "florida_straits": "Straat Florida en de Bahama's",
+        "mona_passage": "Puerto Rico en de Monapassage",
+        "new_york_harbor": "Haven van New York",
+        "oresund": "Sont",
+        "oslofjord": "Oslofjord",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "Baai van San Francisco",
+        "southern_california": "Zuid-Californië",
+        "sydney": "Sydney",
+        "windward_passage": "Windward Passage",
+        "yucatan_channel": "Straat Yucatán en West-Cuba"
       }
     }
   },

@@ -5,7 +5,15 @@
         "description": "Co chcesz śledzić?",
         "menu_options": {
           "area": "Wszystkie statki na obszarze",
+          "waters": "Znany akwen",
           "watch": "Wybrane statki, gdziekolwiek są"
+        }
+      },
+      "waters": {
+        "title": "Znany akwen",
+        "description": "Wybierz akwen. Następny ekran otworzy się z wypełnionym środkiem i promieniem, a oba możesz zmienić. To, ile statków się pojawi, zależy od pobliskich odbiorników; na niektórych z tych akwenów jest ich mało albo nie ma żadnych.",
+        "data": {
+          "water": "Akwen"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Tak, udostępniaj",
         "no": "Nie, nie udostępniaj"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Cieśnina Kaletańska",
+        "florida_straits": "Cieśnina Florydzka i Bahamy",
+        "mona_passage": "Portoryko i cieśnina Mona",
+        "new_york_harbor": "Port w Nowym Jorku",
+        "oresund": "Sund",
+        "oslofjord": "Oslofjord",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "Zatoka San Francisco",
+        "southern_california": "Południowa Kalifornia",
+        "sydney": "Sydney",
+        "windward_passage": "Cieśnina Zawietrzna",
+        "yucatan_channel": "Kanał Jukatański i zachodnia Kuba"
       }
     }
   },

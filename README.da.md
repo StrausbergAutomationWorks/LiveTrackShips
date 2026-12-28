@@ -27,7 +27,7 @@ bidragydere](https://www.openstreetmap.org/copyright). Skibsdata: Fintraffic /
 > [Foreslå det](#hjælp-den-med-at-vokse), eller tilføj det selv: vi hjælper
 > dig med det.
 
-**Status: 0.1.12, udgivet.** I Markedspladsens katalog ([installer det
+**Status: 0.1.13, udgivet.** I Markedspladsens katalog ([installer det
 nedenfor](#installation-trin-for-trin)).
 
 Eget værk af StrausbergAutomationWorks. Ikke tilknyttet eller godkendt af Open
@@ -281,6 +281,11 @@ Markedspladsen tilbyder derefter hver ny udgivelse som en opdatering.
 9. **Højeste antal fulgte skibe**: behold 1.000, medmindre din maskine er
    lille.
 10. Vælg **Indsend**.
+
+**Et færdigt område:** i stedet for trin 3 kan du vælge **Et kendt farvand** og
+derefter et fra listen, for eksempel Doverstrædet, New Yorks havn eller
+Floridastrædet. Formularen åbner så med centrum og radius udfyldt, og du kan
+ændre begge.
 
 Det er det hele. Skibene vises inden for et minut eller to, efterhånden som
 kilden sender dem. Skibstyper og størrelser kommer til i de næste minutter.
@@ -791,6 +796,12 @@ Wikimedia Commons, uden noget om dig. Sanktionsdatasættet hentes i sin helhed
 fra OpenSanctions; intet sendes dertil. For at stoppe alt dette sletter du
 området eller posten med fulgte skibe under **Indstillinger → Enheder &
 tjenester → Live Track Ships**. Intet andet om dig sendes nogen steder hen.
+
+⚠ **Open Waters AIS gemmer, hvad du beder om.** Siden den 27. december 2026
+registrerer de de områder, du følger, afrundet til 0,1 grad, og MMSI- eller
+IMO-nummeret på hvert skib, du beder om med nummer, for eksempel dine fulgte
+skibe. Det gemmes i 90 dage sammen med en forkortet internetadresse og en kode,
+som de kan føre tilbage til den fulde.
 
 **Hvor meget.**
 

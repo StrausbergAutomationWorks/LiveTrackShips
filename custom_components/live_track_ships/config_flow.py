@@ -20,6 +20,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import selector
 
 from .centre import from_form, to_form
+from .waters import KNOWN_WATERS
 from .watch import VesselListError, format_vessels, parse_vessels
 from .const_flow import (
     CONF_CLIENT_ID,
@@ -42,6 +43,7 @@ from .const_flow import (
     SOURCES,
     CONF_KIND,
     CONF_VESSELS,
+    CONF_WATER,
     KIND_WATCH,
     MAX_WATCHED,
     WATCH_UNIQUE_ID,
@@ -194,13 +196,46 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     __init__.async_migrate_entry."""
 
     VERSION = 2
+    # What the area form opens with: a known stretch of water, else None (home).
+    _prior = None
 
     async def async_step_user(self, user_input=None):
         """⚠ A MENU SINCE BACKLOG 343: an area (every vessel inside a circle,
         the step that was `user` until then) or the watched vessels (a list of
         MMSIs followed anywhere). Entries made before keep working: one with
-        no `kind` is an area (const_flow.kind_of)."""
-        return self.async_show_menu(step_id="user", menu_options=["area", "watch"])
+        no `kind` is an area (const_flow.kind_of). `waters` leads to the area
+        form with a known stretch of water filled in."""
+        return self.async_show_menu(
+            step_id="user", menu_options=["area", "waters", "watch"]
+        )
+
+    async def async_step_waters(self, user_input=None):
+        """A known stretch of water (waters.py): the area form follows, filled
+        in and editable. The choice itself is not stored."""
+        if user_input is not None:
+            lat, lon, radius = KNOWN_WATERS[user_input[CONF_WATER]]
+            self._prior = {
+                CONF_SOURCE: SOURCE_OPENWATERS,
+                CONF_LATITUDE: lat,
+                CONF_LONGITUDE: lon,
+                CONF_RADIUS_KM: radius,
+            }
+            return await self.async_step_area()
+        return self.async_show_form(
+            step_id="waters",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_WATER): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=list(KNOWN_WATERS),
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                            translation_key="known_waters",
+                            sort=True,
+                        )
+                    )
+                }
+            ),
+        )
 
     async def async_step_watch(self, user_input=None):
         """The watched vessels: Open Waters only (aisstream until backlog
@@ -334,7 +369,7 @@ class LiveTrackShipsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="area",
-            data_schema=self._schema(shown if user_input is not None else None),
+            data_schema=self._schema(shown if user_input is not None else self._prior),
             errors=errors,
             description_placeholders={
                 "radius_min": str(int(MIN_RADIUS_KM)),

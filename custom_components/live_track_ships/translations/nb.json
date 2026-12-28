@@ -5,7 +5,15 @@
         "description": "Hva vil du følge?",
         "menu_options": {
           "area": "Alle fartøy i et område",
+          "waters": "Et kjent farvann",
           "watch": "Utvalgte fartøy, uansett hvor de er"
+        }
+      },
+      "waters": {
+        "title": "Et kjent farvann",
+        "description": "Velg et farvann. Neste skjermbilde åpnes med senter og radius fylt ut, og du kan endre begge. Hvor mange skip som vises, avhenger av mottakerne i nærheten; noen av disse farvannene har få eller ingen.",
+        "data": {
+          "water": "Farvann"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Ja, del det",
         "no": "Nei, ikke del det"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Doverstredet",
+        "florida_straits": "Floridastredet og Bahamas",
+        "mona_passage": "Puerto Rico og Monapassasjen",
+        "new_york_harbor": "New Yorks havn",
+        "oresund": "Øresund",
+        "oslofjord": "Oslofjorden",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "San Francisco-bukta",
+        "southern_california": "Sør-California",
+        "sydney": "Sydney",
+        "windward_passage": "Windwardpassasjen",
+        "yucatan_channel": "Yucatánkanalen og vestre Cuba"
       }
     }
   },

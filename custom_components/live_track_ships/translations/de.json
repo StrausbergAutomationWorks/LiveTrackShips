@@ -5,7 +5,15 @@
         "description": "Was möchten Sie verfolgen?",
         "menu_options": {
           "area": "Alle Schiffe in einem Gebiet",
+          "waters": "Ein bekanntes Seegebiet",
           "watch": "Ausgewählte Schiffe, wo immer sie sind"
+        }
+      },
+      "waters": {
+        "title": "Ein bekanntes Seegebiet",
+        "description": "Wählen Sie ein Seegebiet. Das nächste Fenster öffnet sich mit ausgefülltem Mittelpunkt und Radius; beides können Sie ändern. Wie viele Schiffe erscheinen, hängt von den Empfängern in der Nähe ab; einige dieser Gebiete haben wenige oder keine.",
+        "data": {
+          "water": "Seegebiet"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Ja, teilen",
         "no": "Nein, nicht teilen"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Straße von Dover",
+        "florida_straits": "Floridastraße und Bahamas",
+        "mona_passage": "Puerto Rico und Mona-Passage",
+        "new_york_harbor": "Hafen von New York",
+        "oresund": "Öresund",
+        "oslofjord": "Oslofjord",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "Bucht von San Francisco",
+        "southern_california": "Südkalifornien",
+        "sydney": "Sydney",
+        "windward_passage": "Windward-Passage",
+        "yucatan_channel": "Yucatán-Straße und Westkuba"
       }
     }
   },

@@ -5,7 +5,15 @@
         "description": "What do you want to follow?",
         "menu_options": {
           "area": "Every vessel in an area",
+          "waters": "A well-known stretch of water",
           "watch": "Chosen vessels, wherever they are"
+        }
+      },
+      "waters": {
+        "title": "A well-known stretch of water",
+        "description": "Choose a stretch of water. The next screen opens with its centre and radius filled in, and you can change both. How many ships appear depends on the receivers nearby; some of these waters have few or none.",
+        "data": {
+          "water": "Stretch of water"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Yes, share it",
         "no": "No, do not share"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Strait of Dover",
+        "florida_straits": "Florida Straits and the Bahamas",
+        "mona_passage": "Puerto Rico and the Mona Passage",
+        "new_york_harbor": "New York Harbor",
+        "oresund": "Øresund",
+        "oslofjord": "Oslofjord",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "San Francisco Bay",
+        "southern_california": "Southern California",
+        "sydney": "Sydney",
+        "windward_passage": "Windward Passage",
+        "yucatan_channel": "Yucatán Channel and western Cuba"
       }
     }
   },

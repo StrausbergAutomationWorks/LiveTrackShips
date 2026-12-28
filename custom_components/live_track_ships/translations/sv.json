@@ -5,7 +5,15 @@
         "description": "Vad vill du följa?",
         "menu_options": {
           "area": "Alla fartyg i ett område",
+          "waters": "Ett känt farvatten",
           "watch": "Utvalda fartyg, var de än är"
+        }
+      },
+      "waters": {
+        "title": "Ett känt farvatten",
+        "description": "Välj ett farvatten. Nästa skärm öppnas med mittpunkt och radie ifyllda, och du kan ändra båda. Hur många fartyg som visas beror på mottagarna i närheten; några av dessa farvatten har få eller inga.",
+        "data": {
+          "water": "Farvatten"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Ja, dela",
         "no": "Nej, dela inte"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Engelska kanalen vid Dover",
+        "florida_straits": "Floridasundet och Bahamas",
+        "mona_passage": "Puerto Rico och Monapassagen",
+        "new_york_harbor": "New Yorks hamn",
+        "oresund": "Öresund",
+        "oslofjord": "Oslofjorden",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "San Francisco-bukten",
+        "southern_california": "Södra Kalifornien",
+        "sydney": "Sydney",
+        "windward_passage": "Windwardpassagen",
+        "yucatan_channel": "Yucatánkanalen och västra Kuba"
       }
     }
   },

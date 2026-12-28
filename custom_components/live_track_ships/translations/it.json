@@ -5,7 +5,15 @@
         "description": "Che cosa vuoi seguire?",
         "menu_options": {
           "area": "Tutte le navi di un'area",
+          "waters": "Acque conosciute",
           "watch": "Navi scelte, ovunque si trovino"
+        }
+      },
+      "waters": {
+        "title": "Acque conosciute",
+        "description": "Scegli le acque. La schermata successiva si apre con il centro e il raggio già compilati, e puoi cambiare entrambi. Quante navi compaiono dipende dai ricevitori vicini; alcune di queste acque ne hanno pochi o nessuno.",
+        "data": {
+          "water": "Acque"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Sì, condividi",
         "no": "No, non condividere"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Stretto di Dover",
+        "florida_straits": "Stretto della Florida e Bahamas",
+        "mona_passage": "Porto Rico e Canale della Mona",
+        "new_york_harbor": "Porto di New York",
+        "oresund": "Øresund",
+        "oslofjord": "Fiordo di Oslo",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "Baia di San Francisco",
+        "southern_california": "California meridionale",
+        "sydney": "Sydney",
+        "windward_passage": "Canale Sopravento",
+        "yucatan_channel": "Canale dello Yucatán e Cuba occidentale"
       }
     }
   },

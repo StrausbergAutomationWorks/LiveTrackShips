@@ -5,7 +5,15 @@
         "description": "Cad ba mhaith leat a leanúint?",
         "menu_options": {
           "area": "Gach soitheach i limistéar",
+          "waters": "Uiscí aitheanta",
           "watch": "Soithí roghnaithe, cibé áit a bhfuil siad"
+        }
+      },
+      "waters": {
+        "title": "Uiscí aitheanta",
+        "description": "Roghnaigh uiscí. Osclaíonn an chéad scáileán eile leis an lár agus an ga líonta isteach, agus is féidir leat an dá cheann a athrú. Braitheann líon na long a thaispeántar ar na glacadóirí in aice láimhe; is beag glacadóir, nó glacadóir ar bith, atá ag cuid de na huiscí seo.",
+        "data": {
+          "water": "Uiscí"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Roinn é",
         "no": "Ná roinn é"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Caolas Dover",
+        "florida_straits": "Caolais Florida agus na Bahámaí",
+        "mona_passage": "Pórtó Ríce agus Pasáiste Mona",
+        "new_york_harbor": "Cuan Nua-Eabhrac",
+        "oresund": "Øresund",
+        "oslofjord": "Fiord Osló",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "Bá San Francisco",
+        "southern_california": "Deisceart California",
+        "sydney": "Sydney",
+        "windward_passage": "Pasáiste Windward",
+        "yucatan_channel": "Caolas Yucatán agus iarthar Chúba"
       }
     }
   },

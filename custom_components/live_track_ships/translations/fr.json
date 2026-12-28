@@ -5,7 +5,15 @@
         "description": "Que voulez-vous suivre ?",
         "menu_options": {
           "area": "Tous les navires d'une zone",
+          "waters": "Des eaux connues",
           "watch": "Des navires choisis, où qu'ils soient"
+        }
+      },
+      "waters": {
+        "title": "Des eaux connues",
+        "description": "Choisissez des eaux. L'écran suivant s'ouvre avec le centre et le rayon déjà remplis, et vous pouvez modifier les deux. Le nombre de navires affichés dépend des récepteurs proches ; certaines de ces eaux en ont peu ou aucun.",
+        "data": {
+          "water": "Eaux"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Oui, partager",
         "no": "Non, ne pas partager"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Pas de Calais",
+        "florida_straits": "Détroit de Floride et Bahamas",
+        "mona_passage": "Porto Rico et canal de la Mona",
+        "new_york_harbor": "Port de New York",
+        "oresund": "Øresund",
+        "oslofjord": "Fjord d'Oslo",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "Baie de San Francisco",
+        "southern_california": "Sud de la Californie",
+        "sydney": "Sydney",
+        "windward_passage": "Passage du Vent",
+        "yucatan_channel": "Canal du Yucatán et ouest de Cuba"
       }
     }
   },

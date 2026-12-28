@@ -28,7 +28,7 @@ BY 4.0.*
 > und Länder hinzu. Fehlt Ihres? [Schlagen Sie es vor](#helfen-sie-mit-es-zu-erweitern),
 > oder fügen Sie es selbst hinzu: Wir helfen Ihnen dabei.
 
-**Status: 0.1.12, veröffentlicht.** Im Katalog des Marketplace ([Installation
+**Status: 0.1.13, veröffentlicht.** Im Katalog des Marketplace ([Installation
 unten](#installation-schritt-für-schritt)).
 
 Eigenes Werk von StrausbergAutomationWorks. Nicht verbunden mit oder unterstützt
@@ -297,6 +297,11 @@ Der Marketplace bietet dann jede neue Veröffentlichung als Aktualisierung an.
 9. **Höchstzahl verfolgter Schiffe**: Lassen Sie 1.000, außer Ihr Rechner ist
    klein.
 10. Wählen Sie **OK**.
+
+**Ein fertiges Gebiet:** Wählen Sie statt Schritt 3 **Ein bekanntes Seegebiet**
+und dann eines aus der Liste, etwa die Straße von Dover, den Hafen von New York
+oder die Floridastraße. Das Formular öffnet sich dann mit ausgefülltem
+Mittelpunkt und Radius; beides können Sie ändern.
 
 Das ist alles. Schiffe erscheinen innerhalb von ein, zwei Minuten, so wie die
 Quelle sie sendet. Schiffstypen und Größen kommen in den nächsten Minuten
@@ -842,6 +847,13 @@ von OpenSanctions heruntergeladen; dorthin wird nichts gesendet. Um all das zu
 beenden, löschen Sie das Gebiet oder den Eintrag der beobachteten Schiffe unter
 **Einstellungen → Geräte & Dienste → Live Track Ships**. Sonst wird nichts über
 Sie irgendwohin gesendet.
+
+⚠ **Open Waters AIS speichert, was Sie abfragen.** Seit dem 27. Dezember 2026
+protokolliert der Dienst die Gebiete, die Sie beobachten, auf 0,1 Grad
+gerundet, und die MMSI- oder IMO-Nummer jedes Schiffs, das Sie nach Nummer
+abfragen, etwa Ihre beobachteten Schiffe. Er bewahrt sie 90 Tage auf, zusammen
+mit einer gekürzten Internetadresse und einem Code, den er auf die vollständige
+zurückführen kann.
 
 **Wie viel.**
 

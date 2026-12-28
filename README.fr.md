@@ -29,7 +29,7 @@ BY 4.0.*
 > [Proposez-le](#aidez-le-à-grandir), ou ajoutez-le vous-même : nous vous
 > aiderons à le faire.
 
-**État : 0.1.12, publié.** Dans le catalogue du Marketplace ([l'installer
+**État : 0.1.13, publié.** Dans le catalogue du Marketplace ([l'installer
 ci-dessous](#installation-pas-à-pas)).
 
 Œuvre originale de StrausbergAutomationWorks. Sans lien avec, ni approbation de,
@@ -291,6 +291,11 @@ Le Marketplace propose ensuite chaque nouvelle version comme mise à jour.
 9. **Nombre maximal de navires suivis** : gardez 1 000, sauf si votre machine
    est petite.
 10. Choisissez **Valider**.
+
+**Une zone toute prête :** à la place de l'étape 3, choisissez **Des eaux
+connues**, puis une entrée de la liste, comme le Pas de Calais, le Port de New
+York ou le Détroit de Floride. Le formulaire s'ouvre alors avec le centre et le
+rayon déjà remplis, et vous pouvez modifier les deux.
 
 C'est tout. Les navires apparaissent en une minute ou deux, au rythme où la
 source les envoie. Les types et les tailles se complètent dans les minutes
@@ -829,6 +834,12 @@ jeu de données des sanctions est téléchargé en entier depuis OpenSanctions, 
 rien ne lui est envoyé. Pour arrêter tout cela, supprimez la zone ou l'entrée
 des navires suivis dans **Paramètres → Appareils et services → Live Track
 Ships**. Rien d'autre vous concernant n'est envoyé nulle part.
+
+⚠ **Open Waters AIS garde une trace de ce que vous demandez.** Depuis le 27
+décembre 2026, il enregistre les zones que vous regardez, arrondies à 0,1
+degré, et le numéro MMSI ou IMO de chaque navire demandé par son numéro, comme
+vos navires suivis. Il les conserve 90 jours à côté d'une adresse Internet
+abrégée et d'un code qu'il peut relier à l'adresse complète.
 
 **Combien.**
 

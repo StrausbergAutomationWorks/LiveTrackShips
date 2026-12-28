@@ -28,7 +28,7 @@ CC BY 4.0.*
 > toe. Ontbreekt het jouwe? [Stel het voor](#help-het-groeien), of voeg het
 > zelf toe: we helpen je daarbij.
 
-**Status: 0.1.12, uitgebracht.** In de catalogus van de Marktplaats ([installeer
+**Status: 0.1.13, uitgebracht.** In de catalogus van de Marktplaats ([installeer
 het hieronder](#installeren-stap-voor-stap)).
 
 Eigen werk van StrausbergAutomationWorks. Niet verbonden aan, of goedgekeurd
@@ -287,6 +287,11 @@ De Marktplaats biedt daarna elke nieuwe release als update aan.
 9. **Maximaal aantal gevolgde schepen**: houd 1.000, tenzij je machine klein
    is.
 10. Kies **Verzend**.
+
+**Een kant-en-klaar gebied:** kies in plaats van stap 3 **Een bekend
+vaarwater** en dan een uit de lijst, zoals het Nauw van Calais, de Haven van
+New York of Straat Florida. Het formulier opent dan met het middelpunt en de
+straal ingevuld, en je kunt beide wijzigen.
 
 Dat is alles. Schepen verschijnen binnen een minuut of twee, zoals de bron ze
 stuurt. Scheepstypen en afmetingen komen er de minuten daarna bij. Elk gebied
@@ -812,6 +817,12 @@ zonder iets over jou. De sanctiedataset wordt in zijn geheel van OpenSanctions
 gedownload; er wordt niets naartoe gestuurd. Om dit alles te stoppen, verwijder
 je het gebied of het item van de gevolgde schepen in **Instellingen → Apparaten
 en diensten → Live Track Ships**. Verder wordt er niets over jou verstuurd.
+
+⚠ **Open Waters AIS bewaart wat je opvraagt.** Sinds 27 december 2026 legt het
+de gebieden vast die je bekijkt, afgerond op 0,1 graad, en het MMSI- of
+IMO-nummer van elk schip dat je op nummer opvraagt, zoals je gevolgde schepen.
+Het bewaart ze 90 dagen naast een ingekort internetadres en een code die het
+naar het volledige adres kan herleiden.
 
 **Hoeveel.**
 

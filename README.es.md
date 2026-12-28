@@ -27,7 +27,7 @@ Fintraffic / [digitraffic.fi](https://www.digitraffic.fi/en/), CC BY 4.0.*
 > países. ¿Falta el tuyo? [Sugiérelo](#ayúdanos-a-hacerlo-crecer), o añádelo
 > tú mismo: te ayudaremos a hacerlo.
 
-**Estado: 0.1.12, publicado.** En el catálogo del Marketplace ([instálalo más
+**Estado: 0.1.13, publicado.** En el catálogo del Marketplace ([instálalo más
 abajo](#instalación-paso-a-paso)).
 
 Obra original de StrausbergAutomationWorks. Sin relación con, ni respaldo de,
@@ -284,6 +284,11 @@ Después, el Marketplace te ofrece cada nueva versión como actualización.
 9. **Máximo de buques seguidos**: deja 1.000, salvo que tu equipo sea
    pequeño.
 10. Elige **Enviar**.
+
+**Una zona ya preparada:** en lugar del paso 3, elige **Unas aguas conocidas**
+y luego una de la lista, como el Paso de Calais, el Puerto de Nueva York o el
+Estrecho de Florida. El formulario se abre entonces con el centro y el radio ya
+puestos, y puedes cambiar ambos.
 
 Eso es todo. Los buques aparecen en uno o dos minutos, según los envía la
 fuente. Los tipos y tamaños se completan en los minutos siguientes. Cada zona
@@ -810,6 +815,12 @@ datos de sanciones se descarga entero de OpenSanctions; no se le envía nada.
 Para detener todo esto, borra la zona o la entrada de buques vigilados en
 **Configuración → Dispositivos y servicios → Live Track Ships**. No se envía
 nada más sobre ti a ninguna parte.
+
+⚠ **Open Waters AIS guarda un registro de lo que pides.** Desde el 27 de
+diciembre de 2026 registra las zonas que miras, redondeadas a 0,1 grados, y el
+número MMSI o IMO de cada buque que pides por número, como tus buques
+vigilados. Lo conserva 90 días junto a una dirección de Internet abreviada y un
+código que puede relacionar con la completa.
 
 **Cuánto.**
 

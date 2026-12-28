@@ -5,7 +5,15 @@
         "description": "Hverju viltu fylgjast með?",
         "menu_options": {
           "area": "Öllum skipum á svæði",
+          "waters": "Þekkt hafsvæði",
           "watch": "Völdum skipum, hvar sem þau eru"
+        }
+      },
+      "waters": {
+        "title": "Þekkt hafsvæði",
+        "description": "Veldu hafsvæði. Næsti skjár opnast með miðju og radíus útfyllt og þú getur breytt hvoru tveggja. Hve mörg skip birtast fer eftir móttökurum í grenndinni; á sumum þessara svæða eru fáir eða engir.",
+        "data": {
+          "water": "Hafsvæði"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Já, deila",
         "no": "Nei, ekki deila"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Doversund",
+        "florida_straits": "Flórídasund og Bahamaeyjar",
+        "mona_passage": "Púertó Ríkó og Monasund",
+        "new_york_harbor": "New York-höfn",
+        "oresund": "Eyrarsund",
+        "oslofjord": "Óslóarfjörður",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "San Francisco-flói",
+        "southern_california": "Suður-Kalifornía",
+        "sydney": "Sydney",
+        "windward_passage": "Windwardsund",
+        "yucatan_channel": "Yucatánsund og vesturhluti Kúbu"
       }
     }
   },

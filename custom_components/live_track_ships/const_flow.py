@@ -38,6 +38,8 @@ KIND_WATCH = "watch"
 # The watch entry's list, stored as [{"mmsi": "123456789", "label": "..."}];
 # the dialog shows and takes it as text, one vessel per line (watch.py).
 CONF_VESSELS = "vessels"
+# The setup dialog's known stretch of water (waters.py). Never stored.
+CONF_WATER = "water"
 WATCH_UNIQUE_ID = "watch"
 # How many one entry may follow. aisstream takes at most 200 MMSIs per
 # subscription, and the VESSELS connection is shared with Live Track SALT's

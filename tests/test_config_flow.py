@@ -428,5 +428,92 @@ check(
     ("ak1.x", OW.INSTANCE),
 )
 
+print("\n=== known waters: the area form, filled in and editable ===")
+import json  # noqa: E402
+import pathlib  # noqa: E402
+
+from live_track_ships.waters import KNOWN_WATERS  # noqa: E402
+
+COMP = (
+    pathlib.Path(__file__).resolve().parents[1] / "custom_components/live_track_ships"
+)
+f = make_flow()
+f.async_show_menu = lambda **k: k
+f.async_show_form = lambda **k: k
+check(
+    "the first menu",
+    asyncio.run(f.async_step_user())["menu_options"],
+    ["area", "waters", "watch"],
+)
+form = asyncio.run(f.async_step_waters())
+check(
+    "the choice is one field", [str(k) for k in form["data_schema"].schema], ["water"]
+)
+for key, (lat, lon, radius) in KNOWN_WATERS.items():
+    f = make_flow()
+    f.async_show_form = lambda **k: k
+    shown = asyncio.run(f.async_step_waters({"water": key}))
+    d = {
+        str(k): k.default()
+        for k in shown["data_schema"].schema
+        if hasattr(k, "default") and k.default is not None
+    }
+    check(
+        f"{key}: the area form opens on it, Open Waters chosen, no error",
+        (
+            shown["step_id"],
+            d[CONF_LOCATION],
+            d[CONF_RADIUS_KM],
+            d[CONF_SOURCE],
+            shown["errors"],
+        ),
+        ("area", {"latitude": lat, "longitude": lon}, radius, SOURCE_OPENWATERS, {}),
+    )
+    check(
+        f"{key}: a valid circle",
+        (validate_centre(lat, lon), validate_radius(radius)),
+        ((lat, lon), radius),
+    )
+f = make_flow()
+f.async_show_form = lambda **k: k
+d = {
+    str(k): k.default()
+    for k in asyncio.run(f.async_step_area())["data_schema"].schema
+    if hasattr(k, "default") and k.default is not None
+}
+check(
+    "an ordinary area still opens at home",
+    d[CONF_LOCATION],
+    {"latitude": 41.8781, "longitude": -87.6298},
+)
+# The four waters the EnforcementVessels list names, together on one connection.
+four = [
+    ow_entry(k, *KNOWN_WATERS[k])
+    for k in (
+        "florida_straits",
+        "mona_passage",
+        "southern_california",
+        "windward_passage",
+    )
+]
+lat, lon, radius = KNOWN_WATERS["yucatan_channel"]
+yucatan = {CONF_LATITUDE: lat, CONF_LONGITUDE: lon, CONF_RADIUS_KM: radius}
+check(
+    "they fit one token together, the Yucatan Channel included",
+    OW.area_error(hass_with(four), {**yucatan, CONF_SOURCE: SOURCE_OPENWATERS}),
+    (None, None),
+)
+for p in [COMP / "strings.json", *sorted((COMP / "translations").glob("*.json"))]:
+    s = json.loads(p.read_text(encoding="utf-8"))
+    check(
+        f"{p.name}: every water named, the menu and the step worded",
+        (
+            list(s["selector"]["known_waters"]["options"]),
+            bool(s["config"]["step"]["user"]["menu_options"]["waters"]),
+            bool(s["config"]["step"]["waters"]["data"]["water"]),
+        ),
+        (sorted(KNOWN_WATERS), True, True),
+    )
+
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

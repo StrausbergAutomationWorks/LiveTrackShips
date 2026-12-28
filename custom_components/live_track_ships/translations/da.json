@@ -5,7 +5,15 @@
         "description": "Hvad vil du følge?",
         "menu_options": {
           "area": "Alle skibe i et område",
+          "waters": "Et kendt farvand",
           "watch": "Udvalgte skibe, hvor de end er"
+        }
+      },
+      "waters": {
+        "title": "Et kendt farvand",
+        "description": "Vælg et farvand. Det næste skærmbillede åbner med centrum og radius udfyldt, og du kan ændre begge. Hvor mange skibe der vises, afhænger af modtagerne i nærheden; nogle af disse farvande har få eller ingen.",
+        "data": {
+          "water": "Farvand"
         }
       },
       "area": {
@@ -127,6 +135,22 @@
       "options": {
         "yes": "Ja, del det",
         "no": "Nej, del det ikke"
+      }
+    },
+    "known_waters": {
+      "options": {
+        "dover_strait": "Doverstrædet",
+        "florida_straits": "Floridastrædet og Bahamas",
+        "mona_passage": "Puerto Rico og Monapassagen",
+        "new_york_harbor": "New Yorks havn",
+        "oresund": "Øresund",
+        "oslofjord": "Oslofjorden",
+        "puget_sound": "Puget Sound",
+        "san_francisco_bay": "San Francisco-bugten",
+        "southern_california": "Sydcalifornien",
+        "sydney": "Sydney",
+        "windward_passage": "Windwardpassagen",
+        "yucatan_channel": "Yucatánkanalen og det vestlige Cuba"
       }
     }
   },
