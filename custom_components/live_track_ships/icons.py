@@ -29,6 +29,8 @@ import math
 import os
 import re
 
+from saw_livetrack import sydney_ferries
+
 # --- which silhouette ------------------------------------------------------
 ICON_KEYS = frozenset(
     (
@@ -513,8 +515,8 @@ def choose(
     identity, imo, ship_type, length_m, beam_m=None, nav_status=None
 ) -> tuple[str, float]:
     """(icon key, weight) for an object of kind `vessel`: a state vessel
-    (sized by its length), else a named boat (its fixed size), else the
-    declared type (sized by its length). `imo` must already be validated.
+    (sized by its length), else a named boat (its fixed size), else one of
+    Sydney's ferries, else the declared type (sized by its length). `imo` must already be validated.
     Beam and navigational status decide only a towing vessel (tow_form)."""
     key = special_for(identity, imo)
     if key:
@@ -522,6 +524,11 @@ def choose(
     named = named_for(identity)
     if named:
         return named
+    # Sydney's ferries send type 60, "passenger", or none (measured 2026-12-28). Sized from the
+    # library's table, not the broadcast, so a boat keeps its size when its marker passes to Live Track Transit.
+    ferry_m = sydney_ferries.drawn_length(identity)
+    if ferry_m is not None:
+        return "ferry", weight_for("ferry", ferry_m)
     key = pick(ship_type, length_m, beam_m, nav_status)
     return key, weight_for(key, length_m)
 

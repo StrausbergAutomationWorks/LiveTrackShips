@@ -3,7 +3,7 @@
 Run: python test_icons.py   (here, or in the HA container via lts_boxtest.py)
 
 Loaded by file path, like test_rot_and_types.py: icons.py imports only the
-standard library. The raster checks need resvg_py and are skipped where it is
+standard library and saw-livetrack's ferry table. The raster checks need resvg_py and are skipped where it is
 absent (the HA container); the XML checks run everywhere.
 """
 

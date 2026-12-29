@@ -47,6 +47,7 @@ from homeassistant.const import UnitOfLength
 from homeassistant.core import callback
 
 from saw_livetrack import openwaters as _openwaters
+from saw_livetrack import vessel_claims as _vessel_claims
 
 from . import enforcement as _enf
 from . import sanctions as _sanc
@@ -100,6 +101,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
     # whose remove() drops them too.
     client = _openwaters.shared(hass.data)
     consumer = f"{DOMAIN}:{me}"
+    # ! And the other way round: a ferry Live Track Transit draws from its city's own feed (06_MAP_CONTRACT.md D11,
+    # 2026-12-28). That marker has the route, the next stop and the delay, so this entry leaves the ferry out for as
+    # long as it is claimed. Only the MARKER goes: the store still has the vessel, so its events go on.
+    elsewhere = _vessel_claims.shared(hass.data)
 
     def _releaser(identity: str):
         @callback
@@ -119,7 +124,14 @@ async def async_setup_entry(hass, entry, async_add_entities):
         # ⚠ ONE vessel, ONE entity, across ALL config entries. Two entries
         # over the same water both hear it; the first to publish owns it
         # until it departs from that entry. See the module docstring.
-        candidates = [o for o in published if owners.get(o.identity) in (None, me)]
+        # Left out here, before the quota, a ferry drawn elsewhere takes no share of the ceiling.
+        drawn_elsewhere = elsewhere.claimed_by_others(consumer)
+        candidates = [
+            o
+            for o in published
+            if owners.get(o.identity) in (None, me)
+            and o.identity not in drawn_elsewhere
+        ]
         # ⛔ THE INSTANCE CEILING IS SHARED BY QUOTA (item 253, Lee
         # 2026-09-24), no longer first-come (item 246). Each entry reports
         # how many it could show; quota.allocate() gives each an equal share,
