@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "Karta mapy Live Track jest zarejestrowana więcej niż raz",
       "description": "Te zasoby dashboardów też wczytują kartę mapy: {urls}. Używany jest tylko jeden, pozostałe nic nie robią. Usuń je w Ustawienia > Dashboardy > Zasoby."
+    },
+    "open_waters_waiting_area": {
+      "title": "{name} czeka na Open Waters AIS",
+      "description": "Twoje obszary Open Waters AIS razem proszą o więcej, niż pozwala teraz Twój dostęp, więc ten obszar czeka. Nic nie zostało usunięte, a pozostałe obszary działają dalej.\n\nWróci sam, gdy Twoja stacja znów będzie mieć dostęp współtwórcy albo gdy zmniejszysz lub usuniesz inny obszar."
+    },
+    "open_waters_waiting_vessels": {
+      "title": "{name} czeka na Open Waters AIS",
+      "description": "Twoja lista obserwowanych statków jest dłuższa, niż pozwala teraz Twój dostęp do Open Waters AIS. Pierwsze statki z listy są nadal śledzone, a pozostałe czekają. Nic nie zostało usunięte.\n\nWrócą same, gdy Twoja stacja znów będzie mieć dostęp współtwórcy albo gdy skrócisz listę."
     }
   },
   "services": {

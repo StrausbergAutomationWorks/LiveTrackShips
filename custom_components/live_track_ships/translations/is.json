@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "Kortaspjald Live Track er skráð oftar en einu sinni",
       "description": "Þessi tilföng hlaða líka kortaspjaldinu: {urls}. Aðeins eitt er notað og hin gera ekkert. Fjarlægðu þau í Stillingar > Stjórnborð > Tilföng."
+    },
+    "open_waters_waiting_area": {
+      "title": "{name} bíður eftir Open Waters AIS",
+      "description": "Open Waters AIS-svæðin þín biðja samanlagt um meira en aðgangurinn þinn leyfir núna, svo þetta svæði bíður. Engu var eytt og hin svæðin þín halda áfram.\n\nÞað kemur aftur af sjálfu sér þegar stöðin þín fær aftur aðgang þátttakanda, eða þegar þú minnkar annað svæði eða fjarlægir það."
+    },
+    "open_waters_waiting_vessels": {
+      "title": "{name} bíður eftir Open Waters AIS",
+      "description": "Listinn þinn yfir vöktuð skip er lengri en aðgangurinn þinn að Open Waters AIS leyfir núna. Fyrstu skipunum á listanum er enn fylgt og hin bíða. Engu var eytt.\n\nÞau koma aftur af sjálfu sér þegar stöðin þín fær aftur aðgang þátttakanda, eða þegar þú styttir listann."
     }
   },
   "services": {

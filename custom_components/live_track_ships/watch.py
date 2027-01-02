@@ -121,7 +121,16 @@ class WatchEvents:
     home location."""
 
     def __init__(
-        self, store, watch_id, watch_name, home_lat, home_lon, labels, fire, drawn=None
+        self,
+        store,
+        watch_id,
+        watch_name,
+        home_lat,
+        home_lon,
+        labels,
+        fire,
+        drawn=None,
+        waiting=None,
     ):
         self._store = store
         self._watch_id = watch_id
@@ -130,6 +139,8 @@ class WatchEvents:
         self._labels = labels  # mmsi -> label
         self._fire = fire
         self._drawn = drawn or (lambda _identity: False)
+        # The listed vessels Open Waters is not asked for now: their silence is ours, not theirs.
+        self._waiting = waiting or frozenset
         self._state: dict[str, _State] = {}
         self.fired: dict[str, int] = {}
 
@@ -154,7 +165,11 @@ class WatchEvents:
                     self._announce("destination", obs, destination_previous=previous)
                 else:
                     s.destination = dest
+        waiting = self._waiting()
         for identity, (_reason, last, _outside) in gone.items():
+            if identity in waiting and identity not in present:
+                self._state.pop(identity, None)  # a new baseline when it comes back
+                continue
             s = self._state.get(identity)
             if s is not None and s.heard and identity not in present:
                 s.heard = False
@@ -208,6 +223,7 @@ class WatchEvents:
         """Every listed vessel for the watch sensor: label, whether it is
         heard, and its last known state. Small: at most MAX_WATCHED rows."""
         present = self._store.present()
+        waiting = self._waiting()
         rows = []
         for mmsi, label in self._labels.items():
             row = {"mmsi": mmsi}
@@ -215,6 +231,8 @@ class WatchEvents:
                 row["label"] = label
             obs = present.get(mmsi)
             row["heard"] = obs is not None
+            if mmsi in waiting:
+                row["waiting"] = True
             if obs is not None:
                 name = (obs.name or "").strip()
                 if name:
@@ -247,6 +265,7 @@ def attach(hass, entry, feed) -> WatchEvents:
         feed.labels,
         fire=_fire,
         drawn=lambda identity: identity in hass.data.get(owners_key, {}),
+        waiting=lambda: feed.waiting_mmsis,
     )
     entry.async_on_unload(feed.add_listener(events.run))
     return events

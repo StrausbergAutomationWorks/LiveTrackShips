@@ -292,6 +292,20 @@ async def sending():
         check("only what was sent is removed", [x[1] for x in g._held], [late.decode()])
         svc.delay = 0
 
+        print("\n=== a token that can only read ===")
+        svc.status, told = 401, []
+        r = F.Forwarder(
+            s, token, "x/1", clock, refused=lambda t: told.append(t) or len(told) == 1
+        )
+        r._heard_first = clock() - F.LISTEN_FIRST_S
+        r.offer(GOOD)
+        check("another one is tried at once", await r.send(), F.SEND_EVERY_S)
+        check("no error yet, and nothing lost", (r.error, len(r._held)), (None, 1))
+        check("told which", told, ["ak1.secret.sig"])
+        check("none left: wait", await r.send(), F.REFUSED_WAIT_S)
+        check("and say so", "HTTP 401" in (r.error or ""))
+        svc.status = 200
+
         print("\n=== with the real UDP source ===")
         p = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         p.bind(("127.0.0.1", 0))

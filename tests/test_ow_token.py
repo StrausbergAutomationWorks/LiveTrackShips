@@ -67,6 +67,7 @@ def check(label, got, want=True):
 
 class Entry:
     def __init__(self, eid, **data):
+        self.disabled_by = None
         self.entry_id, self.data, self.options = (
             eid,
             {CONF_SOURCE: SOURCE_OPENWATERS, **data},
@@ -164,6 +165,54 @@ async def main():
     OW._lib.mint_token = fake_mint
     check("retried after it", await OW.async_token(h, d), "ak1.minted2.sig")
     check("the failure forgotten", OW.FAILED_KEY in h.data, False)
+
+    print("\n=== the token a receiver is shared with ===")
+    mints = []
+    rx = Entry("rx", **{CONF_SOURCE: "local", CONF_OW_MINTED: "ak1.made.sig"})
+    area, other = Entry("area"), Entry("other")
+    h = Hass([rx, area, other])
+    check(
+        "no token of the user's own: the one made here",
+        await OW.async_share_token(h, rx),
+        "ak1.made.sig",
+    )
+    area.data[CONF_OW_TOKEN] = " ak1.mine.sig "
+    check(
+        "the user's own, so the map gets the credit",
+        await OW.async_share_token(h, rx),
+        "ak1.mine.sig",
+    )
+    other.data[CONF_OW_TOKEN] = "ak1.mine.sig"
+    check(
+        "the same one in two areas is still one",
+        await OW.async_share_token(h, rx),
+        "ak1.mine.sig",
+    )
+    other.data[CONF_OW_TOKEN] = "ak1.second.sig"
+    check(
+        "two different ones: the one made here",
+        await OW.async_share_token(h, rx),
+        "ak1.made.sig",
+    )
+    other.disabled_by = "user"
+    check(
+        "a switched-off area does not count",
+        await OW.async_share_token(h, rx),
+        "ak1.mine.sig",
+    )
+    check(
+        "refused: there is another to try", OW.cannot_send(h, rx, "ak1.mine.sig"), True
+    )
+    check("and it is used", await OW.async_share_token(h, rx), "ak1.made.sig")
+    check(
+        "refused again: nothing more to try",
+        OW.cannot_send(h, rx, "ak1.mine.sig"),
+        False,
+    )
+    check(
+        "the one made here has no other", OW.cannot_send(h, rx, "ak1.made.sig"), False
+    )
+    check("nothing was minted for any of it", mints, [])
 
     print(f"\n{passed} passed, {failed} failed")
     sys.exit(1 if failed else 0)

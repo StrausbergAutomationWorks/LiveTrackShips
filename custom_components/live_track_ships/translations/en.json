@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "The Live Track map card is registered more than once",
       "description": "These dashboard resources also load the map card: {urls}. Only one is used and the others do nothing. Remove them in Settings > Dashboards > Resources."
+    },
+    "open_waters_waiting_area": {
+      "title": "{name} is waiting for Open Waters AIS",
+      "description": "Together, your Open Waters AIS areas ask for more than your access allows now, so this area is waiting. Nothing was deleted, and your other areas carry on.\n\nIt comes back by itself when your station has contributor access again, or when you make another area smaller or remove it."
+    },
+    "open_waters_waiting_vessels": {
+      "title": "{name} is waiting for Open Waters AIS",
+      "description": "Your list of watched vessels is longer than your access to Open Waters AIS allows now. The first vessels on the list are still followed, and the others are waiting. Nothing was deleted.\n\nThey come back by themselves when your station has contributor access again, or when you shorten the list."
     }
   },
   "services": {

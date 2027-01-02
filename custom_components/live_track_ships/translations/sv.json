@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "Live Tracks kartkort är registrerat mer än en gång",
       "description": "Dessa resurser läser också in kartkortet: {urls}. Bara en används och de andra gör ingenting. Ta bort dem under Inställningar > Instrumentpaneler > Resurser."
+    },
+    "open_waters_waiting_area": {
+      "title": "{name} väntar på Open Waters AIS",
+      "description": "Dina Open Waters AIS-områden ber tillsammans om mer än din åtkomst tillåter just nu, så det här området väntar. Inget har raderats och dina andra områden fortsätter.\n\nDet kommer tillbaka av sig självt när din station har bidragsgivaråtkomst igen, eller när du gör ett annat område mindre eller tar bort det."
+    },
+    "open_waters_waiting_vessels": {
+      "title": "{name} väntar på Open Waters AIS",
+      "description": "Din lista över bevakade fartyg är längre än din åtkomst till Open Waters AIS tillåter just nu. De första fartygen på listan följs fortfarande och de andra väntar. Inget har raderats.\n\nDe kommer tillbaka av sig själva när din station har bidragsgivaråtkomst igen, eller när du gör listan kortare."
     }
   },
   "services": {

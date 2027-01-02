@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "Live Track 地图卡片被注册了不止一次",
       "description": "这些仪表盘资源也加载了地图卡片：{urls}。只有一个会被使用，其余的不起作用。请在 设置 > 仪表盘 > 资源 中删除它们。"
+    },
+    "open_waters_waiting_area": {
+      "title": "{name} 正在等待 Open Waters AIS",
+      "description": "你的所有 Open Waters AIS 区域合计请求的范围超出了当前访问权限，因此此区域正在等待。没有删除任何内容，其他区域继续正常工作。\n\n当你的站点重新获得贡献者访问权限，或者你缩小或移除其他区域时，它会自动恢复。"
+    },
+    "open_waters_waiting_vessels": {
+      "title": "{name} 正在等待 Open Waters AIS",
+      "description": "你的关注船只列表超出了当前 Open Waters AIS 访问权限允许的长度。列表中靠前的船只仍在跟踪，其余的正在等待。没有删除任何内容。\n\n当你的站点重新获得贡献者访问权限，或者你缩短列表时，它们会自动恢复。"
     }
   },
   "services": {

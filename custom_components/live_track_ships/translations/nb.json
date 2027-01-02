@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "Live Tracks kartkort er registrert mer enn én gang",
       "description": "Disse ressursene laster også inn kartkortet: {urls}. Bare én brukes, og de andre gjør ingenting. Fjern dem under Innstillinger > Kontrollpaneler > Ressurser."
+    },
+    "open_waters_waiting_area": {
+      "title": "{name} venter på Open Waters AIS",
+      "description": "Open Waters AIS-områdene dine ber til sammen om mer enn tilgangen din tillater akkurat nå, så dette området venter. Ingenting er slettet, og de andre områdene dine fortsetter.\n\nDet kommer tilbake av seg selv når stasjonen din har bidragsytertilgang igjen, eller når du gjør et annet område mindre eller fjerner det."
+    },
+    "open_waters_waiting_vessels": {
+      "title": "{name} venter på Open Waters AIS",
+      "description": "Listen over skip du følger, er lengre enn tilgangen din til Open Waters AIS tillater akkurat nå. De første skipene på listen følges fortsatt, og de andre venter. Ingenting er slettet.\n\nDe kommer tilbake av seg selv når stasjonen din har bidragsytertilgang igjen, eller når du gjør listen kortere."
     }
   },
   "services": {

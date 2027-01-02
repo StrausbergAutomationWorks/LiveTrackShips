@@ -3,8 +3,8 @@
 Open Waters lost its largest source on 1 January 2027 and lives on volunteer receivers. An area that listens to
 the user's own receiver (sources/nmea.py) can pass the same sentences on, so one receiver feeds both.
 
-HOW: POST https://ais.openwaters.io/v1/receive, plain NMEA lines, gzip, every SEND_EVERY_S, with the free token
-ow_token makes for this Home Assistant. The token names the station (station:<public key>); no name, email or
+HOW: POST https://ais.openwaters.io/v1/receive, plain NMEA lines, gzip, every SEND_EVERY_S, with the token
+ow_token.async_share_token picks: the user's own, or the free one made for this Home Assistant. The token names the station (station:<public key>); no name, email or
 position is sent. Read from the server's own code (openwatersio/aiscast, server/ingest.go and pipeline.go,
 a915c11, 2026-12-26).
 
@@ -100,11 +100,18 @@ class Forwarder:
     connection to Open Waters must not touch the user's own map."""
 
     def __init__(
-        self, session, get_token, user_agent, clock=time.time, sleep=asyncio.sleep
+        self,
+        session,
+        get_token,
+        user_agent,
+        clock=time.time,
+        sleep=asyncio.sleep,
+        refused=None,
     ):
         self._session = session
         self._get_token = get_token  # async, returns "" while there is none
         self._user_agent = user_agent
+        self._refused = refused  # (token) -> True when another token is there to try
         self._clock = clock
         self._sleep = sleep
         self._held: collections.deque = collections.deque()
@@ -211,6 +218,11 @@ class Forwarder:
             self._wait = SEND_EVERY_S
             return SEND_EVERY_S
         if status in (401, 403):
+            if self._refused is not None and self._refused(token):
+                _LOGGER.info(
+                    "Open Waters takes no data with your own token; sharing with the one made for this Home Assistant"
+                )
+                return SEND_EVERY_S
             self._failed(f"Open Waters refused the token (HTTP {status})")
             return REFUSED_WAIT_S
         self._failed(f"Open Waters answered HTTP {status}")

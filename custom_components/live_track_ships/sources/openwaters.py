@@ -39,6 +39,7 @@ class OpenWatersSource:
         consumer=None,
         create_task=None,
         mmsis=None,
+        rank=0.0,
     ):
         self._session = session
         self._token = token or ""
@@ -51,6 +52,8 @@ class OpenWatersSource:
         self._client = _lib.shared(store if store is not None else {})
         self._consumer = consumer or f"{self.domain}:{id(self)}"
         self._create_task = create_task
+        # When the token's access does not allow everything, the lowest rank is asked for first.
+        self._rank = rank
         # The client's connections parse into client.statics, the instance's one cache (Ships loads and saves it,
         # item 262). This parser serves _to_observation only.
         self._parser = _lib.Parser(
@@ -78,6 +81,7 @@ class OpenWatersSource:
                 queue.put_nowait,
                 self.domain,
                 create_task=self._create_task,
+                rank=self._rank,
             )
         else:
             self._client.add_area(
@@ -88,6 +92,7 @@ class OpenWatersSource:
                 queue.put_nowait,
                 self.domain,
                 create_task=self._create_task,
+                rank=self._rank,
             )
         self._added = True
         try:

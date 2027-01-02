@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "Live Trackin karttakortti on rekisteröity useammin kuin kerran",
       "description": "Myös nämä kojelautaresurssit lataavat karttakortin: {urls}. Vain yhtä käytetään, eivätkä muut tee mitään. Poista ne kohdassa Asetukset > Kojelaudat > Resurssit."
+    },
+    "open_waters_waiting_area": {
+      "title": "{name} odottaa Open Waters AIS -palvelua",
+      "description": "Open Waters AIS -alueesi pyytävät yhdessä enemmän kuin käyttöoikeutesi nyt sallii, joten tämä alue odottaa. Mitään ei ole poistettu, ja muut alueesi toimivat edelleen.\n\nAlue palaa itsestään, kun asemallasi on taas osallistujan käyttöoikeus tai kun pienennät toista aluetta tai poistat sen."
+    },
+    "open_waters_waiting_vessels": {
+      "title": "{name} odottaa Open Waters AIS -palvelua",
+      "description": "Seurattavien alusten luettelosi on pidempi kuin käyttöoikeutesi Open Waters AIS -palveluun nyt sallii. Luettelon ensimmäisiä aluksia seurataan edelleen, ja muut odottavat. Mitään ei ole poistettu.\n\nNe palaavat itsestään, kun asemallasi on taas osallistujan käyttöoikeus tai kun lyhennät luetteloa."
     }
   },
   "services": {
