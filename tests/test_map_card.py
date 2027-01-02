@@ -192,7 +192,7 @@ check(
 check(
     "manifest: the saw-livetrack requirement",
     [r for r in man.get("requirements", []) if r.startswith("saw-livetrack")],
-    ["saw-livetrack>=0.2.54,<0.3"],
+    ["saw-livetrack>=0.2.61,<0.3"],
 )
 for rel in ("strings.json", "translations/en.json"):
     issues = json.loads((COMP / rel).read_text(encoding="utf-8")).get("issues", {})

@@ -46,6 +46,7 @@ from homeassistant.components.geo_location import GeolocationEvent
 from homeassistant.const import UnitOfLength
 from homeassistant.core import callback
 
+from saw_livetrack import exposed as _exposed
 from saw_livetrack import openwaters as _openwaters
 from saw_livetrack import vessel_claims as _vessel_claims
 
@@ -96,6 +97,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
     demands: dict[str, int] = hass.data.setdefault(DEMANDS_KEY, {})
     me = entry.entry_id
     known: dict[str, ShipEvent] = {}
+    # What was on the map when Home Assistant last stopped, and has not come back.
+    _exposed.sweep(hass, ["geo_location.vessel_"])
     # ! CLAIMS (backlog 315 task 5): every vessel this entry draws, on the shared AIS client (Open Waters since
     # backlog 371), whatever the source; Live Track SALT skips them. Same name as this entry's Open Waters consumer,
     # whose remove() drops them too.
@@ -247,10 +250,13 @@ async def _remove_vessel(entity: "ShipEvent", release) -> None:
     instead; async_added_to_hass removes it if the add lands later.
     """
     try:
-        if entity.hass is None:
+        hass = entity.hass
+        if hass is None:
             entity.retired = True
             return
         await entity.async_remove(force_remove=True)
+        # Home Assistant's record of it for the voice assistants goes too.
+        _exposed.forget(hass, entity.entity_id)
     finally:
         release()
 
@@ -667,9 +673,15 @@ class ShipEvent(GeolocationEvent):
 
     async def async_added_to_hass(self) -> None:
         """⚠ The vessel may have departed between async_add_entities and this
-        call; _remove_vessel then found hass None and marked it retired."""
+        call; _remove_vessel then found hass None and marked it retired.
+
+        ⚠ eager_start=False: Home Assistant writes the state right AFTER this
+        method. A removal that ran at once would be over by then, and the
+        marker would be written back and stay for good."""
         if self.retired:
-            self.hass.async_create_task(self.async_remove(force_remove=True))
+            self.hass.async_create_task(
+                _remove_vessel(self, lambda: None), eager_start=False
+            )
 
     async def async_will_remove_from_hass(self) -> None:
         """Nothing to do: with no unique_id there is no registry row to keep
