@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "De Live Track-kaartkaart is meer dan eens geregistreerd",
       "description": "Deze dashboardbronnen laden de kaartkaart ook: {urls}. Er wordt er maar één gebruikt en de andere doen niets. Verwijder ze in Instellingen > Dashboards > Bronnen."
+    },
+    "open_waters_waiting_area": {
+      "title": "{name} wacht op Open Waters AIS",
+      "description": "Je Open Waters AIS-gebieden vragen samen meer dan je toegang nu toestaat, dus dit gebied wacht. Er is niets verwijderd en je andere gebieden gaan gewoon door.\n\nHet komt vanzelf terug wanneer je station weer toegang als bijdrager heeft, of wanneer je een ander gebied kleiner maakt of verwijdert."
+    },
+    "open_waters_waiting_vessels": {
+      "title": "{name} wacht op Open Waters AIS",
+      "description": "Je lijst met gevolgde schepen is langer dan je toegang tot Open Waters AIS nu toestaat. De eerste schepen op de lijst worden nog gevolgd en de andere wachten. Er is niets verwijderd.\n\nZe komen vanzelf terug wanneer je station weer toegang als bijdrager heeft, of wanneer je de lijst korter maakt."
     }
   },
   "services": {

@@ -100,6 +100,7 @@ class AreaEvents:
         call_later,
         clock=time.monotonic,
         drawn=None,
+        paused=None,
     ):
         self._store = store
         self._area_id = area_id
@@ -109,6 +110,8 @@ class AreaEvents:
         self._call_later = call_later
         self._clock = clock
         self._drawn = drawn or (lambda _identity: False)
+        # The area waits for Open Waters access: nobody is listening, so a silence says nothing about a ship.
+        self._paused = paused or (lambda: False)
         # identity -> newest fix while inside (or within its exit grace)
         self._inside: dict = {}
         # whose entry was announced: only they get a silent exit (rule 3)
@@ -149,7 +152,7 @@ class AreaEvents:
                 self._inside.pop(identity, None)
                 announced = identity in self._announced
                 self._announced.discard(identity)
-                if reason == "left" or announced:
+                if reason == "left" or (announced and not self._paused()):
                     self._announce(EVENT_EXIT, last, outside, reason)
         self._schedule(now)
 
@@ -282,6 +285,7 @@ def attach(hass, entry, feed) -> AreaEvents:
         fire=_fire,
         call_later=hass.loop.call_later,
         drawn=lambda identity: identity in hass.data.get(owners_key, {}),
+        paused=lambda: feed.waiting,
     )
     entry.async_on_unload(feed.add_listener(events.run))
     entry.async_on_unload(events.close)

@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "O cartão de mapa do Live Track está registado mais de uma vez",
       "description": "Estes recursos de painel também carregam o cartão de mapa: {urls}. Apenas um é usado e os outros não fazem nada. Remova-os em Definições > Painéis > Recursos."
+    },
+    "open_waters_waiting_area": {
+      "title": "{name} está à espera do Open Waters AIS",
+      "description": "Em conjunto, as suas áreas do Open Waters AIS pedem mais do que o seu acesso permite agora, por isso esta área está à espera. Nada foi eliminado e as suas outras áreas continuam a funcionar.\n\nVolta por si só quando a sua estação tiver de novo acesso de contribuidor, ou quando reduzir ou remover outra área."
+    },
+    "open_waters_waiting_vessels": {
+      "title": "{name} está à espera do Open Waters AIS",
+      "description": "A sua lista de navios seguidos é mais longa do que o seu acesso ao Open Waters AIS permite agora. Os primeiros navios da lista continuam a ser seguidos e os outros estão à espera. Nada foi eliminado.\n\nVoltam por si sós quando a sua estação tiver de novo acesso de contribuidor, ou quando encurtar a lista."
     }
   },
   "services": {

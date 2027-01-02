@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "Tá cárta léarscáile Live Track cláraithe níos mó ná uair amháin",
       "description": "Lódálann na hacmhainní deais seo an cárta léarscáile freisin: {urls}. Ní úsáidtear ach ceann amháin agus ní dhéanann na cinn eile faic. Bain iad i Socruithe > Deais > Acmhainní."
+    },
+    "open_waters_waiting_area": {
+      "title": "Tá {name} ag fanacht le Open Waters AIS",
+      "description": "Le chéile, iarrann do cheantair Open Waters AIS níos mó ná mar a cheadaíonn do rochtain faoi láthair, mar sin tá an ceantar seo ag fanacht. Níor scriosadh aon rud, agus leanann do cheantair eile ar aghaidh.\n\nTagann sé ar ais leis féin nuair a bhíonn rochtain rannpháirtí ag do stáisiún arís, nó nuair a laghdaíonn tú ceantar eile nó nuair a bhaineann tú é."
+    },
+    "open_waters_waiting_vessels": {
+      "title": "Tá {name} ag fanacht le Open Waters AIS",
+      "description": "Tá do liosta soithí faoi fhaire níos faide ná mar a cheadaíonn do rochtain ar Open Waters AIS faoi láthair. Leantar na chéad soithí ar an liosta fós, agus tá na cinn eile ag fanacht. Níor scriosadh aon rud.\n\nTagann siad ar ais leo féin nuair a bhíonn rochtain rannpháirtí ag do stáisiún arís, nó nuair a ghiorraíonn tú an liosta."
     }
   },
   "services": {

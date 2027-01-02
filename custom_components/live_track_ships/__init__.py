@@ -21,7 +21,7 @@ from pathlib import Path
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_FINAL_WRITE
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import (
     async_create_clientsession,
     async_get_clientsession,
@@ -64,6 +64,7 @@ from . import sanctions as _sanctions
 from . import tracks as _tracks
 from .sources import statics as _statics
 from saw_livetrack import openwaters as _openwaters
+from . import access as _access
 from . import ow_token as _ow
 from saw_livetrack import enforcement_list as _el
 from saw_livetrack import enforcement_vessels as _ev
@@ -276,6 +277,10 @@ class ShipFeed:
         # The Open Waters token this entry connects with (ow_token.async_token), set before start(); "" is
         # anonymous. Never logged.
         self.token = ""
+        # This entry's name on the shared client, and the token its receiver is shared with ("" when it is not).
+        self.consumer = f"{DOMAIN}:{entry.entry_id}"
+        self.share_token = ""
+        self._access_off = None
         self.forwarder = None  # forward.Forwarder, when the user shares their receiver
         self._forward: asyncio.Task | None = None
         self._held: HeldHolder | None = None
@@ -292,6 +297,26 @@ class ShipFeed:
         self.notify_window_s = NOTIFY_WINDOW_S
         self._pending: asyncio.TimerHandle | None = None
         self.passes = 0  # listener passes run; for tests
+
+    @property
+    def _client(self):
+        return _openwaters.shared(self.hass.data)
+
+    @property
+    def open_waters_access(self) -> str | None:
+        """What the token may do now: "contributor", "personal", "anonymous". None: no Open Waters entry, or not known."""
+        if self._cfg.get(CONF_SOURCE) == SOURCE_OPENWATERS:
+            return self._client.access(self.token)
+        return self._client.access(self.share_token) if self.share_token else None
+
+    @property
+    def waiting(self) -> bool:
+        """Open Waters is not asked for this area, or for part of this list: the token's access does not allow it now."""
+        return self._client.is_waiting(self.consumer)
+
+    @property
+    def waiting_mmsis(self) -> frozenset:
+        return self._client.waiting_mmsis(self.consumer)
 
     def add_listener(self, cb):
         self._listeners.append(cb)
@@ -327,8 +352,8 @@ class ShipFeed:
             from .sources.openwaters import OpenWatersSource
 
             # The shared client's VESSELS connection: the union of every list
-            # consumer's MMSIs on this token, at most 50 on a personal token
-            # (Live Track SALT keeps its own token, so its list is not added).
+            # consumer's MMSIs on this token. In the user's order: when the
+            # token's access allows fewer, the first ones are followed.
             return OpenWatersSource(
                 session,
                 self.token,
@@ -339,7 +364,8 @@ class ShipFeed:
                 create_task=lambda coro, name: self.hass.async_create_background_task(
                     coro, name
                 ),
-                mmsis=sorted(self.labels),
+                mmsis=list(self.labels),
+                rank=self._rank(),
             )
         # ⚠ The LISTENING RING (geo.listen_margin_km, backlog 342): every
         # source is asked a little wider than the user's circle so a vessel
@@ -394,7 +420,22 @@ class ShipFeed:
             create_task=lambda coro, name: self.hass.async_create_background_task(
                 coro, name
             ),
+            rank=self._rank(),
         )
+
+    def _rank(self) -> float:
+        """The oldest entry first, when Open Waters does not allow them all. Never the order of loading: a reload
+        would move an area to the back."""
+        created = getattr(self.entry, "created_at", None)
+        return created.timestamp() if created else 0.0
+
+    async def _async_share_token(self) -> str:
+        token = await _ow.async_share_token(self.hass, self.entry)
+        if token != self.share_token:
+            self.share_token = token
+            # What the receiver brings may raise this token's access: its streams ask once an hour.
+            self._client.expect_rise(self.consumer, token)
+        return token
 
     async def start(self):
         # ⚠ Only Open Waters and your own receiver (344) learn statics from the
@@ -407,6 +448,11 @@ class ShipFeed:
         self._held = await _held_holder(self.hass)
         if self._cfg[CONF_SOURCE] == SOURCE_LOCAL and self._cfg.get(CONF_SHARE):
             await self._start_forwarding()
+        if self._cfg[CONF_SOURCE] == SOURCE_OPENWATERS:
+            # The sensors say so when the access, or what waits, changes: a waiting area hears nothing that would.
+            self._access_off = self._client.add_access_listener(self._notify)
+            if _ow.own_token(self._cfg):
+                self._client.expect_rise(self.consumer, self.token)
         self._source = self._build_source()
         self._task = self.entry.async_create_background_task(
             self.hass, self._run(), f"{DOMAIN}_feed"
@@ -425,9 +471,10 @@ class ShipFeed:
         integration = await async_get_integration(self.hass, DOMAIN)
         self.forwarder = Forwarder(
             async_get_clientsession(self.hass),
-            lambda: _ow.async_token(self.hass, self.entry, update=False),
+            self._async_share_token,
             # The contact is an address on purpose: Open Waters writes to it before a change breaks this.
             f"LiveTrackShips/{integration.version} (StrausbergAutomationWorks@recordwise.org)",
+            refused=lambda token: _ow.cannot_send(self.hass, self.entry, token),
         )
         self._forward = self.entry.async_create_background_task(
             self.hass, self.forwarder.run(), f"{DOMAIN}_forward"
@@ -466,6 +513,10 @@ class ShipFeed:
         for task in (self._task, self._prune, self._forward):
             if task is not None:
                 task.cancel()
+        if self._access_off is not None:
+            self._access_off()
+            self._access_off = None
+        self._client.expect_rise(self.consumer, None)
         # A pass scheduled after the platforms unloaded has nothing to run.
         if self._pending is not None:
             self._pending.cancel()
@@ -520,36 +571,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         # The entry's own token, else the one made once for this Home
         # Assistant (minted here on first need), else anonymous (backlog 371).
         feed.token = await _ow.async_token(hass, entry)
-        client = _openwaters.shared(hass.data)
-        consumer = f"{DOMAIN}:{entry.entry_id}"
-        cap = _openwaters.limits_for(feed.token)
-        if feed.kind == KIND_WATCH:
-            # Open Waters follows at most 50 MMSIs per subscription on a
-            # personal token (10 anonymous): say so now, as an entry error,
-            # rather than as a feed that dies in the background.
-            try:
-                client._check_cap(feed.token, consumer, set(feed.labels))
-            except ValueError as exc:
-                if not feed.token and len(feed.labels) <= _openwaters.PERSONAL["mmsis"]:
-                    raise ConfigEntryNotReady(
-                        f"waiting for an Open Waters token: {exc}"
-                    ) from exc
-                raise ConfigEntryError(str(exc)) from exc
-        else:
-            # The service refuses a subscription over the token's area cap and
-            # keeps the old one, which would leave this entry silently empty.
-            mine = _ow.entry_area(feed._cfg)
-            used = client.area_in_use(feed.token, except_consumer=consumer)
-            if mine + used > cap["area"]:
-                msg = (
-                    f"This area asks Open Waters for {mine:.0f} square degrees and the other areas on the same "
-                    f"token {used:.0f}; the limit is {cap['area']:.0f}. Make the radius smaller in its settings."
-                )
-                if not feed.token and mine + used <= _openwaters.PERSONAL["area"]:
-                    raise ConfigEntryNotReady(
-                        "waiting for an Open Waters token. " + msg
-                    )
-                raise ConfigEntryError(msg)
+        # ! WITH A TOKEN an entry always loads, however much it asks for: what the token's access does not allow now
+        # waits, and is taken up by itself (feed.waiting). An error here would leave the area off until someone
+        # reloads it. WITHOUT one, over the anonymous limits, it waits here instead: setup is what asks for a token.
+        if not feed.token:
+            cap = _openwaters.limits_for("")
+            if feed.kind == KIND_WATCH:
+                over = len(feed.labels) > cap["mmsis"]
+            else:
+                used = feed._client.area_in_use("", except_consumer=feed.consumer)
+                over = _ow.entry_area(feed._cfg) + used > cap["area"]
+            if over:
+                raise ConfigEntryNotReady("waiting for an Open Waters token")
     if feed._cfg.get(CONF_SOURCE) == SOURCE_LOCAL and feed._cfg.get(CONF_SHARE):
         # Get the token NOW, before the update listener below: writing one into a running entry reloads it, and
         # the user's ships would leave the map for a moment. A failure is not one here: forward.py asks again.
@@ -615,6 +648,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         feed.events = _watch.attach(hass, entry, feed)
     else:
         feed.events = _events.attach(hass, entry, feed)
+    _access.attach(hass, entry, feed)
     entry.async_on_unload(entry.add_update_listener(_reload))
     return True
 

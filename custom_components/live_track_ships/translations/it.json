@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "La scheda mappa di Live Track è registrata più di una volta",
       "description": "Anche queste risorse delle plance caricano la scheda mappa: {urls}. Ne viene usata una sola e le altre non fanno nulla. Rimuovile in Impostazioni > Plance > Risorse."
+    },
+    "open_waters_waiting_area": {
+      "title": "{name} è in attesa di Open Waters AIS",
+      "description": "Nel complesso, le tue aree di Open Waters AIS chiedono più di quanto il tuo accesso consenta ora, quindi questa area è in attesa. Non è stato eliminato nulla e le altre aree continuano a funzionare.\n\nTorna da sola quando la tua stazione ha di nuovo l’accesso da collaboratore, oppure quando riduci o rimuovi un’altra area."
+    },
+    "open_waters_waiting_vessels": {
+      "title": "{name} è in attesa di Open Waters AIS",
+      "description": "Il tuo elenco di navi seguite è più lungo di quanto il tuo accesso a Open Waters AIS consenta ora. Le prime navi dell’elenco sono ancora seguite e le altre sono in attesa. Non è stato eliminato nulla.\n\nTornano da sole quando la tua stazione ha di nuovo l’accesso da collaboratore, oppure quando accorci l’elenco."
     }
   },
   "services": {

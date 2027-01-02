@@ -13,6 +13,11 @@ THE AREA. The service counts the sum of |dLat x dLon| over a connection's boxes 
 400 square degrees, anonymous 100), and refuses a larger subscription while keeping the old one. Every Ships area on
 one token shares ONE connection, so the cap is shared: the setup and options dialogs check the circle against what
 the other areas on that token already ask for.
+
+ACCESS RISES AND FALLS (2027-01-02, 10_Reference/DESIGN_contributor_access_20270102.md). A token whose station brings
+enough new messages gets contributor access, by itself, and loses it by itself. The credit goes to the token the
+receiver is shared with, so async_share_token shares with the one the map uses. What the access of the moment does not
+allow waits in the library (saw_livetrack.openwaters, is_waiting); no entry is ever changed or refused for it.
 """
 
 from __future__ import annotations
@@ -43,6 +48,7 @@ _LOGGER = logging.getLogger(__name__)
 LOCK_KEY = f"{DOMAIN}_ow_lock"
 FAILED_KEY = f"{DOMAIN}_ow_mint_failed"
 RETRY_AFTER_S = 600.0
+CANNOT_SEND_KEY = f"{DOMAIN}_ow_cannot_send"  # tokens the service refused a send from, until Home Assistant restarts
 INSTANCE = "instance"  # the area group of every entry without its own token
 
 
@@ -154,3 +160,29 @@ async def async_token(hass, entry, update=True) -> str:
             "Open Waters: a free personal token was made for this Home Assistant"
         )
         return token
+
+
+async def async_share_token(hass, entry) -> str:
+    """The token this entry's receiver is shared with: the user's own, when the Open Waters entries hold exactly one,
+    so that what the receiver earns reaches the map; else the one made for this Home Assistant. A token that can only
+    read (a paid one) is passed over once the service has refused it (cannot_send)."""
+    own = {
+        own_token({**e.data, **e.options})
+        for e in hass.config_entries.async_entries(DOMAIN)
+        if e.disabled_by is None
+        and {**e.data, **e.options}.get(CONF_SOURCE) == SOURCE_OPENWATERS
+    } - {""}
+    if len(own) == 1 and not own & hass.data.get(CANNOT_SEND_KEY, set()):
+        return own.pop()
+    return await async_token(hass, entry, update=False)
+
+
+def cannot_send(hass, entry, token) -> bool:
+    """The service refused a send with this token. True when async_share_token now gives another one."""
+    if not token or token == entry.data.get(CONF_OW_MINTED):
+        return False
+    refused = hass.data.setdefault(CANNOT_SEND_KEY, set())
+    if token in refused:
+        return False
+    refused.add(token)
+    return True

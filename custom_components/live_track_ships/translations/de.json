@@ -178,6 +178,14 @@
     "map_card_duplicate_resources": {
       "title": "Die Live-Track-Kartenkarte ist mehrfach registriert",
       "description": "Diese Dashboard-Ressourcen laden die Kartenkarte ebenfalls: {urls}. Nur eine wird verwendet, die anderen bewirken nichts. Entfernen Sie sie unter Einstellungen > Dashboards > Ressourcen."
+    },
+    "open_waters_waiting_area": {
+      "title": "{name} wartet auf Open Waters AIS",
+      "description": "Ihre Open-Waters-AIS-Gebiete fragen zusammen mehr ab, als Ihr Zugang derzeit erlaubt. Deshalb wartet dieses Gebiet. Es wurde nichts gelöscht, und Ihre anderen Gebiete laufen weiter.\n\nEs kommt von selbst zurück, sobald Ihre Station wieder Zugang für Beitragende hat oder wenn Sie ein anderes Gebiet verkleinern oder entfernen."
+    },
+    "open_waters_waiting_vessels": {
+      "title": "{name} wartet auf Open Waters AIS",
+      "description": "Ihre Liste beobachteter Schiffe ist länger, als Ihr Zugang zu Open Waters AIS derzeit erlaubt. Die ersten Schiffe der Liste werden weiter verfolgt, die anderen warten. Es wurde nichts gelöscht.\n\nSie kommen von selbst zurück, sobald Ihre Station wieder Zugang für Beitragende hat oder wenn Sie die Liste kürzen."
     }
   },
   "services": {

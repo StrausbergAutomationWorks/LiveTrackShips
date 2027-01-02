@@ -82,7 +82,7 @@ class Timers:
         return h
 
 
-def make(radius=50, cap=1000, drawn=None):
+def make(radius=50, cap=1000, drawn=None, paused=None):
     store = VesselStore(LAT, LON, radius, cap)
     fired = []
     clock, timers = Clock(), Timers()
@@ -96,6 +96,7 @@ def make(radius=50, cap=1000, drawn=None):
         call_later=timers,
         clock=clock,
         drawn=drawn,
+        paused=paused,
     )
     return store, ev, fired, clock, timers
 
@@ -299,6 +300,26 @@ store7 = VesselStore(LAT, LON, 50, 100)
 store7.add(obs("367000011", RING, -2000))
 store7.prune(T0)
 check("forgotten after the evidence window", "367000011" in store7._outside, False)
+
+print(
+    "\n=== the area waits for Open Waters access: silence is ours, not the ship's ==="
+)
+waits = [True]
+for waits[0], want in ((True, []), (False, ["silent"])):
+    store8, ev8, fired8, clock8, _ = make(paused=lambda: waits[0])
+    store8.add(obs("367000021", RING, 0))
+    store8.add(obs("367000021", IN, 10))
+    ev8.run()
+    store8.prune(T0 + dt.timedelta(days=1))
+    ev8.run()
+    clock8.t += EXIT_GRACE_S + 1
+    ev8.run()
+    check(
+        "waiting: no exit" if waits[0] else "not waiting: an exit",
+        [d["reason"] for t, d in fired8 if t == EVENT_EXIT],
+        want,
+    )
+    check("and it is forgotten either way", "367000021" in ev8._inside, False)
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

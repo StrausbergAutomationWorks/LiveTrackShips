@@ -43,6 +43,18 @@ async def async_setup_entry(hass, entry, async_add_entities):
         async_add_entities(sensors)
 
 
+def _access_attrs(feed) -> dict:
+    """What Open Waters allows this entry's token now, and whether the entry waits for more. Absent when not known or
+    when the entry has nothing to do with Open Waters."""
+    attrs = {}
+    access = getattr(feed, "open_waters_access", None)
+    if access:
+        attrs["open_waters_access"] = access
+    if getattr(feed, "waiting", False):
+        attrs["waiting_for_open_waters"] = True
+    return attrs
+
+
 class StationSensor(SensorEntity):
     """Your own receiver (backlog 344, Lee 2026-11-15): messages per minute,
     and as attributes the vessels heard in the last ten minutes, the farthest
@@ -109,6 +121,7 @@ class StationSensor(SensorEntity):
             attrs.update(forwarder.snapshot())
         else:
             attrs["sharing_with_open_waters"] = False
+        attrs.update(_access_attrs(self._feed))
         return attrs
 
 
@@ -153,7 +166,11 @@ class WatchedVesselsSensor(SensorEntity):
                 for m, label in self._feed.labels.items()
             ]
         )
-        return {"listed": len(self._feed.labels), "vessels": rows}
+        return {
+            "listed": len(self._feed.labels),
+            "vessels": rows,
+            **_access_attrs(self._feed),
+        }
 
 
 class VesselCountSensor(SensorEntity):
@@ -219,4 +236,5 @@ class VesselCountSensor(SensorEntity):
         # Item 264: the ceiling in force, after the users' sliders, so a held
         # count can be read against it.
         attrs["instance_ceiling"] = instance_ceiling(self.hass)
+        attrs.update(_access_attrs(self._feed))
         return attrs

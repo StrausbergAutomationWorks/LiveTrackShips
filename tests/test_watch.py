@@ -109,7 +109,7 @@ def obs(ident, secs, lat=48.0, lon=-123.0, **kw):
     )
 
 
-def make(labels=None, drawn=None):
+def make(labels=None, drawn=None, waiting=None):
     labels = labels or {"366999999": "Dad's boat", "244650000": ""}
     store = VesselStore(CENTRE[0], CENTRE[1], WORLD_RADIUS_KM, len(labels))
     fired = []
@@ -122,6 +122,7 @@ def make(labels=None, drawn=None):
         labels,
         fire=lambda t, d: fired.append((t, d)),
         drawn=drawn,
+        waiting=waiting,
     )
     return store, ev, fired
 
@@ -247,6 +248,33 @@ check(
 )
 check("its entity", rows["366999999"]["entity_id"], "geo_location.vessel_366999999")
 check("the unheard one", rows["244650000"], {"mmsi": "244650000", "heard": False})
+
+print("\n=== a listed vessel that waits for Open Waters access ===")
+held = {"366999999"}
+store, ev, fired = make(waiting=lambda: held)
+store.add(obs("366999999", 0))
+store.add(obs("244650000", 0))
+ev.run()
+store.prune(T0 + dt.timedelta(days=1))
+ev.run()
+check(
+    "only the other one went silent",
+    [(d["identity"], d["change"]) for _, d in fired],
+    [("244650000", "silent")],
+)
+rows = {r["mmsi"]: r for r in ev.snapshot()}
+check("the sensor says it waits", rows["366999999"].get("waiting"), True)
+check("and not the other", "waiting" in rows["244650000"], False)
+held.clear()
+fired.clear()
+store.add(obs("366999999", 90_000))
+ev.run()
+check("back: a new baseline, no event", fired, [])
+check(
+    "and no longer waiting",
+    "waiting" in {r["mmsi"]: r for r in ev.snapshot()}["366999999"],
+    False,
+)
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
